@@ -2,6 +2,23 @@
 
 Source records for photographs used by the Happy's Foundation website. External photographs are stored locally as optimized JPEG derivatives; the links below point to the original source pages.
 
+## Rights review
+
+The owner reports that the remaining photographs are a mixture of Pexels
+downloads, personal photographs owned or used with permission, and stock
+photographs sourced during site development. The report does not identify
+which of the individually pending files belongs to each group. The pending
+rows retain their original source notes and require file-specific evidence.
+
+The eight distinct photo URLs recorded below were re-opened on their original
+platforms and returned free photo listings. The Pexels and Unsplash license
+pages permit website use of their applicable free photos. The foster hero and
+its navigation derivative share a single listing. The Help the Animals image
+has an owner-supplied Pexels filename and photo ID in the existing record.
+It was not counted among the eight independently reopened listings. These
+checks verify listing availability and terms; they do not certify releases
+or pixel-level correspondence of the local derivatives.
+
 | Local file | Page / placement | Creator | Original source | License | Retrieved |
 | --- | --- | --- | --- | --- | --- |
 | `assets/images/foster-home-care.jpeg` | Foster Network hero | Sofía Nuñez | [Pexels](https://www.pexels.com/photo/young-woman-sitting-on-the-couch-and-holding-her-kitten-20745888/) | [Pexels License](https://www.pexels.com/license/) | 2026-09-02 |
@@ -31,5 +48,24 @@ Source records for photographs used by the Happy's Foundation website. External 
 | `assets/images/mission-collage-sleepy-kitties.jpeg` | Our Mission hero collage | User-supplied upload; creator confirmation pending | `Sleepy Kitties.jpg` supplied directly for this project | User-supplied image; usage authorization should be retained by Happy's Foundation | 2026-11-11 |
 | `assets/images/mission-collage-kitty-gang.jpeg` | Our Mission hero collage | User-supplied upload; creator confirmation pending | `Kitty Gang (Yawning Kitty).jpg` supplied directly for this project | User-supplied image; usage authorization should be retained by Happy's Foundation | 2026-11-11 |
 | `assets/images/mission-collage-cutie-dog.jpeg` | Our Mission hero collage | User-supplied upload; creator confirmation pending | `Cutie Dog.jpg` supplied directly for this project | User-supplied image; usage authorization should be retained by Happy's Foundation | 2026-11-11 |
+
+## Owner-reported Pexels sources
+
+The owner reported downloading the stock photographs from Pexels. This record
+applies that report to the four How Happy's Works stock photographs discussed
+in the licensing review. Individual listings and photographers have not been
+independently confirmed. The [Pexels License](https://www.pexels.com/license/)
+permits free website use without required attribution and prohibits implied
+endorsement by depicted people or brands.
+
+| Local file | Page placement | Original supplied filename | Publication review |
+| --- | --- | --- | --- |
+| `assets/images/how-works-stray-dog.jpg` | How Happy's Works main hero | `Stray Dog (How it works).jpg` | Owner-reported Pexels. Animal subject; no obvious endorsement concern. |
+| `assets/images/how-works-yawning-cat.jpg` | How Happy's Works secondary hero | `Cat yawning (How it works).jpg` | Owner-reported Pexels. Animal subject; no obvious endorsement concern. |
+| `assets/images/how-works-car-cleaning.jpg` | How Happy's Works commercial section, car cleaning | `Car Cleaning (How it works).jpg` | Owner-reported Pexels. Plate obscured with a soft blur in an image-edited derivative. Subaru badge remains incidental. The page identifies the photo as illustrative stock. |
+| `assets/images/how-works-tutoring.jpg` | How Happy's Works commercial section, tutoring | `Tutoring (How it works).jpg` | Owner-reported Pexels. The photo is unchanged. Neutral alt text describes the scene, and the page identifies the photo as illustrative stock without implying participation or endorsement. |
+
+The source report does not resolve earlier archive or ambiguously sourced images.
+Their existing provenance and pending confirmations remain recorded above.
 
 The three neutral future-listing frames on `animals-in-need.html` intentionally remain image-free so they cannot be mistaken for live, verified animal cases. Team portrait frames remain reserved for authentic photographs of Arya, Zain, and Gabe.
