@@ -1,5 +1,18 @@
 # Working from Mac and Windows
 
+## Local website preview
+
+From the repository root, run:
+
+```sh
+python3 scripts/serve-local.py --port 4173
+```
+
+Then open `http://127.0.0.1:4173/`. This development-only server mirrors
+Vercel's `cleanUrls` behavior, so direct paths such as `/mission`,
+`/how-it-works`, and `/animal-resources` resolve to their existing HTML files
+and continue to work after a refresh. It does not alter production routing.
+
 GitHub is the shared copy of committed code and project documentation. Each
 computer keeps its own checkout and its own Codex conversation. Continue the
 original Mac conversation when traveling; no conversation migration is needed.

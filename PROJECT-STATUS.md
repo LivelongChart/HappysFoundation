@@ -1,5 +1,39 @@
 # Shared project status
 
+## Proposed pre-redesign commit
+
+- Suggested message: `Checkpoint current website before redesign`.
+- Include the 34 modified tracked files (28 public HTML files, shared CSS and
+  JavaScript, the original favicon entry point, and two project documents).
+  Include the eight referenced assets under `assets/images/` listed as
+  untracked, `scripts/serve-local.py`, and `REDESIGN-PLAN.md`.
+- Exclude the eight raw files under `Images/` and three browser captures
+  under `artifacts/`. Keep these local. Confirm image rights and review
+  remaining JPEG EXIF metadata before publishing the four site derivatives.
+- The preview returned HTTP success for all 29 public routes on a sequential
+  check. Mission had no document overflow at 320, 390, 720, 960 and 1152 px.
+  Mobile navigation and its Resources submenu opened, the desktop Mission
+  menu responded to Enter and Escape, browser history returned to Mission
+  and restored Found an Animal, the species selector responded to keyboard
+  input, and the empty contact fields registered as invalid.
+- Native zoom, reduced-motion emulation, and exhaustive interactive navigation
+  remain open. No data was submitted. This checkpoint is unstaged and awaits
+  approval.
+
+## December 1 preservation checkpoint
+
+- Fetched origin. Local `work-in-progress` and its remote both point to
+  `ca7f171`. The working tree contains unpublished edits, so no pull or branch
+  switch was performed. Remote main is separately at `7fe40a5`.
+- Verified a separate full checkout backup, including hidden files, Git metadata
+  and untracked assets, by recursive comparison. The private checkpoint stores
+  the branch, HEAD and full status alongside the copy.
+- All 29 public clean URLs responded successfully on the local preview.
+  Browser checks were partial. Public preview forms and live portal operations
+  still require separate verification.
+- `REDESIGN-PLAN.md` records the proposed visual direction. Review the local
+  file inventory and approve a dedicated checkpoint commit before publishing.
+
 Updated November 9, 2026. Update this file before every computer handoff.
 
 ## Current source and locations
@@ -237,6 +271,136 @@ have unresolved licensing, or contain metadata that should not be published.
 - The existing Supabase project remains inactive. Public pages are unaffected,
   but Team Portal authentication and database-dependent features must be treated
   as unavailable until the owner separately approves project reactivation.
+
+### Local homepage headline checkpoint (2026-11-16)
+
+- Replaced only the homepage hero headline with “Happy's Foundation.” The small
+  eyebrow label, supporting paragraph, CTA, photograph, checkerboard background,
+  typography system, and responsive hero composition remain unchanged.
+- Local Chrome verification at 1440 and 390 px confirmed the headline renders
+  on one and two lines respectively, with no horizontal overflow, missing images,
+  console exceptions, or JavaScript errors after reload. The static preview is
+  available at `http://127.0.0.1:4173/` for continued local editing.
+- This change remains local and uncommitted pending owner review. No push, merge,
+  deployment, Vercel change, or Supabase change was performed.
+
+### Official logo integration checkpoint (2026-11-16)
+
+- Added the owner-supplied dog, cat, feathers, and curved-tail mark as the shared
+  Foundation logo in public headers and footers while retaining the existing
+  “Happy's Foundation” wordmark and homepage hero headline.
+- Preserved the supplied SVG artwork and square `viewBox`; its painted artwork
+  already fills the canvas closely, so no crop was applied. Removed only embedded
+  Canva/C2PA export metadata, reducing the SVG from 555,540 to 532,608 bytes.
+- Replaced the former “H” favicon with the official SVG and transparent 16, 32,
+  and 48 px PNG fallbacks. The full silhouette remains visible at 16 px, although
+  its interior cat detail is naturally difficult to distinguish at that size.
+- Browser checks at 1440, 1280, 1024, 768, 500, and 390 px confirmed the header
+  remains 70/64/58 px at its existing responsive states, the logo stays square
+  at 44 px desktop/tablet and 38 px mobile, navigation handoff remains intact,
+  and no horizontal overflow is introduced. A static audit of all 29 public HTML
+  files found no missing local references. The logo and all favicon assets return
+  HTTP 200 from localhost.
+- This work remains local and uncommitted pending owner review. No push, merge,
+  deployment, Vercel change, or Supabase change was performed.
+
+### Homepage hero typography checkpoint (updated 2026-11-17)
+
+- The repository does not contain the original Wix display-font file. After
+  review, replaced the intrinsically heavy Knewave face with the lighter,
+  irregular OFL-licensed Google Font Mansalva, scoped only to the homepage hero
+  headline “Happy's Foundation”;
+  the eyebrow, supporting copy, CTA, image, and all other site typography remain
+  on the existing design system.
+- Increased the desktop headline scale to `clamp(60px, 5.4vw, 78px)` and the
+  mobile scale to `clamp(46px, 12.8vw, 62px)`. Expanded only the headline's
+  available copy area while constraining the supporting paragraph to
+  `clamp(320px, 33vw, 460px)` and scaling its type from 16 to 18 px, keeping the
+  paragraph inside the light portion of the desktop image fade.
+- In-app browser verification covered 1920, 1600, 1440, 1366, 1280, 1152, 1024,
+  900, 820, 768, 600, 500, 430, 390, 375, and 320 px. The display font loaded at every
+  width; the headline stays on one line down through 1024 px, wraps naturally
+  below that and on compact mobile, the paragraph ends before the photograph's
+  opaque region, and no horizontal overflow occurs. Normal reveal motion reaches
+  its visible state; the unchanged reduced-motion CSS and JavaScript paths keep
+  hero content visible and remove transitions. Native browser zoom was not
+  automated because the in-app browser exposes viewport control but not browser-
+  chrome zoom; the intermediate CSS widths provide equivalent layout pressure.
+- This work remains local and uncommitted pending owner review. No push, merge,
+  deployment, Vercel change, or Supabase change was performed.
+
+### How Happy's Works redesign and clean-URL preview (2026-11-17)
+
+- Rebuilt only `how-it-works.html` as an editorial explanation of the two
+  separate paths: Happy's Foundation animal-welfare work and a developing
+  commercial initiative for paid local services. The page clearly distinguishes
+  current information resources from planned coordination, service, payment,
+  and hiring systems; it preserves the nonprofit/commercial legal and financial
+  separation and makes no fixed contribution promise.
+- Reused existing approved animal, car-care, and tutoring photographs. Added
+  responsive, page-scoped styling and progressive reveal motion without changing
+  the shared header, footer, other pages, or production configuration. Content
+  remains visible without JavaScript and when reduced motion is requested.
+- Added the development-only `scripts/serve-local.py` server and documented its
+  use in `DEVELOPMENT.md`. It mirrors Vercel clean URLs by resolving `/mission`,
+  `/how-it-works`, and other extensionless paths to the existing HTML files, so
+  directly opened and refreshed subpages no longer return the Python static
+  server's 404 response. Production routing and `vercel.json` were not changed.
+- Local route verification returned HTTP 200 for all 29 public routes. Static
+  reference checks found no missing local files and no unexpected links back to
+  the production domain. Browser checks covered 1920, 1440, 1280, 1024, 768,
+  500, and 390 px with no horizontal overflow or broken redesign images;
+  desktop dropdown navigation, homepage-to-page navigation, browser Back and
+  Forward, and a direct Mission refresh all passed. Browser console logs were
+  empty during the final How Happy's Works check.
+- The clean-URL preview is running at `http://127.0.0.1:4173/` with
+  `python3 scripts/serve-local.py --port 4173`. This work remains local and
+  uncommitted pending owner review. No push, merge, deployment, Vercel change,
+  or Supabase change was performed.
+
+### Responsive header and How Happy's Works photography (2026-11-17)
+
+- Moved the full-header-to-hamburger handoff from 900 px to 700 px after
+  measuring the actual two-row header. The complete logo, utility controls,
+  primary links, and dropdown triggers fit without overlap or overflow from
+  701 px upward; the existing compact tablet typography and spacing apply
+  between 701 and 900 px. The mobile menu remains active at 700 px and below.
+- Replaced only the four How Happy's Works photographs with the owner-supplied
+  stray dog, yawning cat, car cleaning, and tutoring images. Saved descriptive,
+  web-optimized JPEG copies at a maximum dimension of 1600 px, retained the
+  existing organic masks/shapes, and adjusted object positions to keep the dog,
+  cat, car-cleaning action, and student visible. Alt text describes the visible
+  subjects without claiming they depict Happy's operations.
+- Browser checks passed at 1920, 1440, 1280, 1100, 1024, 900, 768, 600, 500,
+  and 390 px with no horizontal overflow or broken images. The full header and
+  dropdown menu work at 768 px, the hamburger menu opens at 600 px, and the
+  clean-URL server continues serving the new assets successfully.
+- This work remains local and uncommitted pending owner review. No push, merge,
+  deployment, Vercel change, or Supabase change was performed.
+
+### How Happy's Works responsive typography refinement (2026-11-17)
+
+- Updated only the How Happy's Works page title and the two primary section
+  headings to the owner-approved wording. Removed the redundant Foundation
+  eyebrow above the animal path while preserving every description, step,
+  link, photograph, animation, and the nonprofit/commercial distinction.
+- Kept the approved wide-screen editorial composition and added content-driven
+  reflow points: at 1050 px the commercial photographs and step grids stop
+  competing in narrow side-by-side columns; at 860 px the hero copy moves above
+  both photographs; and at 760 px the process steps stack into one readable
+  column. The shared header still uses its separately approved 700 px measured
+  navigation handoff.
+- Browser checks covered 1920, 1440, 1280, 1100, 1051, 1050, 1024, 900, 861,
+  860, 768, 701, 700, 600, 500, 390, and 320 px. All local images loaded, the
+  document width matched the viewport at every size, and no headline, paragraph,
+  step, or navigation collision was found. Equivalent narrower viewport checks
+  covered the layout pressure created by 125%, 150%, and 200% zoom; the in-app
+  browser does not expose browser-chrome zoom controls for direct automation.
+- Saved rendered verification captures in `artifacts/` for desktop (1440 px),
+  tablet (768 px), and mobile (390 px). The clean-URL preview remains available
+  at `http://127.0.0.1:4173/how-it-works`.
+- This work remains local and uncommitted pending owner review. No push, merge,
+  deployment, Vercel change, or Supabase change was performed.
 
 1. Owner reviews these shared documents. Normal-terminal Git browser sign-in
    and repository read access are confirmed; restricted-session credential-store
