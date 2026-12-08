@@ -14,8 +14,7 @@
   commits ahead of the last fetched `origin/work-in-progress` (`82d5c98`).
   Local `main` and the redesign branch were unchanged. The public-site
   regression suite is documented in `DEVELOPMENT.md`.
-- The private archive at `~/Documents/HappysFoundation-Archive/` retains a
-  verified checkpoint of the seven files, runnable experiment copies, and
+- A private local archive retains a verified checkpoint of the seven files, runnable experiment copies, and
   the relocated prototype originals, raw images, visual captures, and three
   intact historical backups. The local redesign branch remains available
   for experiments. Open the standalone snapshot for previewing the existing
@@ -23,6 +22,11 @@
 
 ## Verification and planned functionality
 
+- The public-site GitHub Actions workflow is prepared locally for review.
+  Its test step passed all 107 checks using the existing local Playwright
+  installation, and a controlled failure verified exit-status propagation
+  and log capture. The pinned Linux dependency install, hosted run, and
+  artifact upload remain unverified. An approved push is needed to run CI.
 - The Chromium regression suite ran all 29 approved public routes at 1280,
   768 and 390 CSS pixels. The initial run reproduced a mobile Escape focus
   defect. After the approved fix in `script.js`, all 107 tests passed with

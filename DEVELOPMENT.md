@@ -78,6 +78,33 @@ image crops, contrast, headings, and focus visibility separately. Offline
 captures use fallback fonts for externally hosted font files. Chromium
 coverage does not certify other engines or assistive technologies.
 
+## Public-site GitHub Actions
+
+One Ubuntu 24.04 job runs the 107 public-site checks on pull requests
+targeting `main` and on pushes to `work-in-progress`. New runs cancel older
+runs for the same ref. A push to an open PR branch can still trigger both
+checks: the push tests the branch tip and the PR tests GitHub's merge result.
+
+The runner uses Node.js 24 LTS and the image's Python 3.12. It runs
+`npm ci --prefix tests/public-site --ignore-scripts --no-audit --no-fund` from
+the test-only lockfile, then uses the pinned Playwright CLI to install the
+matching Chromium headless shell and required Linux packages. The job waits
+on the loopback preview before running the existing Node runner. The test
+exit status determines the job result. On failure, the job retains only the
+preview and test logs for seven days if generated. No project secrets or
+deployment credentials are required.
+
+Budget roughly 2–4 Ubuntu runner minutes per event and a low-hundreds-of-MB
+cold download for Chromium and any missing OS libraries. These are planning
+estimates until the first hosted run. The job is capped at 10 minutes. The
+Mac and Windows commands above continue to use the local Playwright and
+browser installation without any CI install step.
+
+Before the first push, review the workflow and confirm whether Vercel will
+create a preview from the branch. Obtain the normal commit and push approvals.
+If the check should gate merges, promote it to a required check only after a
+successful hosted run and separate approval for the repository setting.
+
 ## Branches and two-computer handoffs
 
 - Use `main` for approved production releases.
