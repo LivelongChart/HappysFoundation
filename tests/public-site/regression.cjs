@@ -326,6 +326,13 @@ if (args[0] === '--capture') {
   test('Internal links, fragments and linked runtime assets', checkLinks);
   test('Fundraising navigation, Stripe handoff, and direct email alternatives', async () => {
     const stripeUrl = 'https://donate.stripe.com/aFa00jb3F6Fi1YW3kE1ck00';
+    const amounts = [
+      ['$25', 'Donate $25', stripeUrl],
+      ['$50', 'Donate $50', 'https://donate.stripe.com/dRmdR9dbNd3G6fc4oI1ck01'],
+      ['$100', 'Donate $100', 'https://donate.stripe.com/3cIfZh3Bd1kYeLI6wQ1ck02'],
+      ['$250', 'Donate $250', 'https://donate.stripe.com/cNibJ1gnZbZCavsf3m1ck03'],
+      ['Other amount', 'Donate Now', stripeUrl],
+    ];
     for (const width of widths) {
       await withPage(width, async (page, context) => {
         await open(page, '/');
@@ -341,33 +348,51 @@ if (args[0] === '--capture') {
         await page.waitForURL(origin + '/donate');
         assert.equal(await page.getByRole('heading', { level: 1 }).innerText(), "Help us build Happy's Foundation.");
         assert.ok(await page.getByText('Our initial fundraising goal: $2,000', { exact: true }).isVisible());
-        for (const amount of ['$25', '$50', '$100', '$250']) {
-          assert.ok(await page.getByText(amount, { exact: true }).isVisible());
-        }
-        const donate = page.getByRole('link', { name: 'Donate Now', exact: true });
+        const picker = page.getByRole('group', { name: 'Suggested gifts' });
+        const donate = page.locator('#donation-action');
         const details = page.locator('#donation-status');
-        assert.equal(await donate.getAttribute('id'), 'donation-action');
-        assert.equal(await donate.getAttribute('href'), stripeUrl);
         assert.equal(await donate.getAttribute('target'), '_blank');
         assert.deepEqual((await donate.getAttribute('rel')).split(/\s+/).sort(), ['noopener', 'noreferrer']);
         assert.match(await details.innerText(), /choose your contribution amount.*Stripe securely processes/i);
         assert.equal(await details.getByRole('link').getAttribute('href'), 'mailto:info@happysfoundation.org');
         // Intercept the outbound navigation locally so Stripe receives no request.
-        await context.route(stripeUrl, route => route.fulfill({
-          contentType: 'text/plain',
-          body: 'Stripe navigation intercepted by the local test.',
-        }));
-        const [checkout, popup] = await Promise.all([
-          context.waitForEvent('request', request => request.url() === stripeUrl),
-          context.waitForEvent('page'),
-          donate.click(),
-        ]);
-        assert.equal(checkout.method(), 'GET');
-        assert.ok(checkout.isNavigationRequest());
-        await popup.waitForURL(stripeUrl);
-        assert.equal(await popup.evaluate(() => window.opener === null), true);
-        assert.equal(page.url(), origin + '/donate');
-        await popup.close();
+        for (const url of new Set(amounts.map(([, , url]) => url))) {
+          await context.route(url, route => route.fulfill({
+            contentType: 'text/plain',
+            body: 'Stripe navigation intercepted by the local test.',
+          }));
+        }
+        const defaultAmount = picker.getByRole('radio', { name: '$25', exact: true });
+        assert.ok(await defaultAmount.isChecked());
+        assert.equal(await donate.innerText(), 'Donate $25');
+        assert.equal(await donate.getAttribute('href'), stripeUrl);
+        await defaultAmount.focus();
+        await page.keyboard.press('ArrowRight');
+        const nextAmount = picker.getByRole('radio', { name: '$50', exact: true });
+        assert.ok(await nextAmount.isChecked());
+        assert.equal(await donate.innerText(), 'Donate $50');
+        assert.ok(await nextAmount.evaluate(input =>
+          input.matches(':focus-visible') && getComputedStyle(input.nextElementSibling).outlineStyle === 'solid'));
+
+        for (const [name, label, url] of amounts) {
+          const option = picker.getByRole('radio', { name, exact: true });
+          await picker.getByText(name, { exact: true }).click();
+          assert.ok(await option.isChecked(), name);
+          assert.equal(await picker.getByRole('radio', { checked: true }).count(), 1);
+          assert.ok(await page.getByRole('link', { name: label, exact: true }).isVisible());
+          assert.equal(await donate.getAttribute('href'), url);
+          const [checkout, popup] = await Promise.all([
+            context.waitForEvent('request', request => request.url() === url),
+            context.waitForEvent('page'),
+            donate.click(),
+          ]);
+          assert.equal(checkout.method(), 'GET');
+          assert.ok(checkout.isNavigationRequest());
+          await popup.waitForURL(url);
+          assert.equal(await popup.evaluate(() => window.opener === null), true);
+          assert.equal(page.url(), origin + '/donate');
+          await popup.close();
+        }
         const waysToHelp = page.locator('.donate-campaign-copy').filter({
           has: page.getByRole('heading', { name: 'Other ways to help' }),
         });

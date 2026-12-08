@@ -101,6 +101,21 @@ document.addEventListener('keydown',event=>{
 });
 document.addEventListener('click',event=>{if(!event.target.closest('.nav-dropdown'))closeNavMenus()});
 document.querySelectorAll('[data-year]').forEach(el=>el.textContent=new Date().getFullYear());
+
+const donationAmounts = document.querySelector('[data-donation-amounts]');
+const donationAction = document.getElementById('donation-action');
+if (donationAmounts && donationAction) {
+  const updateDonationAction = () => {
+    const selection = donationAmounts.querySelector('input:checked');
+    donationAction.href = selection.value;
+    donationAction.textContent = selection.dataset.donationLabel;
+  };
+  donationAmounts.addEventListener('change', updateDonationAction);
+  window.addEventListener('pageshow', updateDonationAction);
+  updateDonationAction();
+  donationAmounts.hidden = false;
+}
+
 const form=document.querySelector('[data-newsletter-form]');
 const status=document.querySelector('[data-form-status]');
 form?.addEventListener('submit',event=>{event.preventDefault();const email=form.elements.email;if(!email.checkValidity()){status.textContent='Please enter a valid email address.';status.style.color='#7c5940';email.focus();return}status.textContent='Newsletter signup is coming soon.';status.style.color='#596052';form.reset()});

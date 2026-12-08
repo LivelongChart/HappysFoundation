@@ -2,16 +2,24 @@
 
 ## Approved release baseline
 
-- The approved production release is `5af855e` (PR #4). Vercel reported
-  READY for that commit and mapped it to the public domain. All 29 public
-  routes returned HTTP 200 and the approved Stripe link opened successfully.
+- The approved production release is `82261e3` (PR #5). Vercel reported
+  READY for that commit and mapped it to the public domain. The refined
+  donation page and its separate-tab Stripe handoff were verified live.
+  All 29 public routes returned HTTP 200 in the initial campaign release.
 - The site contains 29 public static HTML pages, shared CSS and JavaScript,
   Vercel clean URLs, and a separate Supabase-backed Team Portal. Preserve the
   approved homepage, found-animal guidance, and other existing functionality.
 
 ## Current Mac checkout
 
-- Donation page refinements are local to `work-in-progress`: a new campaign
+- The interactive donation amounts are local to `work-in-progress`. The
+  picker defaults to $25, updates the Stripe destination and button label,
+  and keeps Other amount on the customizable $25 checkout. All 108 tests
+  passed. The four public Stripe pages showed their expected editable amounts
+  without payment submission. Before/after captures at 1280, 768, and 390 CSS
+  pixels are in `artifacts/public-site/amounts-before/` and
+  `artifacts/public-site/amounts-after/`.
+- Donation page refinements released in PR #5 include a new campaign
   headline and separate $2,000 goal, Get Involved and Email Us actions, and
   a new tab for the existing Stripe link. The four support options and
   campaign copy are preserved. All 108 local regression checks passed.
@@ -86,7 +94,7 @@
 
 ## Next handoff
 
-The initial campaign is live. The donation page refinements await approval
-before commit, push, or deployment. GitHub requires the `public-site` check
+The initial campaign and presentation refinements are live. The amount picker
+awaits approval before commit, push, or deployment. GitHub requires the `public-site` check
 on `main`. The local checkout test intercepts the new tab before any request
 reaches Stripe. Foundation inbox delivery and monitoring remain unverified.
