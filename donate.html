@@ -5,7 +5,16 @@
     <p class="donate-goal"><strong>Our initial fundraising goal: $2,000</strong></p>
     <p class="page-lede">Happy's Foundation is a new Houston nonprofit. Our first fundraiser will help us build the resources and working relationships that make it easier to find help for animals.</p>
     <div class="donate-giving">
-      <p><strong>Suggested gifts</strong> <span>$25</span> <span>$50</span> <span>$100</span> <span>$250</span></p>
+      <fieldset class="donate-amount-picker" data-donation-amounts hidden>
+        <legend>Suggested gifts</legend>
+        <div class="donate-amount-options">
+          <label><input type="radio" name="donation-amount" value="https://donate.stripe.com/aFa00jb3F6Fi1YW3kE1ck00" data-donation-label="Donate $25" checked><span class="button button-light">$25</span></label>
+          <label><input type="radio" name="donation-amount" value="https://donate.stripe.com/dRmdR9dbNd3G6fc4oI1ck01" data-donation-label="Donate $50"><span class="button button-light">$50</span></label>
+          <label><input type="radio" name="donation-amount" value="https://donate.stripe.com/3cIfZh3Bd1kYeLI6wQ1ck02" data-donation-label="Donate $100"><span class="button button-light">$100</span></label>
+          <label><input type="radio" name="donation-amount" value="https://donate.stripe.com/cNibJ1gnZbZCavsf3m1ck03" data-donation-label="Donate $250"><span class="button button-light">$250</span></label>
+        </div>
+        <label class="donate-other-amount"><input type="radio" name="donation-amount" value="https://donate.stripe.com/aFa00jb3F6Fi1YW3kE1ck00" data-donation-label="Donate Now"><span>Other amount</span></label>
+      </fieldset>
       <a id="donation-action" class="button button-dark" href="https://donate.stripe.com/aFa00jb3F6Fi1YW3kE1ck00" target="_blank" rel="noopener noreferrer">Donate Now</a>
       <p id="donation-status">Choose your contribution amount at checkout. Stripe securely processes your donation. Questions? Email <a href="mailto:info@happysfoundation.org">info@happysfoundation.org</a>.</p>
     </div>
