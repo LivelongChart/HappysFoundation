@@ -22,6 +22,10 @@
 
 ## Verification and planned functionality
 
+- A local Vercel rule is prepared to disable automatic Git deployments from
+  `work-in-progress`. GitHub Actions still targets that branch, and production
+  deployment behavior for `main` is unchanged. The rule awaits commit and push
+  approval. Existing previews still share the production portal backend.
 - The public-site GitHub Actions workflow is prepared locally for review.
   Its test step passed all 107 checks using the existing local Playwright
   installation, and a controlled failure verified exit-status propagation
