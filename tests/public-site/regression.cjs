@@ -327,7 +327,7 @@ if (args[0] === '--capture') {
   test('Fundraising navigation, Stripe handoff, and direct email alternatives', async () => {
     const stripeUrl = 'https://donate.stripe.com/aFa00jb3F6Fi1YW3kE1ck00';
     for (const width of widths) {
-      await withPage(width, async page => {
+      await withPage(width, async (page, context) => {
         await open(page, '/');
         const hero = page.locator('[data-home-hero]');
         const support = hero.getByRole('link', { name: 'Support Our Mission' });
@@ -339,7 +339,8 @@ if (args[0] === '--capture') {
         assert.ok(await support.evaluate(link => link.matches(':focus-visible')));
         await support.press('Enter');
         await page.waitForURL(origin + '/donate');
-        assert.match(await page.getByRole('heading', { level: 1 }).innerText(), /\$2,000/);
+        assert.equal(await page.getByRole('heading', { level: 1 }).innerText(), "Help us build Happy's Foundation.");
+        assert.ok(await page.getByText('Our initial fundraising goal: $2,000', { exact: true }).isVisible());
         for (const amount of ['$25', '$50', '$100', '$250']) {
           assert.ok(await page.getByText(amount, { exact: true }).isVisible());
         }
@@ -347,20 +348,34 @@ if (args[0] === '--capture') {
         const details = page.locator('#donation-status');
         assert.equal(await donate.getAttribute('id'), 'donation-action');
         assert.equal(await donate.getAttribute('href'), stripeUrl);
+        assert.equal(await donate.getAttribute('target'), '_blank');
+        assert.deepEqual((await donate.getAttribute('rel')).split(/\s+/).sort(), ['noopener', 'noreferrer']);
         assert.match(await details.innerText(), /choose your contribution amount.*Stripe securely processes/i);
         assert.equal(await details.getByRole('link').getAttribute('href'), 'mailto:info@happysfoundation.org');
         // Intercept the outbound navigation locally so Stripe receives no request.
-        await page.route(stripeUrl, route => route.fulfill({
+        await context.route(stripeUrl, route => route.fulfill({
           contentType: 'text/plain',
           body: 'Stripe navigation intercepted by the local test.',
         }));
-        const [checkout] = await Promise.all([
-          page.waitForRequest(stripeUrl),
+        const [checkout, popup] = await Promise.all([
+          context.waitForEvent('request', request => request.url() === stripeUrl),
+          context.waitForEvent('page'),
           donate.click(),
         ]);
         assert.equal(checkout.method(), 'GET');
         assert.ok(checkout.isNavigationRequest());
-        await page.waitForURL(stripeUrl);
+        await popup.waitForURL(stripeUrl);
+        assert.equal(await popup.evaluate(() => window.opener === null), true);
+        assert.equal(page.url(), origin + '/donate');
+        await popup.close();
+        const waysToHelp = page.locator('.donate-campaign-copy').filter({
+          has: page.getByRole('heading', { name: 'Other ways to help' }),
+        });
+        assert.equal(await waysToHelp.getByRole('listitem').count(), 4);
+        assert.match(await waysToHelp.getByRole('link', { name: 'Email Us' }).getAttribute('href'),
+          /^mailto:info@happysfoundation\.org\?/);
+        await waysToHelp.getByRole('link', { name: 'Get Involved' }).click();
+        await page.waitForURL(origin + '/services');
         await open(page, '/');
         await page.getByRole('link', { name: 'Support the Foundation', exact: true }).click();
         await page.waitForURL(origin + '/donate');
