@@ -24,9 +24,11 @@
 ## Verification and planned functionality
 
 - The Chromium regression suite ran all 29 approved public routes at 1280,
-  768 and 390 CSS pixels. The initial run passed 106 of 107 tests and
-  reproduced a mobile Escape focus defect: focus did not return to the menu
-  toggle when Escape closed the menu with focus inside.
+  768 and 390 CSS pixels. The initial run reproduced a mobile Escape focus
+  defect. After the approved fix in `script.js`, all 107 tests passed with
+  the original assertions. Escape now restores focus to the mobile toggle
+  when it closes the menu with focus inside. Homepage before and after
+  captures matched at all three widths.
 - The organization pass found no tracked runtime differences from `f20b50b`.
   JavaScript syntax, Python preview-script parsing, Vercel JSON parsing, and
   local HTML references on all 29 public pages passed. Browser and database
