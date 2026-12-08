@@ -350,13 +350,17 @@ if (args[0] === '--capture') {
         assert.match(await details.innerText(), /choose your contribution amount.*Stripe securely processes/i);
         assert.equal(await details.getByRole('link').getAttribute('href'), 'mailto:info@happysfoundation.org');
         // Intercept the outbound navigation locally so Stripe receives no request.
-        await page.route(stripeUrl, route => route.fulfill({ status: 204 }));
+        await page.route(stripeUrl, route => route.fulfill({
+          contentType: 'text/plain',
+          body: 'Stripe navigation intercepted by the local test.',
+        }));
         const [checkout] = await Promise.all([
           page.waitForRequest(stripeUrl),
           donate.click(),
         ]);
         assert.equal(checkout.method(), 'GET');
         assert.ok(checkout.isNavigationRequest());
+        await page.waitForURL(stripeUrl);
         await open(page, '/');
         await page.getByRole('link', { name: 'Support the Foundation', exact: true }).click();
         await page.waitForURL(origin + '/donate');

@@ -79,7 +79,11 @@
 
 ## Next handoff
 
-The campaign changes are uncommitted and require approval before release.
+The campaign is on `work-in-progress` in PR #4 and requires separate
+approval before merging or deploying to production. GitHub requires the
+`public-site` check on `main`. The first hosted runs timed out waiting for
+the intercepted Stripe navigation to finish. The test now returns a local
+document so Chromium can finish the navigation.
 The owner reported a successful live donation and receipt before integration.
 Local Playwright intercepted the checkout navigation, so verification sent
 no request to Stripe. Confirm the foundation inbox is monitored for the Dec 8
