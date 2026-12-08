@@ -18,6 +18,7 @@ node_modules/
 .agents/
 # Source-controlled development material is not browser runtime.
 team/tests/
+/tests/public-site/
 team/*.sql
 team/*.md
 # Keep tracked public HTML, styles, scripts, and runtime assets eligible.

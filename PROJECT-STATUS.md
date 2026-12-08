@@ -10,12 +10,10 @@
 
 ## Current Mac checkout
 
-- The checkout is on `work-in-progress` at `f20b50b` after the approved local
-  fast-forward. A public fetch confirmed that `origin/main` remains at
-  `f20b50b` and `origin/work-in-progress` remains at `82d5c98`. The local
-  branch is three commits ahead of its upstream. The seven organization
-  files are unstaged. Local `main` and `redesign/humanitarian-futurism` were
-  left at their existing commits.
+- The organization commit `d7fc55a` is on local `work-in-progress`, four
+  commits ahead of the last fetched `origin/work-in-progress` (`82d5c98`).
+  Local `main` and the redesign branch were unchanged. The public-site
+  regression suite is documented in `DEVELOPMENT.md`.
 - The private archive at `~/Documents/HappysFoundation-Archive/` retains a
   verified checkpoint of the seven files, runnable experiment copies, and
   the relocated prototype originals, raw images, visual captures, and three
@@ -25,6 +23,10 @@
 
 ## Verification and planned functionality
 
+- The Chromium regression suite ran all 29 approved public routes at 1280,
+  768 and 390 CSS pixels. The initial run passed 106 of 107 tests and
+  reproduced a mobile Escape focus defect: focus did not return to the menu
+  toggle when Escape closed the menu with focus inside.
 - The organization pass found no tracked runtime differences from `f20b50b`.
   JavaScript syntax, Python preview-script parsing, Vercel JSON parsing, and
   local HTML references on all 29 public pages passed. Browser and database
@@ -39,9 +41,9 @@
   OAuth, role permissions, private storage, and applied migrations remain
   unverified. Use synthetic fixtures for local testing and obtain separate
   approval before service changes or live verification.
-- Complete repeatable public-route smoke coverage, native zoom, and
-  reduced-motion checks as relevant to future changes. Confirm pending image
-  provenance in `IMAGE-SOURCES.md` before approving new publication uses.
+- Review native browser zoom and visual accessibility for affected pages.
+  Confirm pending image provenance in `IMAGE-SOURCES.md` before approving
+  new publication uses.
 
 ## Historical checkpoints
 
