@@ -2742,6 +2742,9 @@ body.interior-warm-page main.mission-redesign>section.mission-conclusion{backgro
 
 /* Fundraiser actions reuse the public site's button and type styles. */
 .home-hero-copy .hero-actions{flex-wrap:wrap}
+.donate-page-hero h1{margin-bottom:12px;font-size:clamp(32px,6.2vw,58px)}
+.donate-goal{margin:0 auto 16px;color:var(--charcoal);font:clamp(19px,2.2vw,25px)/1.35 var(--serif);text-align:center}
+.donate-campaign-copy .hero-actions{flex-wrap:wrap}
 .donate-giving{margin-top:24px;color:#54514c;text-align:center}
 .donate-giving>p:first-child{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-bottom:16px}
 .donate-giving #donation-status{max-width:52ch;margin:12px auto 0}

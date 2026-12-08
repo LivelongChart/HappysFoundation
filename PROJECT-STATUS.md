@@ -2,17 +2,24 @@
 
 ## Approved release baseline
 
-- The approved Git baseline is `f20b50b` (PR #3), matching the locally recorded
-  `origin/main`. The live deployment SHA has not been verified.
+- The approved production release is `5af855e` (PR #4). Vercel reported
+  READY for that commit and mapped it to the public domain. All 29 public
+  routes returned HTTP 200 and the approved Stripe link opened successfully.
 - The site contains 29 public static HTML pages, shared CSS and JavaScript,
   Vercel clean URLs, and a separate Supabase-backed Team Portal. Preserve the
   approved homepage, found-animal guidance, and other existing functionality.
 
 ## Current Mac checkout
 
-- The Dec 7 fundraising changes are local to the Mac checkout on
-  `work-in-progress`. Before editing, the clean checkout and locally recorded
-  `origin/work-in-progress` both pointed to `9522ad7`.
+- Donation page refinements are local to `work-in-progress`: a new campaign
+  headline and separate $2,000 goal, Get Involved and Email Us actions, and
+  a new tab for the existing Stripe link. The four support options and
+  campaign copy are preserved. All 108 local regression checks passed.
+  Before/after captures at 1280, 768, and 390 CSS pixels are in
+  `artifacts/public-site/refinement-before/` and
+  `artifacts/public-site/refinement-final/` with hosted-font section images.
+- The initial fundraising changes are recorded in `21d6246` on
+  `work-in-progress` and were released through PR #4.
 - The homepage now leads with the Houston mission and adds a direct giving
   route. The donation page describes the first $2,000 goal, suggested gifts,
   startup uses, current public resources, and other ways to help. Partnership
@@ -79,12 +86,7 @@
 
 ## Next handoff
 
-The campaign is on `work-in-progress` in PR #4 and requires separate
-approval before merging or deploying to production. GitHub requires the
-`public-site` check on `main`. The first hosted runs timed out waiting for
-the intercepted Stripe navigation to finish. The test now returns a local
-document so Chromium can finish the navigation.
-The owner reported a successful live donation and receipt before integration.
-Local Playwright intercepted the checkout navigation, so verification sent
-no request to Stripe. Confirm the foundation inbox is monitored for the Dec 8
-outreach and verify the published donation route after an approved release.
+The initial campaign is live. The donation page refinements await approval
+before commit, push, or deployment. GitHub requires the `public-site` check
+on `main`. The local checkout test intercepts the new tab before any request
+reaches Stripe. Foundation inbox delivery and monitoring remain unverified.
