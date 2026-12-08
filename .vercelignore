@@ -18,6 +18,25 @@ node_modules/
 .agents/
 # Source-controlled development material is not browser runtime.
 team/tests/
+/tests/public-site/
 team/*.sql
 team/*.md
-# Do not exclude Images/, assets/, or any public HTML/CSS/JS.
+# Keep tracked public HTML, styles, scripts, and runtime assets eligible.
+
+# Local evidence, backup copies, raw originals, and homepage experiments.
+/artifacts/
+/HappysFoundation-checkpoint-2026-12-01.gPSeTW/
+/HappysFoundation-mac-backup-2026-11-04/
+/Images/Arson Photo 1.jpeg
+/Images/Arson Photo 2.jpeg
+/Images/Arson Photo 3.jpeg
+/Images/Arson photo 4.jpeg
+/Images/Cat Reading.jpg
+/Images/Happy From Fairytail.png
+/Images/Powerwashing Image.jpg
+/Images/Window Cleaning.jpg
+/editorial.html
+/hybrid-before.html
+/hybrid-dark.html
+/hybrid.html
+/explore/

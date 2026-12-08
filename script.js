@@ -90,7 +90,15 @@ navMenuButtons.forEach(button=>{button.addEventListener('click',()=>{const id=bu
 const desktopHoverNavigation=matchMedia('(min-width:701px) and (hover:hover) and (pointer:fine)');
 document.querySelectorAll('.desktop-nav .nav-dropdown').forEach(dropdown=>{const button=dropdown.querySelector('[data-nav-menu-toggle]');if(!button)return;let closeTimer;dropdown.addEventListener('pointerenter',()=>{if(!desktopHoverNavigation.matches)return;clearTimeout(closeTimer);setNavPanel(button.dataset.navMenuToggle,true)});dropdown.addEventListener('pointerleave',()=>{if(!desktopHoverNavigation.matches)return;clearTimeout(closeTimer);closeTimer=setTimeout(()=>{if(!dropdown.matches(':focus-within'))setNavPanel(button.dataset.navMenuToggle,false)},90)});dropdown.addEventListener('focusout',event=>{if(event.relatedTarget&&dropdown.contains(event.relatedTarget))return;requestAnimationFrame(()=>{if(!dropdown.contains(document.activeElement)&&!dropdown.matches(':hover'))setNavPanel(button.dataset.navMenuToggle,false)})})});
 document.querySelectorAll('[data-mobile-submenu-toggle]').forEach(button=>button.addEventListener('click',()=>{const submenu=document.querySelector(`[data-mobile-submenu="${button.dataset.mobileSubmenuToggle}"]`);const open=button.getAttribute('aria-expanded')!=='true';button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',`${open?'Collapse':'Expand'} ${button.closest('.mobile-welfare-group')?.querySelector('a')?.textContent||'menu'}`);if(submenu)submenu.hidden=!open}));
-document.addEventListener('keydown',event=>{if(event.key==='Escape'){const openButton=navMenuButtons.find(button=>button.getAttribute('aria-expanded')==='true');setMenu(false);closeNavMenus();openButton?.focus()}});
+document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape')return;
+  const openButton=navMenuButtons.find(button=>button.getAttribute('aria-expanded')==='true');
+  const restoreMobileFocus=menuButton?.getAttribute('aria-expanded')==='true'&&mobileMenu?.contains(document.activeElement);
+  setMenu(false);
+  closeNavMenus();
+  if(restoreMobileFocus)menuButton.focus();
+  else openButton?.focus();
+});
 document.addEventListener('click',event=>{if(!event.target.closest('.nav-dropdown'))closeNavMenus()});
 document.querySelectorAll('[data-year]').forEach(el=>el.textContent=new Date().getFullYear());
 const form=document.querySelector('[data-newsletter-form]');

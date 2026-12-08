@@ -29,8 +29,12 @@
 - GitHub shares committed code and documentation, not local chat history.
 - Preserve the original Mac conversation. Never access or change the Mac remotely.
   Update its checkout only in the owner's Mac session after inspecting local work.
-- Use one active computer at a time on the same shared development branch.
-- Stop on a dirty tree, divergence, or conflicts; explain before resolving.
+- Use one active computer at a time on the shared `work-in-progress` branch.
+- Keep substantial features and local design experiments on separate branches or
+  worktrees. Keep experiments out of release diffs and deployment uploads.
+- Stop before editing, switching, pulling, or reconciling if the tree is dirty,
+  branches have diverged, or conflicts exist. Identify and preserve local work
+  before proceeding with owner approval.
 - Do not force-push, reset destructively, or change main without approval.
 - Ask before committing, pushing, merging, or deploying.
 - A push may trigger Vercel; verify deployment behavior before publishing.
@@ -41,3 +45,26 @@
 - Update PROJECT-STATUS.md with decisions, work completed, tests, blockers, and
   the next step; distinguish planned work from implemented work.
 - Report modified files and material limitations.
+
+## Seven-step visual verification
+
+Follow this workflow for approved changes to the appearance or behavior of the
+site. Use `DESIGN.md` and the relevant rendered page as design references.
+
+1. **Identify the target.** Open the rendered page and locate the exact element
+   or section. Use the owner's screenshot, approved design, or named section.
+2. **Capture the baseline.** Inspect its HTML, computed CSS, and dimensions.
+   Take before screenshots at about 390, 768, and 1280 CSS pixels wide. Include
+   the full page if surrounding layout could shift.
+3. **Define the scope.** List the files and selectors that may change and the
+   neighboring sections to compare. Include any breakpoints the edit affects.
+4. **Implement the smallest approved change.** Reuse existing markup, styles,
+   and design values. Keep unrelated refactors and formatting outside the edit.
+5. **Verify the rendered result.** Take after screenshots at matching viewport
+   sizes and scroll positions. Check relevant computed values and interactions.
+6. **Compare and check for regressions.** Compare the target against the approved
+   reference and neighboring sections against the baseline. Review the Git diff,
+   responsive alignment, overflow, clipped imagery, keyboard focus, contrast,
+   heading order, alt text, and any new browser console errors.
+7. **Report what was verified.** Provide before and after screenshots and list
+   the viewport sizes checked. Identify any checks that could not be completed.
