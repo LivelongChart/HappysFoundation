@@ -2739,3 +2739,15 @@ body.interior-warm-page main.mission-redesign>section.mission-conclusion{backgro
 }
 @media(max-width:360px){.how-hero-copy h1{font-size:35px;white-space:normal}}
 @media(prefers-reduced-motion:reduce){.how-motion [data-how-hero] *,.how-motion [data-how-reveal] *{opacity:1!important;transform:none!important;transition:none!important}}
+
+/* Fundraiser actions reuse the public site's button and type styles. */
+.home-hero-copy .hero-actions{flex-wrap:wrap}
+.donate-giving{margin-top:24px;color:#54514c;text-align:center}
+.donate-giving>p:first-child{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-bottom:16px}
+.donate-giving #donation-status{max-width:52ch;margin:12px auto 0}
+.donate-giving a:not(.button),.donate-campaign-copy a:not(.button),.about-story-composition .story-copy a{text-decoration:underline;text-underline-offset:.15em}
+.donate-purpose .donate-campaign-copy h2{font-size:clamp(28px,3.3vw,44px)}
+.donate-purpose .donate-campaign-copy p,.donate-campaign-copy li{color:#54514c;font:17px/1.6 var(--serif)}
+.donate-campaign-copy ul{margin:18px 0 20px;padding-left:1.25em}
+.donate-campaign-copy li+li{margin-top:10px}
+.fundraiser-contact-action{margin-top:20px}

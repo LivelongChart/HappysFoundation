@@ -10,10 +10,28 @@
 
 ## Current Mac checkout
 
-- The organization commit `d7fc55a` is on local `work-in-progress`, four
-  commits ahead of the last fetched `origin/work-in-progress` (`82d5c98`).
-  Local `main` and the redesign branch were unchanged. The public-site
-  regression suite is documented in `DEVELOPMENT.md`.
+- The Dec 7 fundraising changes are local to the Mac checkout on
+  `work-in-progress`. Before editing, the clean checkout and locally recorded
+  `origin/work-in-progress` both pointed to `9522ad7`.
+- The homepage now leads with the Houston mission and adds a direct giving
+  route. The donation page describes the first $2,000 goal, suggested gifts,
+  startup uses, current public resources, and other ways to help. Partnership
+  and contact pages lead with email and disclose preview-only forms. About
+  distinguishes published resources from plans and removes a duplicate
+  placeholder biography.
+- The primary donation action now links to the owner-supplied Stripe Payment
+  Link. The page explains Stripe processing and donor-selected amounts, and
+  retains the suggested gifts and foundation email.
+- All 108 public-site tests passed after the Stripe link update, including
+  fundraising navigation, an intercepted handoff to the exact Stripe URL,
+  email links, and reflow checks on affected pages at 320 CSS pixels.
+  The donation-page captures in `artifacts/public-site/stripe-before/` and
+  `artifacts/public-site/stripe-after/` show matching section dimensions and
+  pixel-identical headers, campaign details, and footers at all three widths.
+  The original campaign before/after captures at
+  1280, 768, and 390 CSS pixels are indexed under
+  `artifacts/public-site/fundraising-comparison.html`. Offline captures use
+  fallback fonts for hosted web fonts.
 - A private local archive retains a verified checkpoint of the seven files, runnable experiment copies, and
   the relocated prototype originals, raw images, visual captures, and three
   intact historical backups. The local redesign branch remains available
@@ -22,15 +40,9 @@
 
 ## Verification and planned functionality
 
-- A local Vercel rule is prepared to disable automatic Git deployments from
-  `work-in-progress`. GitHub Actions still targets that branch, and production
-  deployment behavior for `main` is unchanged. The rule awaits commit and push
-  approval. Existing previews still share the production portal backend.
-- The public-site GitHub Actions workflow is prepared locally for review.
-  Its test step passed all 107 checks using the existing local Playwright
-  installation, and a controlled failure verified exit-status propagation
-  and log capture. The pinned Linux dependency install, hosted run, and
-  artifact upload remain unverified. An approved push is needed to run CI.
+- The Vercel rule in `9522ad7` disables automatic Git deployments from
+  `work-in-progress`. Local configuration is the evidence for this rule.
+  Hosted CI and live deployment behavior have not been checked this session.
 - The Chromium regression suite ran all 29 approved public routes at 1280,
   768 and 390 CSS pixels. The initial run reproduced a mobile Escape focus
   defect. After the approved fix in `script.js`, all 107 tests passed with
@@ -67,6 +79,8 @@
 
 ## Next handoff
 
-Record the computer and branch, approved baseline, staged or local-only work,
-checks run, open issues, and the next action requiring approval. Keep private
-material out of Git and deployment uploads.
+The campaign changes are uncommitted and require approval before release.
+The owner reported a successful live donation and receipt before integration.
+Local Playwright intercepted the checkout navigation, so verification sent
+no request to Stripe. Confirm the foundation inbox is monitored for the Dec 8
+outreach and verify the published donation route after an approved release.

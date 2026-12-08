@@ -324,6 +324,56 @@ if (args[0] === '--capture') {
     test(`Public routes at ${width}px`, t => sweep(width, t));
   }
   test('Internal links, fragments and linked runtime assets', checkLinks);
+  test('Fundraising navigation, Stripe handoff, and direct email alternatives', async () => {
+    const stripeUrl = 'https://donate.stripe.com/aFa00jb3F6Fi1YW3kE1ck00';
+    for (const width of widths) {
+      await withPage(width, async page => {
+        await open(page, '/');
+        const hero = page.locator('[data-home-hero]');
+        const support = hero.getByRole('link', { name: 'Support Our Mission' });
+        const how = hero.getByRole('link', { name: 'See How It Works' });
+        await how.click();
+        await page.waitForURL(origin + '/how-it-works');
+        await open(page, '/');
+        await support.focus();
+        assert.ok(await support.evaluate(link => link.matches(':focus-visible')));
+        await support.press('Enter');
+        await page.waitForURL(origin + '/donate');
+        assert.match(await page.getByRole('heading', { level: 1 }).innerText(), /\$2,000/);
+        for (const amount of ['$25', '$50', '$100', '$250']) {
+          assert.ok(await page.getByText(amount, { exact: true }).isVisible());
+        }
+        const donate = page.getByRole('link', { name: 'Donate Now', exact: true });
+        const details = page.locator('#donation-status');
+        assert.equal(await donate.getAttribute('id'), 'donation-action');
+        assert.equal(await donate.getAttribute('href'), stripeUrl);
+        assert.match(await details.innerText(), /choose your contribution amount.*Stripe securely processes/i);
+        assert.equal(await details.getByRole('link').getAttribute('href'), 'mailto:info@happysfoundation.org');
+        // Intercept the outbound navigation locally so Stripe receives no request.
+        await page.route(stripeUrl, route => route.fulfill({ status: 204 }));
+        const [checkout] = await Promise.all([
+          page.waitForRequest(stripeUrl),
+          donate.click(),
+        ]);
+        assert.equal(checkout.method(), 'GET');
+        assert.ok(checkout.isNavigationRequest());
+        await open(page, '/');
+        await page.getByRole('link', { name: 'Support the Foundation', exact: true }).click();
+        await page.waitForURL(origin + '/donate');
+        await open(page, '/');
+        const menu = page.getByRole('button', { name: 'Open navigation', exact: true });
+        if (await menu.isVisible()) await menu.click();
+        await page.getByRole('link', { name: 'Donate', exact: true }).filter({ visible: true }).first().click();
+        await page.waitForURL(origin + '/donate');
+        for (const route of ['/partner', '/contact']) {
+          await open(page, route);
+          const email = page.locator('.page-hero a[href^="mailto:info@happysfoundation.org"]');
+          assert.ok(await email.isVisible());
+          assert.match(await page.locator('.form-disclosure').innerText(), /preview only/i);
+        }
+      });
+    }
+  });
   for (const width of widths) {
     test(`Keyboard navigation at ${width}px`, () => withPage(width, page => navigation(page, width)));
   }
@@ -347,7 +397,7 @@ if (args[0] === '--capture') {
   test('Reduced-motion access to content', () => withPage(390, reducedMotion));
   test('Reflow at 320 CSS pixels, equivalent to 400% zoom from 1280px', () =>
     withPage(320, async page => {
-      for (const route of ['/', '/i-found-a-cat', '/contact']) {
+      for (const route of ['/', '/i-found-a-cat', '/contact', '/donate', '/partner', '/about']) {
         await open(page, route);
         assert.ok((await layout(page)).overflow <= 0, `${route} overflows at 320px`);
       }
