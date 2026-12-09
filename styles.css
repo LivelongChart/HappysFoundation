@@ -2764,3 +2764,6 @@ body.interior-warm-page main.mission-redesign>section.mission-conclusion{backgro
 .donate-campaign-copy ul{margin:18px 0 20px;padding-left:1.25em}
 .donate-campaign-copy li+li{margin-top:10px}
 .fundraiser-contact-action{margin-top:20px}
+
+/* Phone numbers never break across lines. */
+a[href^="tel:"]{white-space:nowrap}
