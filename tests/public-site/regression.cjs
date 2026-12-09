@@ -19,7 +19,7 @@ const routes = [
 ];
 const forms = [
   '/apply', '/contact', '/create-account', '/customers', '/foster',
-  '/login', '/partner', '/report-concern', '/submit-animal',
+  '/login', '/partner', '/submit-animal',
 ];
 const allowedPath = pathname => routes.includes(pathname) ||
   ['/script.js', '/styles.css', '/favicon.svg'].includes(pathname) ||

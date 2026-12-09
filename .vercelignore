@@ -27,6 +27,8 @@ team/*.md
 /artifacts/
 /HappysFoundation-checkpoint-2026-12-01.gPSeTW/
 /HappysFoundation-mac-backup-2026-11-04/
+# Raw originals can carry GPS and camera metadata. Only cleaned copies in assets/ are deployed.
+/Images/
 /Images/Arson Photo 1.jpeg
 /Images/Arson Photo 2.jpeg
 /Images/Arson Photo 3.jpeg

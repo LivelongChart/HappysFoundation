@@ -92,6 +92,17 @@
   production and unassigned branches for previews, using the Automatic
   Ignored Build Step. Recheck those settings before an approved push.
 
+## Privacy and public-safety release (2026-12-09)
+
+Approved and narrowly scoped. Image metadata was removed from deployed images and
+`/Images/` raw originals are excluded from deployment (`scripts/strip-image-metadata.py`).
+`/i-found-a-cat` leads with human bite, rabies and safety guidance; `/report-concern` no
+longer has a form and links official agencies; `/submit-animal` is labelled a preview.
+Preview forms cannot submit without JavaScript. Labels: "Find Animal Assistance" and
+"Safety & Reporting". Tests: `tests/public-site/regression.cjs` and
+`tests/public-site/safety-privacy.cjs`. Forms remain unconnected. Historical Git and
+deployment exposure is tracked privately, not here.
+
 ## Next handoff
 
 The initial campaign and presentation refinements are live. The amount picker
