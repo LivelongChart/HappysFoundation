@@ -14,7 +14,7 @@ const routes = [
   '/apply', '/contact', '/create-account', '/customers', '/donate', '/foster',
   '/foster-network-how-it-works', '/global-picture', '/houston-specifically',
   '/how-it-works', '/i-found-a-cat', '/login', '/marketplace', '/mission', '/partner',
-  '/report-concern', '/research', '/services', '/shop', '/submit-animal',
+  '/privacy', '/report-concern', '/research', '/services', '/shop', '/submit-animal',
   '/volunteer-opportunities', '/what-actually-works', '/where-happys-fits',
 ];
 const forms = [
