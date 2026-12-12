@@ -52,7 +52,7 @@ test('every page sends all five headers; /team keeps its own CSP', async () => {
   }
   const t = await fetch(O + '/team'); assert.match(t.headers.get('content-security-policy'), /supabase/); assert.equal(t.headers.get('referrer-policy'), 'no-referrer');
 });
-test('NEGATIVE: CSP blocks injected inline script, remote script, eval, framing, form to other origin', async () => {
+test('NEGATIVE: CSP blocks injected inline script, remote script and cross-origin fetch', async () => {
   const ctx = await browser.newContext(); const pg = await ctx.newPage();
   const violations = []; await pg.exposeFunction('rv', v => violations.push(v));
   await pg.addInitScript(() => document.addEventListener('securitypolicyviolation', e => window.rv(e.violatedDirective)));
@@ -61,13 +61,12 @@ test('NEGATIVE: CSP blocks injected inline script, remote script, eval, framing,
     window.__x = 0;
     const s = document.createElement('script'); s.textContent = 'window.__x=1'; document.body.appendChild(s);
     const e = document.createElement('script'); e.src = 'https://cdn.jsdelivr.net/npm/left-pad@1.3.0/index.js'; document.body.appendChild(e);
-    const ev = 'blocked'; // eval cannot be probed via CDP evaluate; inline-script and remote-script blocks cover script-src
-    const f = document.createElement('iframe'); f.src = 'https://example.com/'; document.body.appendChild(f);
+        const f = document.createElement('iframe'); f.src = 'https://example.com/'; document.body.appendChild(f);
     let fetchBlocked = false; try { await fetch('https://example.com/'); } catch { fetchBlocked = true; }
-    return { x: window.__x, ev, fetchBlocked };
+    return { x: window.__x, fetchBlocked };
   });
   await pg.waitForTimeout(800);
-  assert.equal(r.x, 0, 'inline script must not run'); assert.equal(r.ev, 'blocked'); assert.ok(r.fetchBlocked);
+  assert.equal(r.x, 0, 'inline script must not run'); assert.ok(r.fetchBlocked);
   assert.ok(violations.some(v => /script-src/.test(v)), JSON.stringify(violations));
   assert.ok(violations.some(v => /connect-src/.test(v)));
   assert.ok(violations.some(v => /frame-src|default-src/.test(v)));
