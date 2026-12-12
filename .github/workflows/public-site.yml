@@ -16,7 +16,7 @@ concurrency:
 jobs:
   public-site:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,7 +43,11 @@ jobs:
           for attempt in {1..30}; do
             kill -0 "$preview_pid" 2>/dev/null || exit 1
             if curl --noproxy '*' --fail --silent --max-time 1 http://127.0.0.1:4173/ > /dev/null; then
+              set -eo pipefail
               node tests/public-site/regression.cjs 2>&1 | tee "$diagnostics/regression.log"
+              node tests/public-site/safety-privacy.cjs 2>&1 | tee "$diagnostics/safety-privacy.log"
+              # Header, CSP and framing checks emulate vercel.json locally; the real Vercel response is checked on the preview deployment.
+              BASE_PORT=4181 NEW_PORT=4182 node tests/public-site/security-headers.cjs tests/public-site/node_modules/playwright . . "$diagnostics/shots" 2>&1 | tee "$diagnostics/security-headers.log"
               exit
             fi
             sleep 1
@@ -59,5 +63,7 @@ jobs:
           path: |
             ${{ runner.temp }}/public-site-diagnostics/preview.log
             ${{ runner.temp }}/public-site-diagnostics/regression.log
+            ${{ runner.temp }}/public-site-diagnostics/safety-privacy.log
+            ${{ runner.temp }}/public-site-diagnostics/security-headers.log
           if-no-files-found: ignore
           retention-days: 7
