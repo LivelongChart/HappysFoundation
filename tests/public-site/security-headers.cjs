@@ -117,7 +117,9 @@ test('security.txt served as text with required fields; /team notice present', a
   const r = await fetch(O + '/.well-known/security.txt'); assert.equal(r.status, 200); assert.match(r.headers.get('content-type'), /text\/plain/);
   const t = await r.text(); assert.match(t, /^Contact: mailto:/m); assert.match(t, /^Expires: \d{4}-\d\d-\d\dT/m);
   assert.ok(new Date(t.match(/^Expires: (.+)$/m)[1]) > new Date()); assert.ok((new Date(t.match(/^Expires: (.+)$/m)[1]) - new Date()) < 366 * 864e5);
-  assert.match(await (await fetch(O + '/team')).text(), /id="portal-unavailable"/);
+  const team = await (await fetch(O + '/team')).text();
+  assert.match(team, /id="portal-unavailable"/);
+  assert.match(team, /<button id="sign-in"[^>]*\bhidden\b/, 'sign-in button must be hidden while the portal is unavailable');
 });
 test('VISUAL: only expected regions differ from baseline (footer link, privacy page new)', { skip: baseRoot === newRoot ? 'no separate baseline (CI)' : false }, async () => {
   const rows = [];
