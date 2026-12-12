@@ -52,6 +52,16 @@ test('every page sends all five headers; /team keeps its own CSP', async () => {
   }
   const t = await fetch(O + '/team'); assert.match(t.headers.get('content-security-policy'), /supabase/); assert.equal(t.headers.get('referrer-policy'), 'no-referrer');
 });
+const EXPECTED_GLOBAL_CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+const EXPECTED_TEAM_CSP = "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://qdpzbyseanfqzuhtfpbd.supabase.co wss://qdpzbyseanfqzuhtfpbd.supabase.co; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
+test('EXACT: global and /team CSP strings are the reviewed values (fixed in this test, not read from vercel.json)', async () => {
+  for (const p of pages.filter(x => x !== '/team')) assert.equal((await fetch(O + p)).headers.get('content-security-policy'), EXPECTED_GLOBAL_CSP, p);
+  for (const p of ['/team', '/team/']) {
+    const c = (await fetch(O + p)).headers.get('content-security-policy');
+    assert.equal(c, EXPECTED_TEAM_CSP, p); assert.ok(!/unsafe-inline.*script-src|script-src[^;]*unsafe/.test(c)); assert.match(c, /frame-ancestors 'none'/);
+    assert.equal((await fetch(O + p)).headers.get('x-frame-options'), null, p + ' must not get the global DENY header');
+  }
+});
 test('NEGATIVE: CSP blocks injected inline script, remote script and cross-origin fetch', async () => {
   const ctx = await browser.newContext(); const pg = await ctx.newPage();
   const violations = []; await pg.exposeFunction('rv', v => violations.push(v));
