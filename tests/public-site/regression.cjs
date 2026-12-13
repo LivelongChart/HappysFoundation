@@ -22,7 +22,7 @@ const forms = [
   '/login', '/partner', '/submit-animal',
 ];
 const allowedPath = pathname => routes.includes(pathname) ||
-  ['/script.js', '/styles.css', '/favicon.svg'].includes(pathname) ||
+  ['/script.js', '/js-flag.js', '/styles.css', '/favicon.svg'].includes(pathname) ||
   pathname.startsWith('/assets/');
 const documents = new Map();
 let browser;

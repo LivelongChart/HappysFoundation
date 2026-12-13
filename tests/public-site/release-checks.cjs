@@ -16,6 +16,10 @@ const origin = 'https://www.happysfoundation.org';
 const route = slug => (slug === 'index' ? '/' : `/${slug}`);
 const sha = file => createHash('sha256').update(readFileSync(path.join(root, file))).digest('hex');
 
+test('no executable inline script (production CSP is script-src self)', () => {
+  for (const [slug, t] of Object.entries(html)) for (const m of t.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>/g)) assert.match(m[1], /type="application\/ld\+json"/, `${slug}: inline executable script would be blocked by the CSP`);
+});
+
 test('asset version token is one value and changes when the CSS or JS changes', () => {
   const tokens = { css: new Set(), js: new Set() };
   for (const [slug, t] of Object.entries(html)) {
@@ -26,7 +30,7 @@ test('asset version token is one value and changes when the CSS or JS changes', 
   assert.equal(tokens.css.size, 1, `styles.css has several tokens: ${[...tokens.css]}`);
   assert.deepEqual([...tokens.css], [...tokens.js], 'styles.css and script.js must share one token');
   const file = path.join(__dirname, 'asset-hashes.json');
-  const now = { token: [...tokens.css][0], css: sha('styles.css'), js: sha('script.js') };
+  const now = { token: [...tokens.css][0], css: sha('styles.css'), js: sha('script.js'), flag: sha('js-flag.js') };
   if (process.env.UPDATE_ASSET_HASHES === '1') { writeFileSync(file, JSON.stringify(now, null, 2) + '\n'); return; }
   assert.ok(existsSync(file), 'asset-hashes.json missing: run once with UPDATE_ASSET_HASHES=1 and commit it');
   const rec = JSON.parse(readFileSync(file, 'utf8'));
