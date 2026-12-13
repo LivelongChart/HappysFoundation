@@ -31,7 +31,7 @@ jobs:
           npm ci --prefix tests/public-site --ignore-scripts --no-audit --no-fund
           node tests/public-site/node_modules/playwright/cli.js install --with-deps --only-shell chromium
 
-      - name: Run the public-site regression suite
+      - name: Run the public-site regression and release checks
         shell: bash
         run: |
           diagnostics="$RUNNER_TEMP/public-site-diagnostics"
@@ -44,7 +44,10 @@ jobs:
             kill -0 "$preview_pid" 2>/dev/null || exit 1
             if curl --noproxy '*' --fail --silent --max-time 1 http://127.0.0.1:4173/ > /dev/null; then
               node tests/public-site/regression.cjs 2>&1 | tee "$diagnostics/regression.log"
-              exit
+              regression_status=${PIPESTATUS[0]}
+              node tests/public-site/release-checks.cjs 2>&1 | tee "$diagnostics/release-checks.log"
+              release_status=${PIPESTATUS[0]}
+              exit $(( regression_status || release_status ))
             fi
             sleep 1
           done
@@ -59,5 +62,6 @@ jobs:
           path: |
             ${{ runner.temp }}/public-site-diagnostics/preview.log
             ${{ runner.temp }}/public-site-diagnostics/regression.log
+            ${{ runner.temp }}/public-site-diagnostics/release-checks.log
           if-no-files-found: ignore
           retention-days: 7
