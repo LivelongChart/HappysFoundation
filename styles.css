@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Caudex:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@400;500;600&family=Fahkwang:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Mansalva&display=swap');
-:root{--cream:#f3ead7;--paper:#fffaf0;--gray:#e9e8e3;--gray2:#d8d8d3;--muted:#68635b;--charcoal:#292826;--orange:#c46632;--tan:#d9a36f;--olive:#596047;--line:rgba(41,40,38,.22);--display:"Fahkwang",sans-serif;--serif:"Caudex",Georgia,serif;--sans:"DM Sans",Arial,sans-serif;--shell:1180px}
+@font-face{font-family:"Fahkwang Fallback";src:local("Arial");size-adjust:115%;unicode-range:U+0020-007E,U+2013,U+2014,U+2018-201D}@font-face{font-family:"Caudex Fallback";src:local("Georgia");size-adjust:101%;unicode-range:U+0020-007E,U+2013,U+2014,U+2018-201D}@font-face{font-family:"DM Sans Fallback";src:local("Arial");size-adjust:104%;unicode-range:U+0020-007E,U+2013,U+2014,U+2018-201D}
+:root{--cream:#f3ead7;--paper:#fffaf0;--gray:#e9e8e3;--gray2:#d8d8d3;--muted:#68635b;--charcoal:#292826;--orange:#c46632;--tan:#d9a36f;--olive:#596047;--line:rgba(41,40,38,.22);--display:"Fahkwang","Fahkwang Fallback",sans-serif;--serif:"Caudex","Caudex Fallback",Georgia,serif;--sans:"DM Sans","DM Sans Fallback",Arial,sans-serif;--shell:1180px}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:74px}body{margin:0;background:var(--cream);color:var(--charcoal);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}body.menu-open{overflow:hidden}a{color:inherit}button,input{font:inherit}svg{display:block}.shell{width:min(calc(100% - 64px),var(--shell));margin-inline:auto}.section{padding:120px 0}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.skip-link{position:fixed;z-index:100;top:8px;left:8px;transform:translateY(-150%);background:var(--charcoal);color:#fff;padding:10px 16px}.skip-link:focus{transform:none}:focus-visible{outline:2px solid var(--orange);outline-offset:4px}
 .context-back-row{padding:22px 0 0;background:#fff}
 .context-back-row a{display:inline-flex;gap:7px;align-items:center;color:#5d5952;font:500 11px/1.4 var(--sans);letter-spacing:.035em;text-decoration:none;transition:color .18s ease}
@@ -2768,3 +2769,7 @@ body.interior-warm-page main.mission-redesign>section.mission-conclusion{backgro
 
 /* Phone numbers never break across lines. */
 a[href^="tel:"]{white-space:nowrap}
+.js .donate-amount-picker[hidden]{display:block;visibility:hidden}
+/* Reserve space for the header and back row that script.js fills in, to avoid layout shift (only when JS is on) */
+.js .site-header{min-height:83px}@media(min-width:621px){.js .site-header{min-height:84px}}@media(min-width:701px){.js .site-header{min-height:134px}}@media(min-width:901px){.js .site-header{min-height:148px}}
+.js main[data-context-row]:not(:has(.context-back-row))::before{content:"";display:block;height:47px;background:#fff}
