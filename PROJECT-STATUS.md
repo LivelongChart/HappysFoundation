@@ -109,3 +109,6 @@ The initial campaign and presentation refinements are live. The amount picker
 awaits approval before commit, push, or deployment. GitHub requires the `public-site` check
 on `main`. The local checkout test intercepts the new tab before any request
 reaches Stripe. Foundation inbox delivery and monitoring remain unverified.
+
+## 2026-12-18 second approved-visuals release
+Published the reviewed Candidate 6 page designs and licensed photography (Get Involved, About, Animal Welfare and its three detail pages, I Found an Animal, Foster, Foster Network, Animals in Need, How it Works, Apply, Hire the Team, Partner, Marketplace, Shop, Contact, Privacy, Report a concern, Submit an animal, Volunteer, Photo credits). Held back: research hub and library, resource directory search and data, the four temporary research redirects, theme control and dark layer, the bronze token change. youth-tutoring.jpeg remains on Home only (identifiable teens, not cleared). Rollback tag: rollback/production-18d647a.
