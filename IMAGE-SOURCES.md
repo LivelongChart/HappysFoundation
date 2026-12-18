@@ -48,6 +48,7 @@ or pixel-level correspondence of the local derivatives.
 | `assets/images/mission-collage-sleepy-kitties.jpeg` | Our Mission hero collage | User-supplied upload; creator confirmation pending | `Sleepy Kitties.jpg` supplied directly for this project | User-supplied image; usage authorization should be retained by Happy's Foundation | 2026-11-11 |
 | `assets/images/mission-collage-kitty-gang.jpeg` | Our Mission hero collage | User-supplied upload; creator confirmation pending | `Kitty Gang (Yawning Kitty).jpg` supplied directly for this project | User-supplied image; usage authorization should be retained by Happy's Foundation | 2026-11-11 |
 | `assets/images/mission-collage-cutie-dog.jpeg` | Our Mission hero collage | User-supplied upload; creator confirmation pending | `Cutie Dog.jpg` supplied directly for this project | User-supplied image; usage authorization should be retained by Happy's Foundation | 2026-11-11 |
+| `assets/images/photo-cat-sunlit.jpg` | Donate hero | Юрий Д.К. | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Cat_in_Efremov,_Russia1.jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | 2026-12-14; licence re-checked via the Commons API 2026-12-18 |
 
 ## Owner-reported Pexels sources
 
