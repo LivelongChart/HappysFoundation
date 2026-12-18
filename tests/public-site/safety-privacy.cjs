@@ -152,3 +152,32 @@ test('With JavaScript, answering "not currently safe" reveals the urgent guidanc
     assert.equal(await visible(page, '[data-urgent-guidance]'), true);
   } finally { await page.close(); }
 });
+
+// Founder-confirmed rule: paid tutors and independent commercial providers must be 18 or older.
+// Foundation youth volunteering (ages 14-17) is in development and must not read as an active program.
+test('age eligibility: paid providers are 18+, youth volunteering is not presented as active', async () => {
+  for (const file of ['apply', 'customers', 'marketplace', 'services', 'partner', 'index', 'about', 'where-happys-fits'].map(n => n + '.html')) {
+    const text = readFileSync(path.join(root, file), 'utf8').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');
+    assert.doesNotMatch(text, /age 14 and older|age 14\+|Age 14\+|14[–-]15|16[–-]17|Youth provider|youth provider|Youth Opportunities|eligible Houston youth|screened youth/, `${file} still advertises paid work to minors`);
+  }
+  const page = await browser.newPage();
+  await page.goto(origin + '/apply');
+  const copy = await page.locator('main').innerText();
+  assert.match(copy, /must be at least 18 years old/);
+  assert.match(copy, /ages 14 to 17[\s\S]{0,80}still in development[\s\S]{0,120}not an active program/i);
+  const options = await page.locator('select[data-adult-only] option').allTextContents();
+  assert.deepEqual(options, ['Choose one', 'Yes, I am 18 or older', 'No, I am under 18']);
+  const fill = async age => {
+    await page.reload();
+    await page.fill('input[name=first-name]', 'T'); await page.fill('input[name=last-name]', 'T');
+    await page.fill('input[name=email]', 't@example.com'); await page.fill('input[name=phone]', '5555555');
+    await page.selectOption('select[data-adult-only]', age);
+    await page.fill('textarea[name=availability]', 'x'); await page.fill('input[name=area]', 'x'); await page.fill('textarea[name=details]', 'x');
+    await page.click('button[type=submit]');
+    return page.locator('[data-preview-status]').innerText();
+  };
+  assert.match(await fill('no'), /at least 18 years old/);
+  assert.equal(await page.locator('form.was-submitted').count(), 0);
+  assert.match(await fill('yes'), /Preview only/);
+  await page.close();
+});
