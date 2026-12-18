@@ -15,14 +15,14 @@ const routes = [
   '/foster-network-how-it-works', '/global-picture', '/houston-specifically',
   '/how-it-works', '/i-found-a-cat', '/login', '/marketplace', '/mission', '/partner',
   '/privacy', '/report-concern', '/research', '/services', '/shop', '/submit-animal',
-  '/volunteer-opportunities', '/what-actually-works', '/where-happys-fits',
+  '/volunteer-opportunities', '/photo-credits', '/welfare-operating-context', '/welfare-partnerships', '/welfare-practical-principle', '/what-actually-works', '/where-happys-fits',
 ];
 const forms = [
   '/apply', '/contact', '/create-account', '/customers', '/foster',
   '/login', '/partner', '/submit-animal',
 ];
 const allowedPath = pathname => routes.includes(pathname) ||
-  ['/script.js', '/js-flag.js', '/styles.css', '/atmosphere.css', '/favicon.svg'].includes(pathname) ||
+  ['/script.js', '/js-flag.js', '/styles.css', '/atmosphere.css', '/pages.css', '/favicon.svg'].includes(pathname) ||
   pathname.startsWith('/assets/');
 const documents = new Map();
 let browser;

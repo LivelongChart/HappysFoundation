@@ -70,3 +70,16 @@ The source report does not resolve earlier archive or ambiguously sourced images
 Their existing provenance and pending confirmations remain recorded above.
 
 The three neutral future-listing frames on `animals-in-need.html` intentionally remain image-free so they cannot be mistaken for live, verified animal cases. Team portrait frames remain reserved for authentic photographs of Arya, Zain, and Gabe.
+
+## Photography added 2026-12-18 (second approved-visuals release)
+
+Licence and author re-read from the Wikimedia Commons API on 2026-12-18. Licence match covers copyright only. Photographs show no identifiable faces (chess players are out of focus; tutoring and veterinary photos show hands). They illustrate subjects generally and are not Happy's animals, members or programs. Replaced: foster-home-care.jpeg, how-works-tutoring.jpg (no longer referenced by any page) and youth-tutoring.jpeg on Apply and Get Involved. youth-tutoring.jpeg remains on the Home page only (identifiable teens; flagged to the owner, not cleared).
+
+| Local file | Page / placement | Creator | Original source | License | Retrieved |
+| --- | --- | --- | --- | --- | --- |
+| `assets/images/photo-dog-closeup.jpg` | Foster hero | Bob Haarmans | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:A_dog_-_6131268849.jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | 2026-12-18 |
+| `assets/images/photo-tutoring-notes.jpg` | Hire the Team hero; Join the Team band on Get Involved | Preply.com Images | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Tutoring_Chemistry.jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | 2026-12-18 |
+| `assets/images/photo-houston-southampton.jpg` | Partner hero | WhisperToMe | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Southampton,_Houston_neighborhood_sign.jpg) | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | 2026-12-18 |
+| `assets/images/photo-dog-profile.jpg` | How the Foster Network Works hero | Aciarium | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:DSC09611a_Search_and_Rescue_Dog,_Austrian_Red_Cross_Perchtoldsdorf,_2024-10.jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 2026-12-18 |
+| `assets/images/photo-vet-exam.jpg` | Animals in need hero | Veterinarian Pet Alliance | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ear_examination_of_a_white_dog_in_Newark,_New_Jersey.jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 2026-12-18 |
+| `assets/images/photo-chess-board.jpg` | How it Works, paid-work row | Barney Moss | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Canada_Water_Chess_Club_12_(16958825915).jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | 2026-12-18 |
