@@ -25,7 +25,6 @@ or pixel-level correspondence of the local derivatives.
 | `assets/images/nav-foster-home-care.jpeg` | Animal Resources navigation feature; optimized derivative | Sofía Nuñez | [Pexels](https://www.pexels.com/photo/young-woman-sitting-on-the-couch-and-holding-her-kitten-20745888/) | [Pexels License](https://www.pexels.com/license/) | 2026-10-27 |
 | `assets/images/nav-animal-resources-cats.jpeg` | Animal Resources navigation feature | User-supplied upload; creator confirmation pending | `Animal Resources Image.jpg` supplied directly for this project | User-supplied image; usage authorization should be retained by Happy's Foundation | 2026-11-11 |
 | `assets/images/animal-resources-veterinary-care.jpeg` | Houston Animal Resources hero | Sueda Güzeldere | [Pexels](https://www.pexels.com/photo/veterinarian-examining-cat-in-clinic-28644631/) | [Pexels License](https://www.pexels.com/license/) | 2026-09-02 |
-| `assets/images/youth-tutoring.jpeg` | Apply to the Team hero | Vitaly Gariev | [Pexels](https://www.pexels.com/photo/teen-tutoring-session-at-home-study-table-36812775/) | [Pexels License](https://www.pexels.com/license/) | 2026-09-02 |
 | `assets/images/marketplace-car-wash.jpeg` | Marketplace editorial image | Kaboompics | [Pexels](https://www.pexels.com/photo/person-holding-a-sponge-washing-his-car-4870731/) | [Pexels License](https://www.pexels.com/license/) | 2026-09-02 |
 | `assets/images/shop-cat-apparel.jpeg` | Shop Happy's preview | Charles Betito Filho | [Unsplash](https://unsplash.com/photos/a-cat-wearing-a-sweater-UbHCysZp9ew) | [Unsplash License](https://unsplash.com/license) | 2026-09-02 |
 | `assets/images/animal-welfare-rescue-kitten.jpeg` | Animal Welfare hero | Happy's Foundation archive; photographer confirmation pending | `Images/Litty Black Kitty in cage.jpeg` | Organization-supplied image; ownership confirmation pending | 2026-09-02 |
@@ -83,3 +82,11 @@ Licence and author re-read from the Wikimedia Commons API on 2026-12-18. Licence
 | `assets/images/photo-dog-profile.jpg` | How the Foster Network Works hero | Aciarium | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:DSC09611a_Search_and_Rescue_Dog,_Austrian_Red_Cross_Perchtoldsdorf,_2024-10.jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 2026-12-18 |
 | `assets/images/photo-vet-exam.jpg` | Animals in need hero | Veterinarian Pet Alliance | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ear_examination_of_a_white_dog_in_Newark,_New_Jersey.jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 2026-12-18 |
 | `assets/images/photo-chess-board.jpg` | How it Works, paid-work row | Barney Moss | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Canada_Water_Chess_Club_12_(16958825915).jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | 2026-12-18 |
+
+## Photography change 2026-12-18 (adult-only paid work imagery)
+
+The photograph of identifiable teenagers (`youth-tutoring.jpeg`, Pexels) was removed from the site because it suggested minors are eligible for paid work. Replacement below; licence and author read from the Wikimedia Commons API on 2026-12-18. Shows hands only, no faces, cropped to remove book spines with third-party titles.
+
+| Local file | Page / placement | Creator | Original source | License | Retrieved |
+| --- | --- | --- | --- | --- | --- |
+| `assets/images/hands-paperwork.jpg` | Home page Join the Team row; Get Involved menu image | Olu Eletu (flenjoore) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Man_writing_on_paper_(Unsplash).jpg) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | 2026-12-18 |

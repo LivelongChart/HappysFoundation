@@ -112,3 +112,6 @@ reaches Stripe. Foundation inbox delivery and monitoring remain unverified.
 
 ## 2026-12-18 second approved-visuals release
 Published the reviewed Candidate 6 page designs and licensed photography (Get Involved, About, Animal Welfare and its three detail pages, I Found an Animal, Foster, Foster Network, Animals in Need, How it Works, Apply, Hire the Team, Partner, Marketplace, Shop, Contact, Privacy, Report a concern, Submit an animal, Volunteer, Photo credits). Held back: research hub and library, resource directory search and data, the four temporary research redirects, theme control and dark layer, the bronze token change. youth-tutoring.jpeg remains on Home only (identifiable teens, not cleared). Rollback tag: rollback/production-18d647a.
+
+## 2026-12-18 adult-only foster interest and paid-work imagery (prepared, not deployed)
+Foster interest requires adults (Under 18 option removed, 18+ confirmation blocks the preview). The photo of identifiable teenagers was removed from Home and the Get Involved menu and replaced by a CC0 hands-only photo. Third-party volunteer age rules unchanged.

@@ -181,3 +181,27 @@ test('age eligibility: paid providers are 18+, youth volunteering is not present
   assert.match(await fill('yes'), /Preview only/);
   await page.close();
 });
+
+test('foster interest is adults only and no page shows the removed teen photograph', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.goto(origin + '/foster');
+    assert.match(await page.locator('main').innerText(), /Foster applicants must be at least 18 years old/);
+    const options = await page.locator('form select option').allTextContents();
+    assert.ok(!options.includes('Under 18'));
+    await page.fill('input[name=first-name]', 'T'); await page.fill('input[name=last-name]', 'T');
+    await page.fill('input[name=email]', 't@example.com'); await page.fill('input[name=phone]', '5555555');
+    await page.selectOption('select[data-adult-only]', 'no');
+    await page.fill('input[name=area]', 'x');
+    for (const sel of await page.locator('form select[required]:not([data-adult-only])').all()) {
+      const values = await sel.locator('option').evaluateAll(o => o.map(x => x.value || x.textContent)); await sel.selectOption(values[1]);
+    }
+    for (const t of await page.locator('form textarea[required]').all()) await t.fill('x');
+    await page.check('input[name=interest-consent]');
+    await page.click('button[type=submit]');
+    assert.match(await page.locator('[data-preview-status]').innerText(), /at least 18/);
+  } finally { await page.close(); }
+  for (const file of ['index.html', 'script.js', 'apply.html', 'services.html']) {
+    assert.doesNotMatch(readFileSync(path.join(root, file), 'utf8'), /youth-tutoring/, file + ' still references the removed photo');
+  }
+});
