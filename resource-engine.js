@@ -157,7 +157,8 @@
     if (has('emergency_vet_on_call')) return 'on_call_emergency';
     if (has('emergency_vet_limited_hours')) return 'emergency_limited_hours';
     if (has('urgent_care_vet')) return 'urgent_care';
-    if (has('poison_helpline') || ((has('wildlife_official_contact') || has('cruelty_reporting') || has('rabies_bite_reporting')) && !r.street_address && !(has('animal_control') || has('municipal_shelter') || has('county_shelter')))) return 'helpline'; /* a city or county service is a jurisdiction service, not a helpline */
+    if (has('poison_helpline')) return 'helpline';
+    if (((has('wildlife_official_contact') || has('cruelty_reporting') || has('rabies_bite_reporting')) && !r.street_address && !(has('animal_control') || has('municipal_shelter') || has('county_shelter')))) return 'reporting_contact'; /* a wildlife or reporting contact (phone or web form). It is not labelled as a telephone helpline, and a city or county service is a jurisdiction service, not a contact line */
     return '';
   }
   /* Fail closed in the browser too: a record published with emergency_gate loses its emergency designation when the
@@ -178,7 +179,7 @@
     }
     var c = {}; Object.keys(r).forEach(function (k) { c[k] = r[k]; });
     c.category_tags = tags.filter(function (t) { return !EMERGENCY_TAGS[t]; }); c.is_24h = false; c.emergency_withheld = true;
-    c.limitations = 'Availability could not be re-verified recently, so it is not shown as ' + (serviceKind(r) === 'helpline' ? 'a verified helpline' : 'an emergency service') + '. Call to confirm before relying on it.';
+    c.limitations = 'Availability could not be re-verified recently, so it is not shown as ' + (serviceKind(r) === 'helpline' ? 'a verified helpline' : serviceKind(r) === 'reporting_contact' ? 'a verified contact' : 'an emergency service') + '. Call to confirm before relying on it.';
     c.type_label = (c.category_tags.join(' · ') || 'animal resource').replace(/_/g, ' ');
     return c;
   }

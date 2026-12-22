@@ -71,7 +71,7 @@ const BOUND = ['municipal_shelter', 'county_shelter', 'animal_control'], VERIFY 
 function classChecks(r) {
   const e = [], w = [], t = r.category_tags || [], has = k => t.includes(k), phys = ['emergency_vet_24h', 'emergency_vet_limited_hours', 'urgent_care_vet'].some(has);
   if (has('emergency_vet_24h') && r.is_24h !== true) e.push('24/7 hospital tag without is_24h true (use emergency_vet_limited_hours or emergency_vet_on_call if it is not staffed 24/7)');
-  if (!has('emergency_vet_24h') && r.is_24h === true) e.push('is_24h true without the emergency_vet_24h tag: a 24/7 claim belongs only to a 24/7 hospital');
+  if (!has('emergency_vet_24h') && r.is_24h === true && !/^(helpline|reporting_contact)$/.test(E.serviceKind(r))) e.push('is_24h true without the emergency_vet_24h tag: a 24/7 claim belongs only to a 24/7 hospital');
   if (phys && !r.street_address) w.push('physical hospital or clinic without a street address');
   if (has('emergency_vet_on_call')) { if (r.is_24h === true) e.push('on-call emergency service marked is_24h: on-call is not a staffed 24/7 hospital'); if (!r.hours) e.push('on-call emergency service needs hours text explaining how to reach it'); if (r.street_address && !/on.?call|phone|call/i.test(r.hours || '')) w.push('on-call service with a street address: confirm it is not a walk-in hospital'); }
   if (has('urgent_care_vet') && (has('emergency_vet_24h') || has('emergency_vet_on_call') || has('emergency_vet_limited_hours'))) e.push('urgent care must not also carry an emergency tag: choose the class the source states');

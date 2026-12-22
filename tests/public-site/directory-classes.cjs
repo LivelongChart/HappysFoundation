@@ -12,6 +12,7 @@ const ids = r => r.results.map(x => x.record.id);
 // 1. service classes are told apart and never guessed from a name
 const H = gated('hosp', ['emergency_vet_24h'], { is_24h: true, name: '24 Hour Animal ER' }), OC = gated('oncall', ['emergency_vet_on_call'], { is_24h: false, hours: 'On call by phone', street_address: '' }), UC = gated('urgent', ['urgent_care_vet'], { is_24h: false }), PH = gated('poison', ['poison_helpline'], { street_address: '', species: ['dog', 'cat', 'horse'] }), VC = mk('clinic', ['vet_clinic'], { name: '24 Hour Pet Clinic' });
 assert.deepStrictEqual([H, OC, UC, PH, VC].map(E.serviceKind), ['hospital_24_7', 'on_call_emergency', 'urgent_care', 'helpline', '']);
+assert.strictEqual(E.serviceKind(gated('w', ['wildlife_official_contact'], { street_address: '' })), 'reporting_contact', 'a wildlife or reporting contact is not labelled a telephone helpline'); assert.strictEqual(E.serviceKind(gated('c', ['cruelty_reporting'], { street_address: '' })), 'reporting_contact');
 const ch = (r, re, w) => { const c = L.classChecks(r); assert((w ? c.w : c.e).some(m => re.test(m)), 'wanted ' + re + ' got ' + JSON.stringify(c)); };
 ch(gated('a', ['emergency_vet_24h'], { is_24h: false }), /without is_24h/); ch(gated('a', ['emergency_vet_on_call'], { is_24h: true, hours: 'call' }), /marked is_24h/); ch(gated('a', ['emergency_vet_limited_hours'], { is_24h: true }), /is_24h true without/); ch(gated('a', ['urgent_care_vet', 'emergency_vet_24h'], { is_24h: true }), /must not also carry/); ch(gated('a', ['poison_helpline', 'emergency_vet_24h'], { is_24h: true }), /cannot also be a hospital/); ch(gated('a', ['emergency_vet_on_call']), /needs hours text/);
 assert.deepStrictEqual(L.classChecks(H).e, []); assert.deepStrictEqual(L.classChecks(PH).e, []);
@@ -24,7 +25,7 @@ const fresh = rs(E.build(recs(), { preview: true })), stale = rs(E.build(recs({ 
 assert(fresh.length === 5 && fresh.every(r => !r.emergency_stale), 'fresh records are unchanged');
 assert(stale.length === 5 && stale.every(r => r.emergency_stale && r.is_24h === false), 'expired keeps the listing, drops the 24h claim, and flags it');
 assert(missing.length === 5 && missing.every(r => r.emergency_stale), 'a missing date fails closed to stale');
-assert.strictEqual(stale.find(r => r.id === 'poison').service_kind, 'helpline'); assert.strictEqual(stale.find(r => r.id === 'oc').service_kind, 'on_call_emergency');
+assert.strictEqual(stale.find(r => r.id === 'poison').service_kind, 'helpline'); assert.strictEqual(stale.find(r => r.id === 'wild').service_kind, 'reporting_contact'); assert.strictEqual(stale.find(r => r.id === 'oc').service_kind, 'on_call_emergency');
 assert.strictEqual(wh.items.length, 0, 'withheld helplines and gated-only classes are dropped, not shown as something else'); assert(wh.held.length === 5);
 const noGate = rs(E.build([mk('p', ['poison_helpline'], { street_address: '' })], { preview: true })); assert(!noGate[0].emergency_stale, 'listings that never opted in to the gate are untouched');
 const mixed = rs(E.build([gated('m', ['vet_clinic', 'poison_helpline'], { emergency_withheld: true })], { preview: true }))[0]; assert.deepStrictEqual(mixed.category_tags, ['vet_clinic']); assert(/helpline/.test(mixed.limitations));
