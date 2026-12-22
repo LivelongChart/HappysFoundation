@@ -62,5 +62,36 @@ function checkEvidence(r, ev) {
   return e;
 }
 /* private staging must never live inside the public repo tree */
-function assertPrivate(file, root) { const rel = path.relative(root, path.resolve(file)); if (!rel.startsWith('..') && !path.isAbsolute(rel)) { console.error('refused: staging file ' + file + ' is inside the repository. Keep pending records and evidence in private staging outside the repo (set DIRECTORY_STAGING or pass --staging).'); process.exit(2); } }
+function assertPrivate(file, root) { const rel = path.relative(root, path.resolve(file)); if (!rel.startsWith('..') && !path.isAbsolute(rel)) { console.error('refused: candidates file ' + file + ' is inside the repository. Keep pending records and evidence in a private candidates file outside the repo (set DIRECTORY_CANDIDATES or pass --candidates).'); process.exit(2); } }
 module.exports = { canon, hash, PUBLIC_FIELDS, publicRecord, checkIdentity, checkEvidence, expectedEvidence, assertPrivate, reviewerName, AI_NAME };
+/* Validation of service_area and jurisdiction parsing, and of service classes (24/7 hospital, on-call, urgent care, helpline) and their verification fields. */
+const E = require('../resource-engine.js');
+const fold = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').trim();
+const BOUND = ['municipal_shelter', 'county_shelter', 'animal_control'], VERIFY = ['emergency_vet_24h', 'emergency_vet_limited_hours', 'emergency_vet_on_call', 'urgent_care_vet', 'poison_helpline', 'wildlife_official_contact', 'cruelty_reporting', 'rabies_bite_reporting'];
+function classChecks(r) {
+  const e = [], w = [], t = r.category_tags || [], has = k => t.includes(k), phys = ['emergency_vet_24h', 'emergency_vet_limited_hours', 'urgent_care_vet'].some(has);
+  if (has('emergency_vet_24h') && r.is_24h !== true) e.push('24/7 hospital tag without is_24h true (use emergency_vet_limited_hours or emergency_vet_on_call if it is not staffed 24/7)');
+  if (!has('emergency_vet_24h') && r.is_24h === true) e.push('is_24h true without the emergency_vet_24h tag: a 24/7 claim belongs only to a 24/7 hospital');
+  if (phys && !r.street_address) w.push('physical hospital or clinic without a street address');
+  if (has('emergency_vet_on_call')) { if (r.is_24h === true) e.push('on-call emergency service marked is_24h: on-call is not a staffed 24/7 hospital'); if (!r.hours) e.push('on-call emergency service needs hours text explaining how to reach it'); if (r.street_address && !/on.?call|phone|call/i.test(r.hours || '')) w.push('on-call service with a street address: confirm it is not a walk-in hospital'); }
+  if (has('urgent_care_vet') && (has('emergency_vet_24h') || has('emergency_vet_on_call') || has('emergency_vet_limited_hours'))) e.push('urgent care must not also carry an emergency tag: choose the class the source states');
+  const helpline = has('poison_helpline'); if (helpline && (phys || has('emergency_vet_on_call'))) e.push('a telephone helpline cannot also be a hospital class');
+  if (helpline && r.street_address) w.push('helpline with a street address');
+  if (E.serviceKind(r)) { /* 24/7 hospital, on-call, limited-hours or urgent care, or a telephone helpline */ if (r.emergency_gate !== true) e.push('class needs re-verification: set emergency_gate true'); if (!/^\d{4}-\d{2}-\d{2}$/.test(r.emergency_verified_on || '') || !/^\d{4}-\d{2}-\d{2}$/.test(r.emergency_expires || '')) e.push('class needs emergency_verified_on and emergency_expires dates'); else { if (r.emergency_expires < r.emergency_verified_on) e.push('expires before it was verified'); if ((Date.parse(r.emergency_expires) - Date.parse(r.emergency_verified_on)) / 864e5 > 120) w.push('verification window longer than 120 days'); } }
+  if (has('exotic_vet')) { const sp = r.species || []; if (!sp.length || sp.every(s => E.UMBRELLA[s])) w.push('exotic vet names no specific species: it will be offered only on an explicit click, never as a confirmed rabbit, ferret, reptile or bird match'); }
+  if ((r.species || []).includes('exotic') && (r.species || []).length > 1) w.push('species lists "exotic" with specific species: "exotic" alone confirms nothing');
+  return { e, w };
+}
+function geoChecks(r) {
+  const e = [], w = [], p = E.parseJurisdiction(r.jurisdiction), t = r.category_tags || [], bound = BOUND.some(k => t.includes(k)), city = fold(r.city), county = fold(r.county);
+  const cities = [city].concat((r.service_cities || []).map(fold)), counties = [county].concat((r.service_counties || []).map(fold));
+  if (bound && ['private', 'state', 'national'].includes(p.kind)) e.push('city/county animal service whose jurisdiction reads "' + p.kind + '": it would be offered to the wrong people');
+  else if (bound && !['city', 'county'].includes(p.kind)) w.push('city/county animal service whose jurisdiction text does not name a city or county');
+  if (p.kind === 'city' && city && !cities.some(c => c === p.names[0] || c.includes(p.names[0]) || p.names[0].includes(c))) (bound ? e : w).push('jurisdiction names ' + p.names[0] + ' but the listing is in ' + r.city + ' and lists no service city for it');
+  if (p.kind === 'county' && county && !counties.some(c => c.replace(/ county$/, '') === p.names[0])) w.push('jurisdiction names ' + p.names[0] + ' County but the county field is "' + (r.county || '') + '"');
+  const sa = fold(r.service_area);
+  E.PLACES.forEach(pl => { if (sa && new RegExp('\\b' + pl + '\\b').test(sa) && !cities.includes(pl) && !fold(r.jurisdiction).includes(pl)) w.push('service_area mentions ' + pl + ' which is not in city or service_cities: city searches for it will not find this listing'); });
+  (sa.match(/[a-z. ]+ county/g) || []).forEach(m => { const n = m.trim().replace(/^.*\b(and|in|of|to|serving|the|unincorporated|north|south|east|west)\b /, '').replace(/ county$/, ''); if (n && n.split(' ').length <= 3 && !counties.some(c => c.replace(/ county$/, '') === n) && !(r.service_counties || []).length) w.push('service_area mentions ' + n + ' County which is not in county or service_counties'); });
+  return { e, w };
+}
+module.exports.classChecks = classChecks; module.exports.geoChecks = geoChecks; module.exports.VERIFY = VERIFY;

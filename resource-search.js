@@ -22,7 +22,7 @@
   var built = null, ctl = {};
   function el(tag, attrs, text) { var n = document.createElement(tag); if (attrs) Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); }); if (text != null) n.textContent = text; return n; }
   function pl(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
-  var ANIMAL_PL = { dog: 'dogs', cat: 'cats', horse: 'horses', bird: 'birds', rabbit: 'rabbits', livestock: 'livestock', wildlife: 'wildlife', reptile: 'reptiles', exotic: 'exotic animals' };
+  var ANIMAL_PL = { dog: 'dogs', cat: 'cats', horse: 'horses', bird: 'birds', rabbit: 'rabbits', livestock: 'livestock', wildlife: 'wildlife', reptile: 'reptiles', ferret: 'ferrets', small_mammal: 'small mammals', exotic: 'exotic animals' };
   function animalPl(s) { return ANIMAL_PL[s] || (s ? s + 's' : ''); }
   function fmtDate(iso) { var d = new Date(iso + 'T12:00:00'); return isNaN(d) ? iso : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
   function telHref(n) { var d = String(n).replace(/\D/g, ''); return 'tel:' + (d.length === 10 ? '+1' + d : d.length === 11 && d[0] === '1' ? '+' + d : d); }
@@ -32,8 +32,9 @@
     var r = x.record, a = el('article', { 'data-resource-entry': '', 'data-services': (r.services || (r.category_tags || []).filter(function (t) { return /^emergency_vet/.test(t); }).map(function () { return 'emergency'; })).join(' ') });
     if (x.tier === 2) a.className = 'is-priority';
     var main = el('div', { class: 'dr-main' });
-    var isEm = (r.category_tags || []).some(function (t) { return /^emergency_vet/.test(t); });
-    main.appendChild(el('p', { class: 'directory-type' }, (isEm ? ((r.category_tags || []).indexOf('emergency_vet_limited_hours') > -1 ? 'Emergency or urgent care, limited hours · ' : 'Emergency care · ') : r.emergency_gate ? 'Routine care, not an emergency service · ' : '') + (r.type_label || (r.category_tags || []).join(' · ').replace(/_/g, ' '))));
+    var kind = E.serviceKind(r), isEm = (r.category_tags || []).some(function (t) { return /^emergency_vet/.test(t); });
+    var KIND_PREFIX = { on_call_emergency: 'On-call emergency service, call first · ', urgent_care: 'Urgent care, not a 24-hour emergency service · ', helpline: 'Telephone helpline, not a hospital · ' };
+    main.appendChild(el('p', { class: 'directory-type' }, (KIND_PREFIX[kind] ? KIND_PREFIX[kind] : isEm ? ((r.category_tags || []).indexOf('emergency_vet_limited_hours') > -1 ? 'Emergency or urgent care, limited hours · ' : 'Emergency care · ') : r.emergency_gate ? 'Routine care, not an emergency service · ' : '') + (r.type_label || (r.category_tags || []).join(' · ').replace(/_/g, ' '))));
     main.appendChild(el('h3', null, r.name));
     if (r.summary) main.appendChild(el('p', { class: 'dr-sum' }, r.summary));
     var meta = [];
@@ -41,12 +42,12 @@
     if (x.outside) meta.push('Outside ' + x.outside);
     if (area) meta.push(area + (x.miles != null ? ' · about ' + x.miles + ' mi straight-line' : ''));
     if (r.last_checked) meta.push('Checked ' + fmtDate(r.last_checked));
-    if (isEm && r.emergency_verified_on && !r.emergency_stale) meta.push('Emergency availability verified ' + fmtDate(r.emergency_verified_on));
+    if ((isEm || kind) && r.emergency_verified_on && !r.emergency_stale) meta.push((isEm ? 'Emergency availability' : 'Availability') + ' verified ' + fmtDate(r.emergency_verified_on));
     if (meta.length) main.appendChild(el('p', { class: 'dr-meta' }, meta.join(' · ')));
     if (r.intake_limits) main.appendChild(el('p', { class: 'dr-meta dr-intake' }, 'Who can use this: ' + r.intake_limits));
     if (r.referral_instructions) main.appendChild(el('p', { class: 'dr-meta dr-refer' }, 'How to start: ' + r.referral_instructions));
-    if (r.emergency_stale) main.appendChild(el('p', { class: 'dr-meta dr-withheld', role: 'note' }, 'Emergency availability was last verified ' + (r.emergency_verified_on ? fmtDate(r.emergency_verified_on) : 'on an earlier date') + ' and has not been re-verified recently. Call before you travel.'));
-    if (x.unconfirmed) main.appendChild(el('p', { class: 'dr-meta dr-withheld', role: 'note' }, 'This listing has not confirmed which animals it sees. Call first and ask whether they can treat your animal.'));
+    if (r.emergency_stale) main.appendChild(el('p', { class: 'dr-meta dr-withheld', role: 'note' }, (isEm ? 'Emergency availability' : 'Availability') + ' was last verified ' + (r.emergency_verified_on ? fmtDate(r.emergency_verified_on) : 'on an earlier date') + ' and has not been re-verified recently. Call before you travel.'));
+    if (x.unconfirmed) main.appendChild(el('p', { class: 'dr-meta dr-withheld', role: 'note' }, ((r.species || []).indexOf('exotic') > -1 ? 'This listing says it treats exotic animals but has not confirmed which ones. Call first and ask whether they see your animal.' : 'This listing has not confirmed which animals it sees. Call first and ask whether they can treat your animal.')));
     if (r.emergency_withheld && r.limitations) main.appendChild(el('p', { class: 'dr-meta dr-withheld' }, r.limitations));
     a.appendChild(main);
     var acts = el('div', { class: 'dr-actions' });
@@ -151,7 +152,7 @@
   }
   function select(id, label, first, values, cur, key) {
     var s = el('select', { id: id }); s.appendChild(el('option', { value: 'all' }, first));
-    values.forEach(function (v) { var o = el('option', { value: v }, v.charAt(0).toUpperCase() + v.slice(1)); if (v === cur) o.selected = true; s.appendChild(o); });
+    values.forEach(function (v) { var o = el('option', { value: v }, v.charAt(0).toUpperCase() + v.slice(1).replace(/_/g, ' ')); if (v === cur) o.selected = true; s.appendChild(o); });
     s.addEventListener('change', function () { state[key] = s.value; state.shown = PAGE; render(); });
     var w = el('div', { class: 'directory-field' }); w.appendChild(el('label', { for: id }, label)); w.appendChild(s); return w;
   }
@@ -176,7 +177,7 @@
     ctl.urgent = el('p', { class: 'directory-urgent', hidden: '' }, 'Emergency: call the hospital before you travel. Call 911 only if a person is in immediate danger. Inside Houston, 311 handles animal-control requests.');
     tools.appendChild(ctl.urgent);
   }
-  var EXTRA = { poison: 'Poison helplines', wildlife: 'Wildlife', reporting: 'Animal cruelty reports', supplies: 'Food and financial aid' };
+  var EXTRA = { urgent: 'Urgent care', exotic: 'Exotic animal vets', poison: 'Poison helplines', wildlife: 'Wildlife', reporting: 'Animal cruelty reports', supplies: 'Food and financial aid' };
   function addChips() {
     var rowEl = root.querySelector('.directory-filter-row');
     Object.keys(EXTRA).forEach(function (k) {

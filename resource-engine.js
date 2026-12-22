@@ -8,7 +8,9 @@
   /* Candidate status. Shown only in a local preview; a missing or unknown status always fails closed. Release needs separate permission tied to the exact revision (scripts/release-gate.cjs). */
   var PREVIEW_ONLY = { pending_independent_review: 1 };
   var CATEGORY_GROUPS = {
-    emergency: ['emergency_vet_24h', 'emergency_vet_limited_hours'],
+    emergency: ['emergency_vet_24h', 'emergency_vet_limited_hours', 'emergency_vet_on_call'],
+    urgent: ['urgent_care_vet'],
+    exotic: ['exotic_vet'],
     poison: ['poison_helpline'],
     lost: ['lost_found', 'vaccine_microchip_clinic'],
     foster: ['rescue', 'foster_based_rescue', 'breed_or_species_rescue', 'foster_program', 'adoption', 'nonprofit_shelter'],
@@ -20,7 +22,11 @@
     supplies: ['pet_food_supplies', 'financial_aid']
   };
   /* Animal words in a search. One distinct animal in the words is applied exactly like the Animal filter: the listing must name that animal. */
-  var QUERY_SPECIES = { dog: 'dog', dogs: 'dog', puppy: 'dog', puppies: 'dog', pup: 'dog', cat: 'cat', cats: 'cat', kitten: 'cat', kittens: 'cat', kitty: 'cat', horse: 'horse', horses: 'horse', equine: 'horse', pony: 'horse', bird: 'bird', birds: 'bird', parrot: 'bird', parrots: 'bird', parakeet: 'bird', parakeets: 'bird', cockatiel: 'bird', budgie: 'bird', budgies: 'bird', macaw: 'bird', canary: 'bird', cockatoo: 'bird', lovebird: 'bird', rabbit: 'rabbit', rabbits: 'rabbit', bunny: 'rabbit', livestock: 'livestock', cow: 'livestock', goat: 'livestock', pig: 'livestock', sheep: 'livestock', cattle: 'livestock', exotic: 'exotic', reptile: 'exotic', snake: 'exotic', lizard: 'exotic', turtle: 'exotic', tortoise: 'exotic', iguana: 'exotic', ferret: 'exotic', hamster: 'exotic' };
+  var QUERY_SPECIES = { dog: 'dog', dogs: 'dog', puppy: 'dog', puppies: 'dog', pup: 'dog', cat: 'cat', cats: 'cat', kitten: 'cat', kittens: 'cat', kitty: 'cat', horse: 'horse', horses: 'horse', equine: 'horse', pony: 'horse', bird: 'bird', birds: 'bird', parrot: 'bird', parrots: 'bird', parakeet: 'bird', parakeets: 'bird', cockatiel: 'bird', budgie: 'bird', budgies: 'bird', macaw: 'bird', canary: 'bird', cockatoo: 'bird', lovebird: 'bird', rabbit: 'rabbit', rabbits: 'rabbit', bunny: 'rabbit', livestock: 'livestock', cow: 'livestock', goat: 'livestock', pig: 'livestock', sheep: 'livestock', cattle: 'livestock', reptile: 'reptile', reptiles: 'reptile', snake: 'reptile', snakes: 'reptile', lizard: 'reptile', turtle: 'reptile', tortoise: 'reptile', iguana: 'reptile', ferret: 'ferret', ferrets: 'ferret', hamster: 'small_mammal', hamsters: 'small_mammal', gerbil: 'small_mammal', chinchilla: 'small_mammal' };
+  /* A record that only says 'exotic' (or lists nothing) has not confirmed any particular animal. It is offered on an explicit click, never as a confirmed match. */
+  var UMBRELLA = { exotic: 1 };
+  /* Phrases that name a category, not an animal. Their words are removed from the text match so they cannot match unrelated listings (for example 'control' in 'poison control'). */
+  var PHRASES = [{ re: /\b(animal )?poison (control|help ?line|hot ?line|line|center|centre)\b|\banimal poison\b/, cats: ['poison'], words: { poison: 1, control: 1, helpline: 1, hotline: 1, hot: 1, line: 1, center: 1, centre: 1, animal: 1 } }, { re: /\burgent care\b/, cats: ['urgent', 'emergency'], words: { urgent: 1, care: 1 } }, { re: /\bexotics?( (animal|pet|vet|veterinar\w*|care|hospital|clinic|doctor))*\b/, cats: ['exotic'], words: { exotic: 1, exotics: 1, animal: 1, pet: 1, vet: 1, veterinary: 1, veterinarian: 1, care: 1, hospital: 1, clinic: 1, doctor: 1 } }];
   var EMERGENCY_TEXT = { emergency: 1, urgent: 1, er: 1, '24/7': 1, afterhours: 1 };
   /* A wild-mammal word (squirrel, raccoon...) asks for direct wildlife care: only rehabilitators marked wildlife_scope general qualify (not marine-only, bird-only or administrative contacts). */
   var WILD_MAMMAL = { otter: 1, otters: 1, beaver: 1, nutria: 1, bobcat: 1, squirrel: 1, squirrels: 1, raccoon: 1, raccoons: 1, opossum: 1, possum: 1, fawn: 1, deer: 1, bat: 1, bats: 1, armadillo: 1, coyote: 1, fox: 1, skunk: 1 };
@@ -32,7 +38,7 @@
   var STRONG_WILD_BIRD = { pelican: 1, seagull: 1, gull: 1, egret: 1, ibis: 1, spoonbill: 1, cormorant: 1, osprey: 1, eagle: 1, falcon: 1, kestrel: 1, vulture: 1, buzzard: 1, crane: 1, sparrow: 1, cardinal: 1, jay: 1, mockingbird: 1, woodpecker: 1, swan: 1, goose: 1, geese: 1, roadrunner: 1, tern: 1, plover: 1, sandpiper: 1, grackle: 1, wren: 1, finch: 1, robin: 1, bluebird: 1, kingfisher: 1, anhinga: 1, pelicans: 1, seagulls: 1, gulls: 1, egrets: 1, hawks: 1, owls: 1, ducks: 1, ducklings: 1, pigeons: 1, doves: 1, crows: 1, herons: 1, ospreys: 1, eagles: 1, vultures: 1, cranes: 1, sparrows: 1, cardinals: 1, jays: 1, fledgling: 1, nestling: 1, hatchling: 1, songbird: 1, songbirds: 1, hawk: 1, owl: 1, duck: 1, duckling: 1, pigeon: 1, dove: 1, hummingbird: 1, crow: 1, heron: 1 };
   var WEAK_WILD_BIRD = { baby: 1, wild: 1, found: 1, orphaned: 1, orphan: 1 };
   var BIRD_NOISE = Object.assign({ pelican: 1, seagull: 1, gull: 1, egret: 1, ibis: 1, spoonbill: 1, cormorant: 1, osprey: 1, eagle: 1, falcon: 1, kestrel: 1, vulture: 1, buzzard: 1, crane: 1, sparrow: 1, cardinal: 1, jay: 1, mockingbird: 1, woodpecker: 1, swan: 1, goose: 1, geese: 1, roadrunner: 1, tern: 1, plover: 1, sandpiper: 1, grackle: 1, wren: 1, finch: 1, robin: 1, bluebird: 1, kingfisher: 1, anhinga: 1, pelicans: 1, seagulls: 1, gulls: 1, egrets: 1, hawks: 1, owls: 1, ducks: 1, ducklings: 1, pigeons: 1, doves: 1, crows: 1, herons: 1, ospreys: 1, eagles: 1, vultures: 1, cranes: 1, sparrows: 1, cardinals: 1, jays: 1 }, { bird: 1, birds: 1, injured: 1, hurt: 1, sick: 1, baby: 1, wild: 1, found: 1, orphaned: 1, orphan: 1, fledgling: 1, nestling: 1, hatchling: 1, songbird: 1, songbirds: 1, hawk: 1, owl: 1, duck: 1, duckling: 1, pigeon: 1, dove: 1, hummingbird: 1, crow: 1, heron: 1 });
-  var SPECIES_WORDS = { dog: 1, cat: 1, bird: 1, rabbit: 1, horse: 1, wildlife: 1 };
+  var SPECIES_WORDS = { dog: 1, cat: 1, bird: 1, rabbit: 1, horse: 1, wildlife: 1, ferret: 1, reptile: 1 };
   var SYNONYMS = {
     vet: ['veterinary', 'veterinarian'], vets: ['veterinary'], veterinarian: ['veterinary'], er: ['emergency'], urgent: ['emergency'],
     '24/7': ['emergency'], afterhours: ['emergency'], stray: ['lost', 'found'], found: ['lost'], missing: ['lost'], chip: ['microchip'],
@@ -67,11 +73,24 @@
   var HARRIS_PLACES = { houston: 1, pasadena: 1, baytown: 1, humble: 1, spring: 1, cypress: 1, kingwood: 1, bellaire: 1, 'deer park': 1, 'la porte': 1, 'jersey village': 1, crosby: 1, channelview: 1, highlands: 1, atascocita: 1 };
   /* Listings tied to one jurisdiction are never offered to people outside it. */
   var BOUND_TAGS = { municipal_shelter: 1, county_shelter: 1, animal_control: 1, cruelty_reporting: 1 };
+  /* Reads the free-text jurisdiction into a kind and the places it names: city, county, state, national, private or area (descriptive only). A parse never creates a claim; it only decides who a listing is offered to. */
+  function parseJurisdiction(text) {
+    var t = fold(text).trim().replace(/\s+/g, ' '), m;
+    if (!t) return { kind: 'unknown', names: [] };
+    if (/^(private|none\b|no (geographic )?jurisdiction|no residency|not defined|nonprofit|volunteer|foster|open to everyone|program information)/.test(t) || /no (geographic )?jurisdiction|no service area/.test(t.slice(0, 80)) && !/^(city|county|unincorporated)/.test(t)) return { kind: 'private', names: [] };
+    if (/^(national|nationwide|united states)/.test(t)) return { kind: 'national', names: [] };
+    if (/^(state of texas|state game|texas coast|entire texas|texas regions|texas \()/.test(t)) return { kind: 'state', names: [] };
+    if ((m = t.match(/^(?:within the )?(?:city|town|village) of ([a-z.' ]+?)(?=$|[;,(]| city limits| \(| animal| under| division| police| \/)/))) return { kind: 'city', names: [m[1].trim()] };
+    if ((m = t.match(/^([a-z.' ]+?) city limits/))) return { kind: 'city', names: [m[1].trim()] };
+    if ((m = t.match(/^(?:unincorporated )?([a-z. ]+?) county(?=$|[,;( ]|$)/)) && !/\b(and|to|serving|focus|north|south|east|west|for|support|nonprofit|of|the|pets)\b/.test(m[1])) return { kind: 'county', names: [m[1].trim()] };
+    return { kind: 'area', names: [] };
+  }
   function jurisdictionBound(r) {
     if (r.statewide_route === true) return false;
     if (r.jurisdiction_bound === true) return true; if (r.jurisdiction_bound === false) return false;
     if (/^(state of texas|national|nationwide|united states|entire texas|texas coast)/i.test(String(r.jurisdiction || ''))) return false;
-    return arr(r.category_tags).some(function (t) { return BOUND_TAGS[t]; });
+    if (arr(r.category_tags).some(function (t) { return BOUND_TAGS[t]; })) return true;
+    var pj = parseJurisdiction(r.jurisdiction); return pj.kind === 'city' || pj.kind === 'county';
   }
   function alternativesFor(c) {
     var A = OFFICIAL_ALTERNATIVES;
@@ -128,7 +147,18 @@
     var phones = arr(r.phones).map(function (p) { return String(p && p.number || "").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, ""); }).filter(Boolean);
     return { phones: phones, name: name, area: area, cat: cat, text: text, anySpecies: !arr(r.species).length || arr(r.species).indexOf('all') > -1, vocab: vocab };
   }
-  var EMERGENCY_TAGS = { emergency_vet_24h: 1, emergency_vet_limited_hours: 1 };
+  /* Tags whose availability must be re-verified (opt in per record with emergency_gate): emergency and urgent care, and telephone helplines for poison, wildlife and emergency reporting. */
+  var EMERGENCY_TAGS = { emergency_vet_24h: 1, emergency_vet_limited_hours: 1, emergency_vet_on_call: 1, urgent_care_vet: 1, poison_helpline: 1, wildlife_official_contact: 1, wildlife_rehab: 1, cruelty_reporting: 1, rabies_bite_reporting: 1 };
+  /* What kind of service a listing is: a 24/7 physical hospital, an on-call emergency service, limited-hours emergency or urgent care, or a telephone helpline. Never guessed from the name. */
+  function serviceKind(r) {
+    var t = arr(r.category_tags), has = function (k) { return t.indexOf(k) > -1; };
+    if (has('emergency_vet_24h')) return r.is_24h === false ? 'emergency_hospital' : 'hospital_24_7';
+    if (has('emergency_vet_on_call')) return 'on_call_emergency';
+    if (has('emergency_vet_limited_hours')) return 'emergency_limited_hours';
+    if (has('urgent_care_vet')) return 'urgent_care';
+    if (has('poison_helpline') || ((has('wildlife_official_contact') || has('cruelty_reporting') || has('rabies_bite_reporting')) && !r.street_address && !(has('animal_control') || has('municipal_shelter') || has('county_shelter')))) return 'helpline'; /* a city or county service is a jurisdiction service, not a helpline */
+    return '';
+  }
   /* Fail closed in the browser too: a record published with emergency_gate loses its emergency designation when the
      verification window (emergency_expires) has passed, is missing, or the record says it was withheld. The page then shows it as routine care. */
   function gateEmergency(r, today) {
@@ -140,12 +170,12 @@
     if (!r.emergency_withheld) {
       /* Expired or missing verification is not evidence that the service stopped. Keep it findable as an emergency hospital, drop the 24-hour claim, and tell the reader it is not recently verified. */
       var s = {}; Object.keys(r).forEach(function (k) { s[k] = r[k]; });
-      s.is_24h = false; s.emergency_stale = true;
+      s.is_24h = false; s.emergency_stale = true; s.service_kind = serviceKind(r);
       return s;
     }
     var c = {}; Object.keys(r).forEach(function (k) { c[k] = r[k]; });
     c.category_tags = tags.filter(function (t) { return !EMERGENCY_TAGS[t]; }); c.is_24h = false; c.emergency_withheld = true;
-    c.limitations = 'Emergency availability could not be re-verified recently, so it is not shown as an emergency service. Call to confirm before relying on it.';
+    c.limitations = 'Availability could not be re-verified recently, so it is not shown as ' + (serviceKind(r) === 'helpline' ? 'a verified helpline' : 'an emergency service') + '. Call to confirm before relying on it.';
     c.type_label = (c.category_tags.join(' · ') || 'animal resource').replace(/_/g, ' ');
     return c;
   }
@@ -277,7 +307,8 @@
       noneKnown = !known.length; groups = known;
     }
     var cats = arr(opts.categories).concat(opts.category && opts.category !== 'all' ? [opts.category] : []);
-    var emergencyIntent = INTENT.emergency.test(fold(query)) || cats.indexOf('emergency') > -1;
+    PHRASES.forEach(function (ph) { if (ph.re.test(fold(cleanQuery))) { ph.cats.forEach(function (c) { if (cats.indexOf(c) < 0) cats.push(c); }); groups = groups.filter(function (g) { return !ph.words[g[0]]; }); ignored = ignored.filter(function (w) { return !ph.words[w]; }); } });
+    var emergencyIntent = INTENT.emergency.test(fold(query)) || cats.indexOf('emergency') > -1 || cats.indexOf('poison') > -1;
     var officialIntent = INTENT.official.test(fold(query)) || cats.indexOf('reporting') > -1;
     var zipGeo = opts.zipGeo && opts.zipGeo[zip] && isFinite(opts.zipGeo[zip].lat) && isFinite(opts.zipGeo[zip].lon) ? opts.zipGeo[zip] : null, zipProx = !!zipGeo && built.hasGeo;
     var zipUsable = !!zip && built.hasZip && !zipProx;
@@ -301,7 +332,8 @@
       /* An empty species list is never a confirmed match. Only an explicit species (or, for dog and cat, an explicit 'all') counts. */
       if (sp) {
         var confirmed = it.sp.indexOf(sp) > -1 || (it.sp.indexOf('all') > -1 && (sp === 'dog' || sp === 'cat'));
-        if (unconf ? it.sp.length > 0 : !confirmed) continue;
+        var umb = it.sp.length === 0 || it.sp.every(function (s) { return UMBRELLA[s]; });
+        if (unconf ? (confirmed || !umb) : !confirmed) continue;
       } else if (unconf) continue;
       if (pd && !it.i.phones.some(function (x) { return x.indexOf(pd) > -1; })) continue;
       if (county && it.cnty.indexOf(county) < 0) continue;
@@ -326,11 +358,14 @@
       if (marine && it.r.marine_primary) tier = 3; else if (wildBird && it.r.category_tags.indexOf('wildlife_rehab') > -1) tier = 1;
       if (emergencyIntent && inGroups(it, ['emergency', 'poison'])) tier = it.r.emergency_stale ? 1 : 2;
       else if (officialIntent && it.r.org_type === 'public_agency') tier = 2;
+      if (cats.indexOf('urgent') > -1 && inGroups(it, ['urgent'])) tier = 3; /* a listing that names itself urgent care comes before general emergency hospitals when someone asks for urgent care */
       rows.push({ local: localHit, record: it.r, score: s + tier * 10 + (zm ? 50 : 0) + (sp && it.sp.indexOf(sp) > -1 ? 5 : 0), tier: tier });
     }
     }
-    if (!blocked && !missingPlace && !farPlace) collect(groups, emergencyIntent && ignored.length > 0 && !cats.length);
-    if (!blocked && !missingPlace && !farPlace && !rows.length && groups.length > 1 && !pd) {
+    /* Wildlife, marine and wild-bird routes are statewide reporting routes: a place in the search only ranks, it never empties them. */
+    var placeEmpty = (missingPlace && !marine && !wildBird && !wildIntent) || farPlace;
+    if (!blocked && !placeEmpty) collect(groups, emergencyIntent && ignored.length > 0 && !cats.length);
+    if (!blocked && !placeEmpty && !rows.length && groups.length > 1 && !pd) {
       /* Nothing matched every word: set aside the one word whose removal gives the most specific non-empty result, and say so. */
       var best = null;
       groups.forEach(function (g, gi) {
@@ -339,7 +374,7 @@
       rows = best ? best.rows : []; if (best) ignored.push(best.drop);
     }
     /* No automatic broadening: never swap in every hospital when nothing matches. The reader is told and can ask for unconfirmed listings. */
-    if (farPlace) notes.push('outside-area-place'); else if (missingPlace) notes.push('place-not-listed');
+    if (farPlace) notes.push('outside-area-place'); else if (missingPlace && placeEmpty && !birdChoice) notes.push('place-not-listed'); else if (missingPlace) notes.push('place-is-a-hint');
     else if (!rows.length && emergencyIntent && !pd && !marine && !wildBird && !birdChoice) notes.push('no-exact-emergency');
     if (zipUsable && emergencyIntent) notes.push('emergency-zip');
     var near = opts.near && isFinite(opts.near.lat) && isFinite(opts.near.lon) ? opts.near : (zipProx ? zipGeo : null), geoCount = 0; if (zipProx) notes.push('zip-proximity');
@@ -375,6 +410,6 @@
   }
   function facets(records, o) { return build(records, o).facets; }
   function gate(records, o) { var b = build(records, o); return { ok: b.items.map(function (x) { return x.r; }), held: b.held }; }
-  var api = { jurisdictionBound: jurisdictionBound, PLACES: PLACES, gateEmergency: gateEmergency, build: build, search: search, gate: gate, releaseCheck: releaseCheck, facets: facets, normalizeZip: normalizeZip, tokens: tokens, expand: expand, haversineMiles: haversineMiles, directionsUrl: directionsUrl, safeUrl: safeUrl, inCoverageZip: inCoverageZip, OFFICIAL_ALTERNATIVES: OFFICIAL_ALTERNATIVES, CATEGORY_GROUPS: CATEGORY_GROUPS };
+  var api = { parseJurisdiction: parseJurisdiction, serviceKind: serviceKind, UMBRELLA: UMBRELLA, jurisdictionBound: jurisdictionBound, PLACES: PLACES, gateEmergency: gateEmergency, build: build, search: search, gate: gate, releaseCheck: releaseCheck, facets: facets, normalizeZip: normalizeZip, tokens: tokens, expand: expand, haversineMiles: haversineMiles, directionsUrl: directionsUrl, safeUrl: safeUrl, inCoverageZip: inCoverageZip, OFFICIAL_ALTERNATIVES: OFFICIAL_ALTERNATIVES, CATEGORY_GROUPS: CATEGORY_GROUPS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.HappysResourceEngine = api;
 })(typeof window !== 'undefined' ? window : this);
