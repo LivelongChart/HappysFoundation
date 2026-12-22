@@ -1,0 +1,35 @@
+/* Directory search cards and filters, extracted unchanged from pages.css so the directory page does not load the whole page-design stylesheet. */
+.directory-extra{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;align-items:end;margin-top:16px}
+.directory-field label{display:block;margin-bottom:6px;font:600 10px var(--sans);letter-spacing:.075em;text-transform:uppercase;color:var(--tx2)}
+.directory-field :is(input,select){width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--ln);background:var(--s0);color:var(--tx);font:16px var(--sans)}
+.directory-locate{min-height:44px;padding:9px 14px;border:1px solid var(--ln);background:transparent;color:var(--tx);font:600 13px var(--sans);cursor:pointer}
+.directory-urgent{margin:14px 0 0;padding:12px 14px;border-left:4px solid var(--ac);background:var(--s1);color:var(--tx)}
+.directory-urgent[hidden],.directory-empty[hidden]{display:none}
+.directory-extra{grid-template-columns:repeat(auto-fit,minmax(140px,240px));gap:10px;margin-top:10px}
+.directory-clear{min-height:44px;padding:8px 12px;border:0;background:transparent;color:var(--tx);text-decoration:underline;font:600 13px var(--sans);cursor:pointer}
+.directory-clear[hidden]{display:none}
+.directory-list article.is-priority{border-left:3px solid var(--ac);padding-left:12px}
+.directory-list .dr-main p{margin:0}
+.directory-list .dr-sum{color:var(--tx);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.directory-list .dr-meta{margin-top:4px;color:var(--tx2);font-size:13.5px}
+.dr-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.dr-btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--ln);color:var(--tx);background:transparent;font:600 14px var(--sans);text-decoration:none;white-space:nowrap}
+.dr-btn:hover{background:var(--s1)}
+.dr-more{grid-column:1/-1}
+.dr-more summary{cursor:pointer;min-height:32px;color:var(--tx);font:600 13.5px var(--sans)}
+.dr-more dl{margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 24px}
+.dr-more dl>div{display:block}
+.dr-more dt{color:var(--tx2);font:600 11px var(--sans);letter-spacing:.06em;text-transform:uppercase}
+.dr-more dd{margin:2px 0 0;color:var(--tx)}
+.dr-more a{color:var(--tx);text-decoration:underline}
+.dr-more-btn{display:block;width:100%;min-height:48px;margin:14px 0 0;border:1px solid var(--ln);background:transparent;color:var(--tx);font:600 14px var(--sans);cursor:pointer}
+@media (max-width:700px){.directory-list article{grid-template-columns:1fr}.dr-actions{justify-content:flex-start}.directory-filter-row{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.directory-filter-row button{flex:0 0 auto}}
+.rl-library .directory-tools>input,.rl-library .directory-field input{width:100%;min-height:46px;padding:9px 12px;border:1px solid var(--ln);background:var(--s0);color:var(--tx);font:16px var(--sans)}
+.directory-empty,[data-resource-empty],.directory-empty *,[data-resource-empty] *{min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal!important}
+.directory-list,.dr-list,[data-resource-list]{min-width:0}
+
+/* Without JavaScript the search box and filter buttons cannot work, so they are hidden; the full list and the notice remain. */
+html:not(.js) [data-resource-engine] .directory-tools{display:none}
+
+/* A button naming a department may be long: let it wrap instead of widening the page. */
+.dr-actions .dr-btn{max-width:100%;white-space:normal;text-align:left}
