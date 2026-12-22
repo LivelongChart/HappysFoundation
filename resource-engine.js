@@ -52,11 +52,37 @@
     emergency: /\b(emergency|urgent|er|24\/7|after ?hours|bleeding|hit by|injured|hurt|wounded|poison|poisoned|seizure|seizures|not breathing|ate|eaten|swallowed|ingested|chocolate|xylitol|antifreeze|toxic|choking|collapsed|heatstroke|trauma|colic|bloat|bloated|dying|broken leg|cant breathe|cannot breathe)\b/,
     official: /\b(bite|bitten|rabies|cruelty|abuse|neglect|animal control|311|dangerous dog)\b/
   };
+  /* Official routes. A city name or ZIP in a search is only a hint: none of these claims to know which agency covers the reader. Every set ends with the official directory and, for Harris County addresses, the official address lookup. */
   var OFFICIAL_ALTERNATIVES = [
-    { label: 'Inside the City of Houston: call 311 for animal-control requests', href: 'tel:311' },
-    { label: 'Unincorporated Harris County: Harris County Pets, 281-999-3191 (services by appointment)', href: 'tel:+12819993191' },
-    { label: 'Another city: find that city’s animal-control agency (Harris County Pets list)', href: 'https://www.countypets.com/Pet-Resources/Local-Animal-Control-Agencies' }
+    { label: 'If your address is inside the City of Houston limits: call 311 for animal-control requests', href: 'tel:311' },
+    { label: 'If your address is in unincorporated Harris County: Harris County Pets, 281-999-3191 (services by appointment)', href: 'tel:+12819993191' },
+    { label: 'Official list of local animal-control agencies for Harris and surrounding counties (Harris County Pets): find your city or county', href: 'https://www.countypets.com/Pet-Resources/Local-Animal-Control-Agencies' },
+    { label: 'Harris County address lookup: check which agency covers your address', href: 'https://harriscounty.maps.arcgis.com/apps/ZoneLookup/index.html?appid=919887f8c91f4dd7a89a7472f592583d' }
   ];
+  /* Phase 2. Place names the directory may be asked about (names only: no coordinates and no claim that any listing exists there). A place that no listing mentions is never silently ignored: the search returns no local result and says so. */
+  var PLACES = ['rosenberg', 'richmond', 'needville', 'fulshear', 'sugar land', 'missouri city', 'stafford', 'meadows place', 'pearland', 'friendswood', 'league city', 'galveston', 'texas city', 'la marque', 'dickinson', 'alvin', 'angleton', 'lake jackson', 'clute', 'freeport', 'katy', 'brookshire', 'waller', 'hempstead', 'magnolia', 'conroe', 'the woodlands', 'montgomery', 'willis', 'huntsville', 'liberty', 'dayton', 'cleveland', 'baytown', 'pasadena', 'deer park', 'la porte', 'seabrook', 'webster', 'kemah', 'humble', 'kingwood', 'atascocita', 'tomball', 'cypress', 'spring', 'bellaire', 'manvel', 'rosharon', 'sealy', 'wharton', 'bay city', 'anahuac', 'hitchcock', 'santa fe', 'crosby', 'channelview', 'highlands', 'jersey village', 'houston'];
+  /* Major places outside the area this directory covers: a search for one gets no Houston-area answer presented as local. */
+  var OUT_OF_AREA = ['dallas', 'fort worth', 'austin', 'san antonio', 'el paso', 'corpus christi', 'lubbock', 'amarillo', 'laredo', 'waco', 'plano', 'arlington', 'san marcos', 'college station', 'beaumont', 'tyler', 'brownsville', 'mcallen', 'midland', 'odessa'];
+  /* Places wholly or mainly in Harris County; the Harris County Pets agency list applies to these and to the county filter, nowhere else. */
+  var HARRIS_PLACES = { houston: 1, pasadena: 1, baytown: 1, humble: 1, spring: 1, cypress: 1, kingwood: 1, bellaire: 1, 'deer park': 1, 'la porte': 1, 'jersey village': 1, crosby: 1, channelview: 1, highlands: 1, atascocita: 1 };
+  /* Listings tied to one jurisdiction are never offered to people outside it. */
+  var BOUND_TAGS = { municipal_shelter: 1, county_shelter: 1, animal_control: 1, cruelty_reporting: 1 };
+  function jurisdictionBound(r) {
+    if (r.statewide_route === true) return false;
+    if (r.jurisdiction_bound === true) return true; if (r.jurisdiction_bound === false) return false;
+    if (/^(state of texas|national|nationwide|united states|entire texas|texas coast)/i.test(String(r.jurisdiction || ''))) return false;
+    return arr(r.category_tags).some(function (t) { return BOUND_TAGS[t]; });
+  }
+  function alternativesFor(c) {
+    var A = OFFICIAL_ALTERNATIVES;
+    if (c.skip || c.outOfArea) return []; /* a ZIP or city outside the covered area never gets these routes */
+    if (c.sp && c.sp !== 'dog' && c.sp !== 'cat') return []; /* animal-control routes are not offered for other animals */
+    var p = c.place;
+    if (p === 'houston') return [A[0], A[3], A[2]];
+    if (p && HARRIS_PLACES[p]) return [A[3], A[2]];
+    if (p || (c.county && c.county !== 'harris')) return [A[2]]; /* the directory lists surrounding counties; the address lookup is Harris County only */
+    return [A[0], A[1], A[3], A[2]];
+  }
   function arr(v) { return Array.isArray(v) ? v : (v == null || v === '' ? [] : [v]); }
   function fold(s) { return String(s == null ? '' : s).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, ''); }
   function tokens(s) { return fold(s).replace(/[^a-z0-9/_\- ]+/g, ' ').split(/\s+/).filter(Boolean); }
@@ -68,6 +94,7 @@
     if (r.synthetic && !allowSynthetic) why.push('synthetic fixture');
     var st = (r.release || {}).status;
     if (!RELEASED[st] && !(preview && PREVIEW_ONLY[st])) why.push(PREVIEW_ONLY[st] ? 'pending independent review: preview only' : 'release status is not approved');
+    if (RELEASED[st] && !(r.release && r.release.independent_review && r.release.independent_review.reviewer && r.release.independent_review.date)) why.push('approved without an independent review record');
     if (arr(r.conflicts).length) why.push('unresolved conflicts');
     if (r.confidence === 'unverified' || r.status === 'unverified') why.push('unverified');
     if (!r.name) why.push('missing name');
@@ -221,6 +248,9 @@
     var pd = /^[\d\s().+\-]+$/.test(query) ? query.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "") : ""; if (pd.length < 7) pd = "";
     if (!zip && !pd) { var qz = normalizeZip(query); if (qz) { zip = qz; zipFromQuery = true; } }
     var cleanQuery = pd ? "" : zipFromQuery ? query.replace(/\b\d{5}(?:-\d{4})?\b/, ' ') : query;
+    var cityFold = built.facets.cities.map(fold), foldQ = fold(cleanQuery), missingPlace = '', queryPlace = '', farPlace = '';
+    if (!opts._nearby) OUT_OF_AREA.some(function (p) { if (!new RegExp('\\b' + p + '\\b').test(foldQ) || cityFold.indexOf(p) > -1) return false; farPlace = p; cleanQuery = cleanQuery.replace(new RegExp('\\b' + p + '\\b', 'i'), ' '); return true; });
+    if (!opts._nearby) { PLACES.some(function (p) { if (!new RegExp('\\b' + p + '\\b').test(foldQ)) return false; if (cityFold.indexOf(p) > -1 || (p.indexOf(' ') < 0 && built.areaVocab[p])) { queryPlace = queryPlace || p; return false; } missingPlace = p; cleanQuery = cleanQuery.replace(new RegExp('\\b' + p + '\\b', 'i'), ' '); return true; }); }
     var groups = cleanQuery ? expand(cleanQuery, built) : [], ignored = [], noneKnown = false;
     var sp = opts.species && opts.species !== 'all' ? opts.species : '', spFromQuery = false;
     var fq = fold(cleanQuery), tk = tokens(cleanQuery), route = '', marine = '', wildBird = false, birdChoice = false, petBirdIntent = false;
@@ -249,7 +279,8 @@
     var cats = arr(opts.categories).concat(opts.category && opts.category !== 'all' ? [opts.category] : []);
     var emergencyIntent = INTENT.emergency.test(fold(query)) || cats.indexOf('emergency') > -1;
     var officialIntent = INTENT.official.test(fold(query)) || cats.indexOf('reporting') > -1;
-    var zipUsable = !!zip && built.hasZip;
+    var zipGeo = opts.zipGeo && opts.zipGeo[zip] && isFinite(opts.zipGeo[zip].lat) && isFinite(opts.zipGeo[zip].lon) ? opts.zipGeo[zip] : null, zipProx = !!zipGeo && built.hasGeo;
+    var zipUsable = !!zip && built.hasZip && !zipProx;
     var county = opts.county && opts.county !== 'all' ? fold(opts.county) : '';
     var city = opts.city && opts.city !== 'all' ? fold(opts.city) : '';
     var jur = opts.jurisdiction && opts.jurisdiction !== 'all' ? fold(opts.jurisdiction) : '';
@@ -298,8 +329,8 @@
       rows.push({ local: localHit, record: it.r, score: s + tier * 10 + (zm ? 50 : 0) + (sp && it.sp.indexOf(sp) > -1 ? 5 : 0), tier: tier });
     }
     }
-    if (!blocked) collect(groups, emergencyIntent && ignored.length > 0 && !cats.length);
-    if (!blocked && !rows.length && groups.length > 1 && !pd) {
+    if (!blocked && !missingPlace && !farPlace) collect(groups, emergencyIntent && ignored.length > 0 && !cats.length);
+    if (!blocked && !missingPlace && !farPlace && !rows.length && groups.length > 1 && !pd) {
       /* Nothing matched every word: set aside the one word whose removal gives the most specific non-empty result, and say so. */
       var best = null;
       groups.forEach(function (g, gi) {
@@ -308,9 +339,10 @@
       rows = best ? best.rows : []; if (best) ignored.push(best.drop);
     }
     /* No automatic broadening: never swap in every hospital when nothing matches. The reader is told and can ask for unconfirmed listings. */
-    if (!rows.length && emergencyIntent && !pd && !marine && !wildBird && !birdChoice) notes.push('no-exact-emergency');
+    if (farPlace) notes.push('outside-area-place'); else if (missingPlace) notes.push('place-not-listed');
+    else if (!rows.length && emergencyIntent && !pd && !marine && !wildBird && !birdChoice) notes.push('no-exact-emergency');
     if (zipUsable && emergencyIntent) notes.push('emergency-zip');
-    var near = opts.near && isFinite(opts.near.lat) && isFinite(opts.near.lon) ? opts.near : null, geoCount = 0;
+    var near = opts.near && isFinite(opts.near.lat) && isFinite(opts.near.lon) ? opts.near : (zipProx ? zipGeo : null), geoCount = 0; if (zipProx) notes.push('zip-proximity');
     if (near) rows.forEach(function (x) { if (x.record.geo && isFinite(x.record.geo.lat)) { x.miles = Math.round(haversineMiles(near, x.record.geo) * 10) / 10; geoCount++; } });
     if (geoCount) notes.push('distance');
     rows.sort(function (a, b) {
@@ -320,13 +352,21 @@
       return String(a.record.name).localeCompare(String(b.record.name));
     });
     var out = { ignored: ignored, results: rows, held: built.held, total: built.total, notes: notes, zip: zip, zipFromQuery: zipFromQuery, zipIgnored: !!zip && !built.hasZip, zipKnown: null,
-      outOfArea: !!zip && !inCoverageZip(zip), emergency: emergencyIntent, alternatives: [], activeFilters: 0 };
+      outOfArea: (!!zip && !inCoverageZip(zip)) || !!farPlace, farPlace: farPlace, emergency: emergencyIntent, alternatives: [], activeFilters: 0 };
     if (zipUsable) out.zipKnown = built.items.some(function (x) { return x.zips.indexOf(zip) > -1; });
     out.activeFilters = (cats.length ? 1 : 0) + (sp ? 1 : 0) + (county ? 1 : 0) + (city ? 1 : 0) + (jur ? 1 : 0) + (zip ? 1 : 0) + (query ? 1 : 0);
     if (wildIntent) notes.push('wildlife-direct-care');
     out.species = sp; out.speciesFromQuery = spFromQuery; out.unconfirmed = [];
     if (sp && !unconf && !blocked) { var u = search(built, Object.assign({}, opts, { _unconfirmed: true, species: sp, query: query })); out.unconfirmed = u.results.map(function (x) { return x.record; }); }
-    if (!rows.length || out.outOfArea) out.alternatives = (marine || wildBird || birdChoice) ? [] : OFFICIAL_ALTERNATIVES.slice(); /* no municipal animal-control fallback for wildlife, marine or ambiguous-bird searches */
+    var place = city || queryPlace || missingPlace || '', placeLabel = missingPlace.replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); }) || (opts.city && opts.city !== 'all' ? opts.city : '') || (queryPlace ? (built.facets.cities[cityFold.indexOf(queryPlace)] || queryPlace.replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); })) : '') || (opts.county && opts.county !== 'all' ? opts.county + ' County' : '');
+    out.place = placeLabel; out.placeListed = !missingPlace;
+    if (!rows.length && placeLabel && !farPlace && !opts._nearby && !blocked && !pd && !marine && !wildBird && !birdChoice) {
+      /* Nothing matched in that place: offer verified listings outside it, with the same animal and category, clearly labelled. Listings tied to another jurisdiction are withheld. */
+      var nb = search(built, Object.assign({}, opts, { city: 'all', county: 'all', query: queryPlace ? cleanQuery.replace(new RegExp('\\b' + queryPlace + '\\b', 'i'), ' ') : cleanQuery, _nearby: true, near: near || undefined })), keep = [], withheld = 0;
+      nb.results.forEach(function (x) { if (jurisdictionBound(x.record)) withheld++; else keep.push(x); });
+      out.nearby = { place: placeLabel, results: keep.slice(0, 6), total: keep.length, withheldOtherJurisdiction: withheld, distance: !!(near && keep.some(function (x) { return x.miles != null; })) };
+    }
+    if (!rows.length || out.outOfArea) out.alternatives = (marine || wildBird || birdChoice) ? [] : alternativesFor({ sp: sp, place: place, county: county, outOfArea: out.outOfArea, skip: false }); /* no municipal animal-control fallback for wildlife, marine or ambiguous-bird searches */
     if (!route) route = wildIntent ? 'wildlife-direct-care' : emergencyIntent ? (rows.length ? 'emergency-hospitals' : 'no-exact-emergency') : 'general';
     out.route = route; out.fallback = [];
     if (ignored.length) out.fallback.push('ignored-words:' + ignored.join(',')); if (notes.indexOf('emergency-zip') > -1) out.fallback.push('zip-ranking-not-filter'); if (out.unconfirmed.length) out.fallback.push('unconfirmed-species-offered-on-click:' + out.unconfirmed.length); if (!out.alternatives.length && (marine || wildBird || birdChoice)) out.fallback.push('municipal-fallback-suppressed'); else if (out.alternatives.length) out.fallback.push('municipal-alternatives-shown');
@@ -335,6 +375,6 @@
   }
   function facets(records, o) { return build(records, o).facets; }
   function gate(records, o) { var b = build(records, o); return { ok: b.items.map(function (x) { return x.r; }), held: b.held }; }
-  var api = { gateEmergency: gateEmergency, build: build, search: search, gate: gate, releaseCheck: releaseCheck, facets: facets, normalizeZip: normalizeZip, tokens: tokens, expand: expand, haversineMiles: haversineMiles, directionsUrl: directionsUrl, safeUrl: safeUrl, inCoverageZip: inCoverageZip, OFFICIAL_ALTERNATIVES: OFFICIAL_ALTERNATIVES, CATEGORY_GROUPS: CATEGORY_GROUPS };
+  var api = { jurisdictionBound: jurisdictionBound, PLACES: PLACES, gateEmergency: gateEmergency, build: build, search: search, gate: gate, releaseCheck: releaseCheck, facets: facets, normalizeZip: normalizeZip, tokens: tokens, expand: expand, haversineMiles: haversineMiles, directionsUrl: directionsUrl, safeUrl: safeUrl, inCoverageZip: inCoverageZip, OFFICIAL_ALTERNATIVES: OFFICIAL_ALTERNATIVES, CATEGORY_GROUPS: CATEGORY_GROUPS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.HappysResourceEngine = api;
 })(typeof window !== 'undefined' ? window : this);

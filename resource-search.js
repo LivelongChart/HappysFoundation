@@ -21,6 +21,9 @@
   var state = { query: params.get('q') || '', cats: csv(params.get('service')), species: params.get('animal') || 'all', county: params.get('county') || 'all', city: params.get('city') || 'all', jurisdiction: 'all', zip: E.normalizeZip(params.get('zip')), near: null, shown: PAGE };
   var built = null, ctl = {};
   function el(tag, attrs, text) { var n = document.createElement(tag); if (attrs) Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); }); if (text != null) n.textContent = text; return n; }
+  function pl(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
+  var ANIMAL_PL = { dog: 'dogs', cat: 'cats', horse: 'horses', bird: 'birds', rabbit: 'rabbits', livestock: 'livestock', wildlife: 'wildlife', reptile: 'reptiles', exotic: 'exotic animals' };
+  function animalPl(s) { return ANIMAL_PL[s] || (s ? s + 's' : ''); }
   function fmtDate(iso) { var d = new Date(iso + 'T12:00:00'); return isNaN(d) ? iso : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
   function telHref(n) { var d = String(n).replace(/\D/g, ''); return 'tel:' + (d.length === 10 ? '+1' + d : d.length === 11 && d[0] === '1' ? '+' + d : d); }
   function fmtPhone(n) { var d = String(n).replace(/\D/g, ''); if (d.length === 11 && d[0] === '1') d = d.slice(1); return d.length === 10 ? d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6) : String(n); }
@@ -35,6 +38,7 @@
     if (r.summary) main.appendChild(el('p', { class: 'dr-sum' }, r.summary));
     var meta = [];
     var area = r.service_area || [r.city, r.county].filter(Boolean).join(', ');
+    if (x.outside) meta.push('Outside ' + x.outside);
     if (area) meta.push(area + (x.miles != null ? ' · about ' + x.miles + ' mi straight-line' : ''));
     if (r.last_checked) meta.push('Checked ' + fmtDate(r.last_checked));
     if (isEm && r.emergency_verified_on && !r.emergency_stale) meta.push('Emergency availability verified ' + fmtDate(r.emergency_verified_on));
@@ -78,14 +82,14 @@
     var s = p.toString(); history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash);
   }
   function render() {
-    var out = E.search(built, { query: state.query, categories: state.cats, species: state.species, county: state.county, city: state.city, jurisdiction: state.jurisdiction, zip: state.zip, near: state.near });
+    var out = E.search(built, { query: state.query, categories: state.cats, species: state.species, county: state.county, city: state.city, jurisdiction: state.jurisdiction, zip: state.zip, zipGeo: state.zipGeo, near: state.near });
     list.textContent = '';
     var frag = document.createDocumentFragment();
     var ukey = JSON.stringify([state.query, state.cats, state.species, state.county, state.city, state.zip]); if (ukey !== state.ukey) { state.ukey = ukey; state.showUnconf = false; }
     out.results.slice(0, state.shown).forEach(function (x) { frag.appendChild(card(x)); });
     list.appendChild(frag);
     if (out.unconfirmed && out.unconfirmed.length) {
-      var ub = el('button', { type: 'button', class: 'dr-more-btn', 'aria-expanded': String(!!state.showUnconf) }, (state.showUnconf ? 'Hide' : 'Show') + ' ' + out.unconfirmed.length + ' listing' + (out.unconfirmed.length > 1 ? 's' : '') + ' that have not confirmed ' + out.species + ' (call first)');
+      var ub = el('button', { type: 'button', class: 'dr-more-btn', 'aria-expanded': String(!!state.showUnconf) }, (state.showUnconf ? 'Hide' : 'Show') + ' ' + pl(out.unconfirmed.length, 'listing') + ' that ' + (out.unconfirmed.length === 1 ? 'has' : 'have') + ' not confirmed ' + animalPl(out.species) + ' (call first)');
       ub.addEventListener('click', function () { state.showUnconf = !state.showUnconf; render(); var b = list.querySelector('[data-unconfirmed-toggle]'); if (b) b.focus(); });
       ub.setAttribute('data-unconfirmed-toggle', ''); list.appendChild(ub);
       if (state.showUnconf) { var uf = document.createDocumentFragment(); out.unconfirmed.forEach(function (r) { uf.appendChild(card({ record: r, unconfirmed: true })); }); list.appendChild(uf); }
@@ -100,15 +104,23 @@
       });
       list.appendChild(more);
     }
+    if (out.nearby && out.nearby.results.length) {
+      var nh = el('p', { class: 'dr-meta dr-nearby-title', role: 'note' }, 'Outside ' + out.nearby.place + ': ' + pl(out.nearby.total, 'verified listing') + (out.species ? ' that ' + (out.nearby.total === 1 ? 'names ' : 'name ') + animalPl(out.species) : '') + '. Call first to confirm they can help from where you are.' + (out.nearby.withheldOtherJurisdiction ? ' ' + pl(out.nearby.withheldOtherJurisdiction, 'city or county service') + ' tied to other places ' + (out.nearby.withheldOtherJurisdiction === 1 ? 'is' : 'are') + ' not shown, because ' + (out.nearby.withheldOtherJurisdiction === 1 ? 'it serves' : 'each serves') + ' its own area. Your city or ZIP is only a hint, so confirm which agency covers your address.' : ''));
+      list.appendChild(nh); out.nearby.results.forEach(function (x) { x.outside = out.nearby.place; list.appendChild(card(x)); });
+    }
     var all = !state.cats.length;
     chips.forEach(function (b) { var k = b.dataset.resourceFilter; b.setAttribute('aria-pressed', String(k === 'all' ? all : state.cats.indexOf(k) > -1)); });
-    var msg = 'Showing ' + Math.min(out.results.length, state.shown) + ' of ' + out.results.length + (out.activeFilters ? ' matching' : '') + ' reviewed resources' + (out.activeFilters ? ' (' + out.total + ' in the directory)' : '') + '.';
+    var nShown = Math.min(out.results.length, state.shown), msg = out.results.length ? 'Showing ' + nShown + ' of ' + out.results.length + (out.activeFilters ? ' matching' : '') + ' reviewed ' + (out.results.length === 1 ? 'resource' : 'resources') + (out.activeFilters ? ' (' + out.total + ' in the directory)' : '') + '.' : 'No verified listings in this directory match (' + out.total + ' in the directory).';
+    if (out.notes.indexOf('zip-proximity') > -1) msg += ' Sorted by straight-line distance from the centre of ZIP ' + out.zip + ', not travel time.';
+    if (out.nearby) msg += ' ' + (out.nearby.total ? pl(out.nearby.total, 'verified listing') + ' outside ' + out.nearby.place + ' ' + (out.nearby.total === 1 ? 'is' : 'are') + ' listed with the results, labelled.' : 'No verified listing outside ' + out.nearby.place + ' matches either.');
+    if (out.notes.indexOf('place-not-listed') > -1) msg += ' No verified listing in this directory mentions ' + out.place + ' yet, so none are shown as local. That does not mean no service exists there.';
+    if (out.farPlace) msg += ' This directory covers the Greater Houston area; it has no listings for ' + out.farPlace.replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); }) + '.';
     if (out.zip && out.zipFromQuery) msg += ' Using ZIP ' + out.zip + ' from your search.';
     if (out.zipIgnored) msg += ' ZIP matching needs verified location data that is not published yet, so the ZIP was not used to filter.';
-    else if (out.zip && out.zipKnown === false) msg += ' No reviewed listing covers ZIP ' + out.zip + ' yet.';
-    if (out.outOfArea) msg += ' ZIP ' + out.zip + ' looks outside the Greater Houston area this directory covers.';
-    if (out.ignored && out.ignored.length) msg += ' Words not found in the directory were ignored: ' + out.ignored.join(', ') + '.';
-    if (out.speciesFromQuery) msg += ' Showing only listings that name ' + out.species + ', as if you had chosen that animal.';
+    else if (out.zip && out.zipKnown === false && out.notes.indexOf('zip-proximity') < 0) msg += ' No reviewed listing covers ZIP ' + out.zip + ' yet.';
+    if (out.outOfArea && out.zip) msg += ' ZIP ' + out.zip + ' looks outside the Greater Houston area this directory covers.';
+    if (out.ignored && out.ignored.length) msg += ' ' + (out.ignored.length === 1 ? 'This word was' : 'These words were') + ' not found in the directory and ' + (out.ignored.length === 1 ? 'was' : 'were') + ' ignored: ' + out.ignored.join(', ') + '.';
+    if (out.speciesFromQuery) msg += ' Showing only listings that name ' + animalPl(out.species) + ', as if you had chosen that animal.';
     if (out.notes.indexOf('wildlife-direct-care') > -1) msg += ' Showing wildlife rehabilitation centers that take general wildlife. Call first; intake is not promised, and marine-only, bird-only and administrative contacts are not listed here.';
     if (out.route === 'marine-sea-turtle' || out.route === 'marine-marine-mammal') msg += ' Showing the stranding route for ' + (out.route === 'marine-sea-turtle' ? 'sea turtles' : 'dolphins and other marine mammals') + '. Call the reporting number shown, or use the linked page. This is a reporting line, not emergency dispatch, and no 24-hour staffing is promised. No city animal-control fallback is shown.';
     if (out.route === 'marine-unsupported') msg += ' This directory has no verified contact for seals, sea lions or manatees, so no hospitals are listed. Please contact the Texas Parks and Wildlife Department or NOAA Fisheries through their own websites.';
@@ -129,7 +141,8 @@
         emptyNode.appendChild(el('span', null, 'Is this a wild bird or a pet bird? Wild birds and pet birds go to different places, so please choose:'));
         var cu = el('ul'); out.choice.forEach(function (c) { var li = el('li'), b = el('button', { type: 'button', class: 'dr-more-btn' }, c.label); b.addEventListener('click', function () { state.query = c.query; searchInput.value = c.query; state.shown = PAGE; render(); searchInput.focus(); }); li.appendChild(b); cu.appendChild(li); }); emptyNode.appendChild(cu);
       } else if (show) {
-        emptyNode.appendChild(el('span', null, out.results.length ? 'Official routes for animal-control requests:' : 'No reviewed listings match. Loosen a filter, shorten the search, or use an official route:'));
+        var why = [out.species ? animalPl(out.species) : '', out.place ? 'in ' + out.place : ''].filter(Boolean).join(' ');
+        emptyNode.appendChild(el('span', null, out.results.length ? (out.alternatives.length ? 'Official routes for animal-control requests:' : '') : (why ? 'Our directory has no verified listing for ' + why + '. This does not mean no service exists. ' : 'Our directory has no verified listing that matches. This does not mean no service exists. ') + (out.nearby && out.nearby.results.length ? 'Verified listings outside ' + out.nearby.place + ' are listed with the results, labelled. ' : '') + (out.alternatives.length ? 'Loosen a filter, shorten the search, or use an official route. A city name or ZIP in your search is only a hint, so confirm which agency covers your address:' : out.farPlace ? '' : 'Loosen a filter or shorten the search.' + ((!out.species || out.species === 'dog' || out.species === 'cat') ? ' Our directory has no verified animal-control route for this place yet; that does not mean none exists, so check with the city or county.' : ''))));
         var ul = el('ul'); out.alternatives.forEach(function (alt) { var li = el('li'); li.appendChild(el('a', { href: alt.href }, alt.label)); ul.appendChild(li); }); emptyNode.appendChild(ul);
       }
     }
@@ -188,5 +201,7 @@
   fetch(url, { credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error('data'); return r.json(); }).then(function (d) {
     var recs = d.records || []; if (!recs.length) return;
     built = E.build(recs, { allowSynthetic: allowSynthetic, preview: local }); root.setAttribute('data-engine-ready', ''); addChips(); build(); render();
+    /* ZIP proximity needs verified listing coordinates AND a verified ZIP-centre file; without both, ZIP stays a plain match. */
+    if (built.hasGeo) fetch('/data/zip-centroids.json', { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (z) { if (z && z.zips) { state.zipGeo = z.zips; render(); } }).catch(function () {});
   }).catch(function () { root.removeAttribute('data-resource-engine'); });
 })();

@@ -33,3 +33,5 @@ html:not(.js) [data-resource-engine] .directory-tools{display:none}
 
 /* A button naming a department may be long: let it wrap instead of widening the page. */
 .dr-actions .dr-btn{max-width:100%;white-space:normal;text-align:left}
+
+.dr-nearby-title{margin:1.5rem 0 .75rem;font-weight:600}
