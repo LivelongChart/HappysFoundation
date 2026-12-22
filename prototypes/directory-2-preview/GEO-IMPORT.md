@@ -15,3 +15,6 @@ Information-only listings; national, statewide, helpline and reporting-contact r
 It does not geocode anything, call any service or decide that an address is public. Those are the reviewer's recorded findings. A position that is made up, guessed from a city or taken from a private address must never be entered.
 
 Tests: `node tests/public-site/directory-geo-import.cjs` (7 checks). Preview data for the map demonstration (`geo-fixture.json`) is produced by this same tool from made-up rows by `make-fixture.cjs` and is marked synthetic.
+
+## Review-batch converter and batch 1
+`node scripts/directory-geo-convert-review.cjs <review.csv> --out <import.csv> [--log log.json]` converts a review file (columns `id,name,public_address,source_url,address_review,lat,lon,precision,method,census_matched_address,tiger_line_id,geocoder_url,reviewer,reviewer_type,reviewed_on,status,note,release_authorized`) into the import format. Only `CANDIDATE_STREET_LEVEL` rows with coordinates, precision `street` and method `official_address_geocoded` are converted; holds and anything else are listed and excluded. It never fills a missing confirmation. The importer gained `--report-json <file>` (accepted and held rows, for tests). Batch 1 results: `BATCH1-RESULTS.md`.

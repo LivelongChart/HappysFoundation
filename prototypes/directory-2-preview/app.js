@@ -1,8 +1,8 @@
 /* Directory 2.0 prototypes: one shared application core, three layouts (data-variant a | b | c).
    Reads the published dataset through the unchanged resource engine, so every safety, species, jurisdiction, expiry and
-   verification rule is the live one. Map pins use demonstration coordinates only (demo-geo.js). Nothing is stored. */
+   verification rule is the live one. Map pins come only from the reviewed coordinate batch loaded from geo-batch1.json (preview data, never written to the published directory). Nothing is stored. */
 (function (root) {
-  var E = root.HappysResourceEngine, G = root.DemoGeo, PAGE = 10;
+  var E = root.HappysResourceEngine, G = root.RefGeo, PAGE = 10;
   function el(t, a, x) { var n = document.createElement(t); if (a) Object.keys(a).forEach(function (k) { if (a[k] === false || a[k] == null) return; n.setAttribute(k, a[k] === true ? '' : a[k]); }); if (x != null) n.textContent = x; return n; }
   function pl(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
   function fmt(d) { var t = new Date(d + 'T12:00:00'); return isNaN(t) ? d : t.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); }
@@ -36,10 +36,11 @@
     var V = rootEl.dataset.variant || 'a', H = function (n) { return rootEl.querySelector('[data-hook="' + n + '"]'); }, q = new URLSearchParams(location.search);
     var S = { q: q.get('q') || '', cats: (q.get('cat') || '').split(',').filter(Boolean), species: q.get('animal') || 'all', loc: q.get('loc') || '', place: null, user: null, info: q.get('info') !== '0', shown: PAGE, sel: null, view: q.get('view') === 'list' ? 'list' : 'map', showUnconf: false, mappedOnly: q.get('mapped') === '1' };
     var built, records, pinById = {}, map = null, last = null;
-    var CFG = { demo: q.get('demo') !== '0', fixture: q.get('geo') === 'fixture' };
+    var CFG = { forceFallback: q.get('map') === 'plain' }, PREC = {}, geoMeta = null, refMeta = null, mapMode = '', lastMapped = [];
+    var PREC_TEXT = 'Approximate street-level position, computed from the published address (US Census address-range interpolation). It is not a rooftop or entrance position. Confirm the address with the organization before you travel.';
     function validGeo(g) { return g && isFinite(g.lat) && isFinite(g.lon) && Math.abs(g.lat) <= 90 && Math.abs(g.lon) <= 180; }
-    /* A pin comes only from a published, valid `geo` ({lat, lon}) on the record. Without one, a DEMONSTRATION position is used only while demo mode is on (the default in this preview, off in production), and never for information-only listings. */
-    function geoOf(r) { if (validGeo(r.geo)) return { lat: r.geo.lat, lon: r.geo.lon, verified: true }; if (CFG.demo && !r.information_only) { var p = G.pin(r); if (p) return { lat: p.lat, lon: p.lon, demo: true }; } return null; }
+    /* A pin comes only from a reviewed, valid `geo` ({lat, lon}) on the record, and never for information-only listings. There are no placeholder or demonstration positions. */
+    function geoOf(r) { if (!r.information_only && validGeo(r.geo)) return { lat: r.geo.lat, lon: r.geo.lon, precision: PREC[r.id] || 'street' }; return null; }
     var list = H('list'), status = H('status'), count = H('count'), search = H('search'), locIn = H('loc'), chipsEl = H('chips'), adv = H('adv'), advBtn = H('advbtn'), detail = H('detail');
     var live = el('p', { class: 'sr-only', role: 'status', 'aria-live': 'polite' }); rootEl.appendChild(live);
 
@@ -59,22 +60,22 @@
       if (t.length < 2) { suggestedQueries().slice(0, 6).forEach(function (s) { add('Try', s, { q: s }); }); return out; }
       suggestedQueries().filter(function (s) { return s.toLowerCase().indexOf(t) > -1; }).slice(0, 3).forEach(function (s) { add('Search', s, { q: s }); });
       CATS.filter(function (c) { return c[1].toLowerCase().indexOf(t) > -1; }).slice(0, 3).forEach(function (c) { add('Service', c[1], { cat: c[0] }); });
-      Object.keys(G.CITY).filter(function (c) { return c.indexOf(t) === 0; }).slice(0, 3).forEach(function (c) { add('Place', cap(c), { loc: cap(c) }); });
+      Object.keys(G.CITY).filter(function (c) { return c.indexOf(t) === 0; }).slice(0, 3).forEach(function (c) { add('Place', G.name(c), { loc: G.name(c) }); });
       records.filter(function (r) { return r.name.toLowerCase().indexOf(t) > -1; }).slice(0, 4).forEach(function (r) { add(r.information_only ? 'Organization (info)' : 'Organization', r.name, { q: r.name }); });
       return out;
     }
     var sq = null; function suggestedQueries() { if (sq) return sq; sq = QUERIES.filter(function (s) { var o = E.search(built, { query: s }); return o.results.length || (o.nearby && o.nearby.results.length); }); return sq; }
-    function locItems(text) { var t = text.trim().toLowerCase(), out = []; if (!t) return Object.keys(G.CITY).slice(0, 6).map(function (c) { return { type: 'Place', label: cap(c), act: { loc: cap(c) } }; }); Object.keys(G.CITY).filter(function (c) { return c.indexOf(t) === 0; }).slice(0, 6).forEach(function (c) { out.push({ type: 'Place', label: cap(c), act: { loc: cap(c) } }); }); return out; }
+    function locItems(text) { var t = text.trim().toLowerCase(), out = []; if (!t) return G.common.filter(function (c) { return G.CITY[c]; }).slice(0, 6).map(function (c) { return { type: 'Place', label: G.name(c), act: { loc: G.name(c) } }; }); Object.keys(G.CITY).filter(function (c) { return c.indexOf(t) === 0; }).slice(0, 6).forEach(function (c) { out.push({ type: 'Place', label: G.name(c), act: { loc: G.name(c) } }); }); return out; }
     function apply(act) { if (act.q != null) { S.q = act.q; search.value = act.q; } if (act.cat) { if (S.cats.indexOf(act.cat) < 0) S.cats.push(act.cat); } if (act.loc) { setLoc(act.loc); } S.shown = PAGE; S.sel = null; run(true); }
 
     function setLoc(text) {
       S.loc = text; locIn.value = text; S.user = text === 'Near me' ? S.user : S.user; var t = text.trim(), p = null, msg = ''; S.zip = ''; S.place = null;
-      if (t) { var z = t.match(/\b(\d{5})\b/), city = Object.keys(G.CITY).filter(function (c) { return t.toLowerCase().indexOf(c) > -1; })[0]; var pp = G.place(t);
-        if (pp && pp.kind === 'zip') { S.zip = pp.zip; p = pp; msg = pp.ll ? 'ZIP ' + pp.zip + ': map centres on ' + cap(pp.name) + ' (approximate, demonstration).' : 'ZIP ' + pp.zip + ' has no demonstration centre in this prototype; the engine\'s ZIP rule still applies.'; }
-        else if (city) { p = { kind: 'city', name: city, ll: G.CITY[city] }; if (/^\d/.test(t)) msg = 'Street addresses are not geocoded in this prototype (no provider is enabled). Using the city, ' + cap(city) + ', as a search hint only.'; else msg = 'Using ' + cap(city) + ' as a search hint. Confirm which agency covers your address.'; if (z) S.zip = z[1]; }
-        else if (pp && pp.kind === 'address') msg = 'Street addresses are not geocoded in this prototype (no provider is enabled). Enter a city or ZIP.';
+      if (t) { var z = t.match(/\b(\d{5})\b/), pp = G.place(t);
+        if (pp && pp.kind === 'zip') { S.zip = pp.zip; if (pp.ll) { p = pp; msg = 'ZIP ' + pp.zip + ': the map centres on the middle of the ZIP area (approximate). The ZIP rule for listings is unchanged.'; } else msg = 'ZIP ' + pp.zip + ' is not in the reference table, so the map is not re-centred. The ZIP rule for listings still applies.'; }
+        else if (pp && pp.kind === 'city') { p = pp; msg = 'Using ' + G.name(pp.name) + ' as a search hint; the map centres on the middle of the city. Confirm which agency covers your address.'; }
+        else if (pp && pp.kind === 'address') { if (pp.name) { p = { kind: 'city', name: pp.name, ll: pp.ll }; msg = 'Street addresses are not located by this directory. Using the city, ' + G.name(pp.name) + ', as a search hint only.'; } else msg = 'Street addresses are not located by this directory. Enter a city or ZIP.'; if (z) S.zip = z[1]; }
         else msg = 'We do not recognise that place. Try a Greater Houston city or ZIP.'; }
-      S.place = p; H('locmsg') && (H('locmsg').textContent = msg);
+      S.place = p; if (map) map.setPlace(p && p.ll ? { lat: p.ll[0], lon: p.ll[1] } : null); H('locmsg') && (H('locmsg').textContent = msg);
     }
     function useLocation() {
       var msg = H('locmsg'); if (!navigator.geolocation) { msg.textContent = 'This browser cannot share your location.'; return; }
@@ -113,6 +114,7 @@
       var meta = [r.city || r.service_area, r.species && r.species.length && !r.information_only ? r.species.map(cap).join(', ') : ''].filter(Boolean).join(' · '); if (meta) c.appendChild(el('p', { class: 'pc-meta' }, meta));
       c.appendChild(el('p', { class: 'pc-sum' }, r.information_only ? r.summary : (r.summary || '')));
       var emerg = ['emergency', 'urgent', 'poison', 'reporting'].indexOf(k[1]) > -1 || /wildlife/.test(k[1]) && r.emergency_gate;
+      if (pinFor(r)) c.appendChild(el('p', { class: 'pc-map' }, 'Map: approximate street-level position'));
       if (r.hours) c.appendChild(el('p', { class: 'pc-hours' }, 'Hours as published: ' + r.hours + (r.emergency_verified_on ? ' (last verified ' + fmt(r.emergency_verified_on) + ')' : '')));
       if (emerg) c.appendChild(el('p', { class: 'pc-warn' }, 'This page cannot check whether it is open or accepting animals right now. Call before you travel.'));
       var pin = pinFor(r), act = el('div', { class: 'pc-act' });
@@ -122,8 +124,8 @@
       var det = el('details', { class: 'pc-det' }); det.appendChild(el('summary', null, 'More details')); var dl = el('dl');
       function row(t, d) { if (!d) return; dl.appendChild(el('dt', null, t)); dl.appendChild(el('dd', null, d)); }
       row('Limits', r.limitations); row('Area', r.service_area); row('Animals', r.information_only ? 'Not stated (information only)' : (r.species || []).map(cap).join(', ')); row('Last checked', r.last_checked && fmt(r.last_checked)); var rv = r.release && r.release.independent_review; row('Independent review', rv && (rv.reviewer + ', ' + fmt(rv.date)));
-      if (pin && pin.verified) row('Map position', 'Independently verified public location.'); else if (pin) row('Map position', 'Demonstration location only. Not the organization\'s verified address.'); else row('Map position', r.information_only ? 'Information-only listing: no map pin.' : 'No verified coordinates yet: listed here, not pinned.');
-      if (S.user && pin) row('Distance', '≈ ' + miles(S.user, pin).toFixed(1) + ' mi straight-line from you' + (pin.verified ? '' : ' (demonstration pin)')); det.appendChild(dl); c.appendChild(act); c.appendChild(det);
+      if (pin) row('Map position', PREC_TEXT); else row('Map position', r.information_only ? 'Information-only listing: no map pin.' : 'No reviewed map position yet: listed here, not pinned.');
+      if (S.user && pin) row('Distance', '≈ ' + miles(S.user, pin).toFixed(1) + ' mi straight-line from you (approximate)'); det.appendChild(dl); c.appendChild(act); c.appendChild(det);
       c.addEventListener('click', function (e) { if (e.target.closest('a,button,summary,details')) return; select(r.id, 'list'); }); c.addEventListener('pointerenter', function () { if (map) map.hover(r.id); }); c.addEventListener('pointerleave', function () { if (map) map.hover(null); });
       return c;
     }
@@ -137,7 +139,7 @@
     }
     function run(announce) {
       var out = last = compute(), res = out.results, mapped = [], nb = out.nearby && out.nearby.results || [];
-      pinById = {}; res.concat(nb).forEach(function (x) { var p = geoOf(x.record); if (p) { var o = { id: x.record.id, lat: p.lat, lon: p.lon, label: x.record.name, group: groupOf(x.record), verified: !!p.verified }; pinById[x.record.id] = o; mapped.push(o); } });
+      pinById = {}; res.concat(nb).forEach(function (x) { var p = geoOf(x.record); if (p) { var o = { id: x.record.id, lat: p.lat, lon: p.lon, label: x.record.name, group: groupOf(x.record), precision: p.precision }; pinById[x.record.id] = o; mapped.push(o); } });
       var filtered = !!(S.q.trim() || S.cats.length || S.species !== 'all' || S.place || S.user || !S.info || S.mappedOnly);
       list.textContent = ''; var frag = document.createDocumentFragment();
       res.slice(0, S.shown).forEach(function (x) { frag.appendChild(card(x)); }); list.appendChild(frag);
@@ -147,10 +149,10 @@
       if (out.choice && !res.length) { var cw = el('div', { class: 'pc-note' }); cw.appendChild(el('p', null, 'Is this a wild bird or a pet bird? They go to different places, so please choose:')); out.choice.forEach(function (c) { var b = el('button', { type: 'button', class: 'btn-more' }, c.label); b.addEventListener('click', function () { S.q = c.query; search.value = c.query; run(true); }); cw.appendChild(b); }); list.appendChild(cw); }
       if (!res.length && !nb.length && !(out.choice)) { var em = el('div', { class: 'pc-note' }); em.appendChild(el('p', null, 'Our directory has no verified listing that matches. This does not mean no service exists. Loosen a filter, shorten the search, or call a veterinary hospital directly.')); if (out.alternatives && out.alternatives.length) { em.appendChild(el('p', null, 'Official routes (your city or ZIP is only a hint, so confirm which agency covers your address):')); var ul = el('ul'); out.alternatives.forEach(function (a) { var li = el('li'); li.appendChild(el('a', { href: a.href }, a.label)); ul.appendChild(li); }); em.appendChild(ul); } list.appendChild(em); }
       var nt = notes(out); status.textContent = nt.join(' '); status.hidden = !nt.length;
-      var tot = res.length + nb.length, onMap = mapped.length; count.hidden = !filtered; count.textContent = filtered ? pl(res.length, 'match') + (res.length === 1 ? '' : '') + (onMap ? ' · ' + onMap + ' on the map' + (mapped.every(function (m) { return m.verified; }) ? '' : ' (demonstration pins)') : ' · none have a map pin') : '';
+      var tot = res.length + nb.length, onMap = mapped.length; count.hidden = !filtered; count.textContent = filtered ? pl(res.length, 'match') + (res.length === 1 ? '' : '') + (onMap ? ' · ' + onMap + ' on the map' : ' · none have a map pin') : '';
       var mt = H('maptext'); if (mt) { mt.hidden = !filtered; mt.textContent = !filtered ? '' : onMap ? pl(onMap, 'result') + ' on the map. Helplines, information-only and unmapped listings are in the list.' : 'None of these results has a map position; all are in the list.'; }
-      var ovl = rootEl.querySelector('.mm-empty'); if (ovl) { ovl.hidden = !!mapped.length; ovl.querySelector('[data-empty-text]').textContent = res.length || nb.length ? (CFG.demo || CFG.fixture ? 'None of these results has a map position.' : 'No independently verified map locations are published for these results yet.') + ' Every result is still in the list.' : 'No results match.'; }
-      if (map) { map.setPins(mapped); if (announce) map.fit(); if (S.sel && pinById[S.sel]) map.select(S.sel); }
+      var ovl = rootEl.querySelector('.mm-empty'); if (ovl) { ovl.hidden = !!mapped.length; ovl.querySelector('[data-empty-text]').textContent = res.length || nb.length ? 'None of these results has a reviewed map position.' + ' Every result is still in the list.' : 'No results match.'; }
+      lastMapped = mapped; if (map) { map.setPins(mapped); if (announce) map.fit(); if (S.sel && pinById[S.sel]) map.select(S.sel); }
       if (S.sel) markSel(); syncControls(); if (announce) live.textContent = res.length ? pl(res.length, 'result') + ' found.' : 'No verified listings match.';
       var rc = H('resultcount'); if (rc) rc.textContent = filtered ? pl(res.length, 'result') : '';
     }
@@ -162,7 +164,21 @@
     }
     function closeDetail() { var id = S.sel; rootEl.dataset.detail = 'closed'; S.sel = null; markSel(); if (map) { map.sel = null; map.draw(); } var c = id && list.querySelector('.pc[data-id="' + id + '"] h3'); if (c) c.focus(); }
     function openDetail(id) { var r = records.filter(function (x) { return x.id === id; })[0]; if (!r) return; detail.textContent = ''; var x = el('button', { type: 'button', class: 'btn-ghost det-close', 'aria-label': 'Close details' }, 'Close ✕'); x.addEventListener('click', closeDetail); detail.appendChild(x); detail.appendChild(card({ record: r }, { noMap: true })); var d = detail.querySelector('details'); if (d) d.open = true; rootEl.dataset.detail = 'open'; }
-    function setView(v) { S.view = v; rootEl.dataset.view = v; if (v === 'list') { rootEl.dataset.sheet = 'full'; rootEl.dataset.detail = 'closed'; } else if (rootEl.dataset.sheet === 'full') rootEl.dataset.sheet = 'half'; var mh2 = H('map'); if (mh2) mh2.setAttribute('aria-hidden', String(v === 'list')); var shb = H('sheetbtn'); if (shb) shb.setAttribute('aria-expanded', String(rootEl.dataset.sheet !== 'peek')); rootEl.querySelectorAll('[data-viewbtn]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.viewbtn === v || (v === 'split' && b.dataset.viewbtn === 'list'))); }); if (map) setTimeout(function () { map.draw(); if (v === 'map') map.fit(); }, 30); }
+    var mapPromise = null, sc = null;
+    function padMap() { if (!map || !sc) return; var st = rootEl.querySelector('.stage').getBoundingClientRect(), pn = rootEl.querySelector('.panel').getBoundingClientRect(), cd = sc.getBoundingClientRect(); map.pad = S.view === 'list' ? { t: 0, r: 0, b: 0, l: 0 } : innerWidth < 900 ? { t: Math.round(cd.bottom - st.top + 8), r: 0, b: Math.round(st.bottom - pn.top + 8), l: 0 } : { t: Math.min(240, Math.max(72, Math.round(cd.bottom - st.top + 12))), r: 0, b: 0, l: Math.round(pn.right - st.left + 12) }; }
+
+    function ensureMap() {
+      if (map || mapPromise) return mapPromise; var mh = H('map'); if (!mh) return null;
+      mapPromise = root.createMap(mh, { forceFallback: CFG.forceFallback, onSelect: function (id) { select(id, 'map'); }, onHover: function (id) { list.querySelectorAll('.pc').forEach(function (c) { c.classList.toggle('is-hov', c.dataset.id === id); }); }, onNotice: function (t) { showNote(t); } }).then(function (res) {
+        map = res.map; mapMode = res.mode; rootEl.dataset.mapmode = res.mode; mh.setAttribute('aria-hidden', String(S.view === 'list'));
+        if (res.mode === 'fallback') showNote(CFG.forceFallback ? '' : 'The detailed basemap could not load, so a plain background is shown. Pins and the list work as usual.');
+        var ov = el('div', { class: 'mm-empty', hidden: true }); ov.appendChild(el('p', { 'data-empty-text': '' }, '')); var ob = el('button', { type: 'button', class: 'btn-primary' }, 'Show the list'); ob.addEventListener('click', function () { setView('list'); }); ov.appendChild(ob); mh.appendChild(ov);
+        map.onFit = function () { padMap(); }; padMap(); if (S.user) map.setUser(S.user); if (S.place && S.place.ll) map.setPlace({ lat: S.place.ll[0], lon: S.place.ll[1] }); run(false); map.fit(); if (S.sel && pinById[S.sel]) map.select(S.sel);
+        return map;
+      }); return mapPromise;
+    }
+    function showNote(t) { var n = H('mapnote'); if (!n) return; n.textContent = t; n.hidden = !t; }
+    function setView(v) { if (v !== 'list') ensureMap(); S.view = v; rootEl.dataset.view = v; if (v === 'list') { rootEl.dataset.sheet = 'full'; rootEl.dataset.detail = 'closed'; } else if (rootEl.dataset.sheet === 'full') rootEl.dataset.sheet = 'half'; var mh2 = H('map'); if (mh2) mh2.setAttribute('aria-hidden', String(v === 'list')); var shb = H('sheetbtn'); if (shb) shb.setAttribute('aria-expanded', String(rootEl.dataset.sheet !== 'peek')); rootEl.querySelectorAll('[data-viewbtn]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.viewbtn === v || (v === 'split' && b.dataset.viewbtn === 'list'))); }); if (map) setTimeout(function () { map.draw(); if (v === 'map') map.fit(); }, 30); }
 
     /* ---------- emergency guide (third entry point) ---------- */
     function emergencyGuide() {
@@ -175,13 +191,13 @@
       function s2() { head(st.what === 'wild' ? 'Which kind of animal?' : 'Which animal?'); if (st.what === 'wild') { choose([['injured wildlife', 'Wild mammal, reptile or other'], ['injured wild bird', 'Wild bird'], ['injured sea turtle', 'Sea turtle'], ['stranded dolphin', 'Dolphin or whale']], function (k) { st.animal = k; s3(); }); } else choose(ANIMALS, function (k) { st.animal = k; s3(); }); back(s1); }
       function back(f) { var b = el('button', { type: 'button', class: 'btn-ghost' }, '← Back'); b.addEventListener('click', f); body.appendChild(b); }
       function s3() { head('Where are you? (optional)'); var inp = el('input', { type: 'text', id: 'em-loc', placeholder: 'City or ZIP, e.g. Katy or 77494', autocomplete: 'off', 'aria-label': 'City or ZIP' }); var w = el('div', { class: 'em-loc' }); w.appendChild(inp); body.appendChild(w); var row = el('div', { class: 'em-row' }); var go = el('button', { type: 'button', class: 'btn-primary' }, 'Show emergency options'); var me = el('button', { type: 'button', class: 'btn-ghost' }, 'Use my location'); var sk = el('button', { type: 'button', class: 'btn-ghost' }, 'Skip: show the whole area'); row.appendChild(go); row.appendChild(me); row.appendChild(sk); body.appendChild(row); var msg = el('p', { class: 'em-msg', role: 'status' }); body.appendChild(msg); back(st.what === 'report' ? s1 : s2);
-        go.addEventListener('click', function () { var p = G.place(inp.value); results(inp.value.trim(), p, msg); }); sk.addEventListener('click', function () { results('', null); }); inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go.click(); });
+        go.addEventListener('click', function () { var p = G.place(inp.value); results(inp.value.trim(), p && p.kind === 'city' ? p : p && p.kind === 'zip' ? p : p && p.kind === 'address' && p.name ? { kind: 'city', name: p.name } : null, msg); }); sk.addEventListener('click', function () { results('', null); }); inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go.click(); });
         me.addEventListener('click', function () { if (!navigator.geolocation) { msg.textContent = 'This browser cannot share your location.'; return; } msg.textContent = 'Asking your browser for permission…'; navigator.geolocation.getCurrentPosition(function (p) { S.user = { lat: p.coords.latitude, lon: p.coords.longitude }; results('', null, null, true); }, function () { msg.textContent = 'Location was not shared. Enter a city or ZIP, or skip.'; }, { timeout: 8000, maximumAge: 0 }); }); }
       function section(title, sub, items, cls) { var s = el('section', { class: 'em-sec ' + (cls || '') }); s.appendChild(el('h3', null, title)); if (sub) s.appendChild(el('p', { class: 'em-sub' }, sub)); if (!items.length) s.appendChild(el('p', { class: 'em-none' }, 'No verified listing in this directory matches. This does not mean none exists: call a veterinary hospital directly.')); items.forEach(function (x) { s.appendChild(card(x, { compact: true, noMap: true })); }); body.appendChild(s); }
       function q(text, place, zip) { var o = { query: (text + (place && place.kind === 'city' ? ' ' + place.name : '')).trim() }; if (zip) o.zip = zip; return E.search(built, o); }
       var HOSP = { hospital_24_7: 1, emergency_hospital: 1, on_call_emergency: 1, emergency_limited_hours: 1 };
       function results(text, place, msg, near) {
-        if (text && (!place || place.kind === 'unknown' || place.kind === 'address')) { var c = Object.keys(G.CITY).filter(function (k) { return text.toLowerCase().indexOf(k) > -1; })[0]; place = c ? { kind: 'city', name: c } : null; if (!c && !/\b\d{5}\b/.test(text) && msg) { msg.textContent = 'We could not match that place. Enter a Greater Houston city or ZIP, or skip.'; return; } }
+        if (text && (!place || place.kind === 'unknown' || place.kind === 'address')) { var c = G.findCity(text); place = c ? { kind: 'city', name: c } : null; if (!c && !/\b\d{5}\b/.test(text) && msg) { msg.textContent = 'We could not match that place. Enter a Greater Houston city or ZIP, or skip.'; return; } }
         var zip = (text.match(/\b(\d{5})\b/) || [])[1] || ''; if (place && place.kind === 'zip') place = null; head('Your emergency options'); body.appendChild(el('p', { class: 'em-safe' }, 'If a person is in danger, call 911. Listings are shown as published and were last verified on the dates shown. This page cannot check whether any place is open or accepting animals today: call before you travel.'));
         var a = st.animal;
         if (st.what === 'pet' || st.what === 'poison') {
@@ -198,14 +214,13 @@
     }
 
     /* ---------- boot ---------- */
-    Promise.all([fetch('../../data/resource-directory.json', { credentials: 'omit' }).then(function (r) { return r.json(); }), CFG.fixture ? fetch('geo-fixture.json', { credentials: 'omit' }).then(function (r) { return r.json(); }) : Promise.resolve(null)]).then(function (pair) {
-      var d = pair[0]; if (pair[1]) d.records.forEach(function (r) { var g = pair[1].geo[r.id]; if (g) r.geo = { lat: g.lat, lon: g.lon }; });
+    function getJson(u) { return fetch(u, { credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
+    Promise.all([getJson('../../data/resource-directory.json'), getJson('geo-batch1.json').catch(function () { return null; }), G.load('geo-reference.json')]).then(function (trio) {
+      var d = trio[0], gb = trio[1], mapped0 = 0; refMeta = trio[2];
+      /* Reviewed coordinates are merged in memory for this preview only. The published directory file is not changed. Information-only records never receive one. */
+      if (gb && gb.geo) { geoMeta = gb.meta; d.records.forEach(function (r) { var g = gb.geo[r.id]; if (g && !r.information_only && validGeo(g)) { r.geo = { lat: g.lat, lon: g.lon }; PREC[r.id] = g.precision || 'street'; mapped0++; } }); }
       records = d.records; built = E.build(records, { preview: true }); var mh = H('map');
-      if (mh) { map = new root.MiniMap(mh, { onSelect: function (id) { select(id, 'map'); }, onHover: function (id) { list.querySelectorAll('.pc').forEach(function (c) { c.classList.toggle('is-hov', c.dataset.id === id); }); } }); }
-      var att = mh && mh.querySelector('.mm-att'); if (att) att.textContent = CFG.fixture ? 'Synthetic test coordinates · schematic basemap, no tiles' : CFG.demo ? 'Demonstration positions · schematic basemap, no tiles' : 'Verified locations only · schematic basemap, no tiles';
-      var gn = H('geonote'); if (gn) gn.textContent = CFG.fixture ? 'Synthetic test coordinates from the import-workflow fixture. Not real locations.' : CFG.demo ? 'Map pins are demonstration positions for the preview. No verified coordinates are published yet.' : 'Only independently verified locations are mapped. None are published yet, so every listing is in the list.';
-      if (mh) { var ov = el('div', { class: 'mm-empty', hidden: true }); ov.appendChild(el('p', { 'data-empty-text': '' }, '')); var ob = el('button', { type: 'button', class: 'btn-primary' }, 'Show the list'); ob.addEventListener('click', function () { setView('list'); }); ov.appendChild(ob); mh.appendChild(ov); }
-      if (map) map.onFit = function () { padMap(); };
+      var gn = H('geonote'); if (gn) gn.textContent = mapped0 ? 'Map pins: approximate street-level positions (US Census) for ' + mapped0 + ' of ' + records.length + ' listings, not rooftop or entrance positions. Every listing is in the list. Preview data, not published.' : 'No reviewed map positions are loaded, so every listing is in the list.';
       buildChips(); buildAdv(); search.value = S.q; if (S.loc) setLoc(S.loc); locIn.value = S.loc;
       suggest(search, sugItems, function (it) { apply(it.act); }, V + '-ac-q'); suggest(locIn, locItems, function (it) { apply(it.act); }, V + '-ac-l');
       H('searchform').addEventListener('submit', function (e) { e.preventDefault(); S.q = search.value; setLoc(locIn.value === 'Near me (this visit only)' ? '' : locIn.value); if (locIn.value === 'Near me (this visit only)') { setLoc(''); locIn.value = ''; } S.shown = PAGE; S.sel = null; run(true); });
@@ -215,9 +230,9 @@
       var ed = H('emdialog'); if (ed) ed.querySelector('[data-em-close]').addEventListener('click', function () { ed.close(); });
       rootEl.querySelectorAll('[data-viewbtn]').forEach(function (b) { b.addEventListener('click', function () { setView(b.dataset.viewbtn); }); });
       var sh = H('sheetbtn'); if (sh) sh.addEventListener('click', function () { var s = rootEl.dataset.sheet === 'full' ? 'peek' : rootEl.dataset.sheet === 'half' ? 'full' : 'half'; rootEl.dataset.sheet = s; sh.setAttribute('aria-expanded', String(s !== 'peek')); });
-      rootEl.dataset.view = S.view; rootEl.dataset.sheet = 'half'; rootEl.dataset.detail = 'closed'; setView(S.view); document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && rootEl.dataset.detail === 'open' && !document.querySelector('dialog[open]')) { e.preventDefault(); closeDetail(); } }); run(true); if (map && S.view !== 'list') map.fit(); var sc = rootEl.querySelector('.searchcard'); function padMap() { if (!map || !sc) return; var st = rootEl.querySelector('.stage').getBoundingClientRect(), pn = rootEl.querySelector('.panel').getBoundingClientRect(), cd = sc.getBoundingClientRect(); map.pad = S.view === 'list' ? { t: 0, r: 0, b: 0, l: 0 } : innerWidth < 900 ? { t: Math.round(cd.bottom - st.top + 8), r: 0, b: Math.round(st.bottom - pn.top + 8), l: 0 } : { t: 72, r: 0, b: 0, l: Math.round(pn.right - st.left + 12) }; }
+      rootEl.dataset.view = S.view; rootEl.dataset.sheet = 'half'; rootEl.dataset.detail = 'closed'; setView(S.view); document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && rootEl.dataset.detail === 'open' && !document.querySelector('dialog[open]')) { e.preventDefault(); closeDetail(); } }); run(true); if (map && S.view !== 'list') map.fit(); sc = rootEl.querySelector('.searchcard');
       root.__padMap = padMap; function topPos() { rootEl.style.setProperty('--ptop', Math.round(sc.getBoundingClientRect().bottom - rootEl.querySelector('.stage').getBoundingClientRect().top + 12) + 'px'); } topPos(); if (root.ResizeObserver) new ResizeObserver(topPos).observe(sc); padMap(); if (map && S.view !== 'list') map.fit(); window.addEventListener('resize', padMap); rootEl.setAttribute('data-ready', '');
-      root.__dir2 = { S: S, run: run, select: select, records: records, setLoc: setLoc, emergency: emergencyGuide };
+      root.__dir2 = { get map() { return map; }, S: S, run: run, select: select, records: records, setLoc: setLoc, emergency: emergencyGuide };
     });
   }
   document.querySelectorAll('[data-variant]').forEach(init);

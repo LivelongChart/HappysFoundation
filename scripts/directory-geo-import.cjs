@@ -59,9 +59,10 @@ function evaluate(rows, data, o) {
   const good = ok.filter(a => !a.why.length), bad = held.concat(ok.filter(a => a.why.length)); return { good, held: bad };
 }
 if (require.main === module) {
-  const src = args.find(a => !a.startsWith('--') && a !== opt('--data') && a !== opt('--out') && a !== opt('--ledger')); if (!src) { console.error('usage: directory-geo-import.cjs <coordinates.csv|json> [--data f] [--out f] [--ledger private.json --write] [--replace] | --template'); process.exit(2); }
+  const src = args.find(a => !a.startsWith('--') && a !== opt('--data') && a !== opt('--out') && a !== opt('--ledger') && a !== opt('--report-json')); if (!src) { console.error('usage: directory-geo-import.cjs <coordinates.csv|json> [--data f] [--out f] [--ledger private.json --write] [--replace] [--report-json f] | --template'); process.exit(2); }
   const dataFile = path.resolve(opt('--data') || path.join(root, 'data/resource-directory.json')), raw = fs.readFileSync(path.resolve(src), 'utf8'), rows = /\.json$/i.test(src) ? JSON.parse(raw) : parseCsv(raw);
   const text = fs.readFileSync(dataFile, 'utf8'), data = JSON.parse(text), res = evaluate(rows.map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v == null ? '' : String(v)]))), data, { replace: args.includes('--replace') });
+  if (opt('--report-json')) fs.writeFileSync(opt('--report-json'), JSON.stringify({ accepted: res.good.map(a => ({ id: a.id, lat: a.lat, lon: a.lon, precision: a.row.precision, method: a.row.method })), held: res.held.map(a => ({ id: a.id, why: a.why })) }, null, 2));
   console.log('rows ' + rows.length + ': accepted ' + res.good.length + ', held ' + res.held.length); res.good.forEach(a => console.log('  OK    ' + a.id + ' (' + a.lat + ', ' + a.lon + ') ' + a.row.precision + ' via ' + a.row.method)); res.held.forEach(a => console.log('  HOLD  ' + a.id + ': ' + a.why.join('; ')));
   const outRecords = data.records.map(r => { const a = res.good.find(x => x.id === r.id); return a ? Object.assign({}, r, { geo: { lat: a.lat, lon: a.lon } }) : r; });
   data.records.forEach((r, i) => { const a = outRecords[i]; const x = Object.assign({}, r), y = Object.assign({}, a); delete x.geo; delete y.geo; if (JSON.stringify(x) !== JSON.stringify(y)) { console.error('internal error: more than geo changed for ' + r.id); process.exit(1); } });
