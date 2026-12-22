@@ -128,6 +128,7 @@
     if (out.route === 'wild-bird') msg += ' Showing wildlife rehabilitators and guidance for wild birds. Call first; intake is not promised. For a pet bird, search for your pet bird instead.';
     if (out.route === 'bird-choice') msg += ' Choose wild bird or pet bird below.';
     if (out.notes.indexOf('unplaced-word') > -1) msg += ' We could not place a word in your search and no hospitals were added. Choose the animal in the Animal filter, or call a hospital directly.';
+    if (out.staleWithheld) msg += ' ' + out.staleWithheld + (out.staleWithheld === 1 ? ' contact is' : ' contacts are') + ' not shown as a recommended route because its availability was not verified recently. Search by name to see it.';
     else if (out.notes.indexOf('no-exact-emergency') > -1) msg += ' No emergency listing matches every part of your search, and none were added automatically. Remove a filter, or call a hospital directly.';
     if (local && allowSynthetic) msg += ' Local preview: these records are pending independent review and are not released.';
     if (out.notes.indexOf('emergency-zip') > -1) msg += ' Emergency hospitals are shown across the area, with any in ZIP ' + out.zip + ' first, because an emergency hospital may be in a nearby ZIP.';

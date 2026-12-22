@@ -149,6 +149,7 @@
   }
   /* Tags whose availability must be re-verified (opt in per record with emergency_gate): emergency and urgent care, and telephone helplines for poison, wildlife and emergency reporting. */
   var EMERGENCY_TAGS = { emergency_vet_24h: 1, emergency_vet_limited_hours: 1, emergency_vet_on_call: 1, urgent_care_vet: 1, poison_helpline: 1, wildlife_official_contact: 1, wildlife_rehab: 1, cruelty_reporting: 1, rabies_bite_reporting: 1 };
+  var HOSPITAL_TAGS = { emergency_vet_24h: 1, emergency_vet_limited_hours: 1, emergency_vet_on_call: 1, urgent_care_vet: 1 };
   /* What kind of service a listing is: a 24/7 physical hospital, an on-call emergency service, limited-hours emergency or urgent care, or a telephone helpline. Never guessed from the name. */
   function serviceKind(r) {
     var t = arr(r.category_tags), has = function (k) { return t.indexOf(k) > -1; };
@@ -162,8 +163,10 @@
   /* Fail closed in the browser too: a record published with emergency_gate loses its emergency designation when the
      verification window (emergency_expires) has passed, is missing, or the record says it was withheld. The page then shows it as routine care. */
   function gateEmergency(r, today) {
-    if (!r || !r.emergency_gate) return r;
+    if (!r) return r;
     var tags = arr(r.category_tags), has = tags.some(function (t) { return EMERGENCY_TAGS[t]; });
+    /* A hospital-class listing (24/7, limited hours, on-call, urgent care) with no verification record fails closed. Helplines and reporting lines stay opt-in so existing listings are unchanged. */
+    if (!r.emergency_gate && !tags.some(function (t) { return HOSPITAL_TAGS[t]; })) return r;
     if (!has && !r.is_24h) return r;
     var fresh = !r.emergency_withheld && /^\d{4}-\d{2}-\d{2}$/.test(r.emergency_expires || '') && r.emergency_expires >= today;
     if (fresh) return r;
@@ -308,6 +311,7 @@
     }
     var cats = arr(opts.categories).concat(opts.category && opts.category !== 'all' ? [opts.category] : []);
     PHRASES.forEach(function (ph) { if (ph.re.test(fold(cleanQuery))) { ph.cats.forEach(function (c) { if (cats.indexOf(c) < 0) cats.push(c); }); groups = groups.filter(function (g) { return !ph.words[g[0]]; }); ignored = ignored.filter(function (w) { return !ph.words[w]; }); } });
+    var staleHeld = 0;
     var emergencyIntent = INTENT.emergency.test(fold(query)) || cats.indexOf('emergency') > -1 || cats.indexOf('poison') > -1;
     var officialIntent = INTENT.official.test(fold(query)) || cats.indexOf('reporting') > -1;
     var zipGeo = opts.zipGeo && opts.zipGeo[zip] && isFinite(opts.zipGeo[zip].lat) && isFinite(opts.zipGeo[zip].lon) ? opts.zipGeo[zip] : null, zipProx = !!zipGeo && built.hasGeo;
@@ -341,6 +345,8 @@
       if (jur && it.jur !== jur) continue;
       var zm = zipUsable && it.zips.indexOf(zip) > -1, hospital = emergencyIntent && inGroups(it, ['emergency', 'poison']);
       if (zipUsable && !zm && !hospital) continue;
+      /* An emergency, wildlife or reporting route never recommends a contact whose verification has lapsed. It stays findable by name or category, labelled as not recently verified. */
+      if (it.r.emergency_stale && (emergencyIntent || wildIntent || wildBird || marine || officialIntent) && inGroups(it, ['emergency', 'urgent', 'poison', 'wildlife', 'reporting'])) { staleHeld++; continue; }
       var s, localHit = false;
       if (marine || wildBird) {
         /* A statewide reporting route is never removed by place or descriptive words ('on the beach', 'hit by a boat', 'Galveston'). A place word only ranks local listings first. */
@@ -375,6 +381,7 @@
     }
     /* No automatic broadening: never swap in every hospital when nothing matches. The reader is told and can ask for unconfirmed listings. */
     if (farPlace) notes.push('outside-area-place'); else if (missingPlace && placeEmpty && !birdChoice) notes.push('place-not-listed'); else if (missingPlace) notes.push('place-is-a-hint');
+    if (staleHeld) notes.push('stale-contact-withheld');
     else if (!rows.length && emergencyIntent && !pd && !marine && !wildBird && !birdChoice) notes.push('no-exact-emergency');
     if (zipUsable && emergencyIntent) notes.push('emergency-zip');
     var near = opts.near && isFinite(opts.near.lat) && isFinite(opts.near.lon) ? opts.near : (zipProx ? zipGeo : null), geoCount = 0; if (zipProx) notes.push('zip-proximity');
@@ -402,6 +409,7 @@
       out.nearby = { place: placeLabel, results: keep.slice(0, 6), total: keep.length, withheldOtherJurisdiction: withheld, distance: !!(near && keep.some(function (x) { return x.miles != null; })) };
     }
     if (!rows.length || out.outOfArea) out.alternatives = (marine || wildBird || birdChoice) ? [] : alternativesFor({ sp: sp, place: place, county: county, outOfArea: out.outOfArea, skip: false }); /* no municipal animal-control fallback for wildlife, marine or ambiguous-bird searches */
+    out.staleWithheld = staleHeld;
     if (!route) route = wildIntent ? 'wildlife-direct-care' : emergencyIntent ? (rows.length ? 'emergency-hospitals' : 'no-exact-emergency') : 'general';
     out.route = route; out.fallback = [];
     if (ignored.length) out.fallback.push('ignored-words:' + ignored.join(',')); if (notes.indexOf('emergency-zip') > -1) out.fallback.push('zip-ranking-not-filter'); if (out.unconfirmed.length) out.fallback.push('unconfirmed-species-offered-on-click:' + out.unconfirmed.length); if (!out.alternatives.length && (marine || wildBird || birdChoice)) out.fallback.push('municipal-fallback-suppressed'); else if (out.alternatives.length) out.fallback.push('municipal-alternatives-shown');
