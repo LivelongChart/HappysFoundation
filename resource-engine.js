@@ -10,6 +10,7 @@
   var CATEGORY_GROUPS = {
     emergency: ['emergency_vet_24h', 'emergency_vet_limited_hours', 'emergency_vet_on_call'],
     urgent: ['urgent_care_vet'],
+    information: ['information_only'],
     exotic: ['exotic_vet'],
     poison: ['poison_helpline'],
     lost: ['lost_found', 'vaccine_microchip_clinic'],
@@ -118,6 +119,13 @@
     if (r.confidence === 'unverified' || r.status === 'unverified') why.push('unverified');
     if (!r.name) why.push('missing name');
     if (!r.website && !arr(r.phones).length && !r.email) why.push('no public contact');
+    /* An information-only listing is a name, a service description and an official link. Anything operational on it is a defect, so it fails closed. */
+    var tg = arr(r.category_tags), infoTag = tg.indexOf('information_only') > -1;
+    if (infoTag !== (r.information_only === true)) why.push('information_only flag and tag disagree');
+    if (r.information_only === true) {
+      var ops = ['phones', 'street_address', 'hours', 'email', 'service_zips', 'service_cities', 'service_counties', 'zip', 'geo', 'emergency_gate', 'emergency_verified_on', 'emergency_expires', 'intake_limits', 'fees_eligibility', 'referral_instructions', 'jurisdiction'].filter(function (k) { return r[k] && (!Array.isArray(r[k]) || r[k].length); });
+      if (ops.length || arr(r.species).length || r.is_24h === true || tg.length !== 1 || !r.website) why.push('information-only listing carries operational fields or is not link-only');
+    }
     return why;
   }
   function edit(a, b, max) {
@@ -166,10 +174,15 @@
   function gateEmergency(r, today) {
     if (!r) return r;
     var tags = arr(r.category_tags), has = tags.some(function (t) { return EMERGENCY_TAGS[t]; });
-    /* A hospital-class listing (24/7, limited hours, on-call, urgent care) with no verification record fails closed. Helplines and reporting lines stay opt-in so existing listings are unchanged. */
-    if (!r.emergency_gate && !tags.some(function (t) { return HOSPITAL_TAGS[t]; })) return r;
     if (!has && !r.is_24h) return r;
-    var fresh = !r.emergency_withheld && /^\d{4}-\d{2}-\d{2}$/.test(r.emergency_expires || '') && r.emergency_expires >= today;
+    function calendarDate(value) {
+      if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+      var date = new Date(value + 'T00:00:00Z');
+      return isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+    }
+    var fresh = r.emergency_gate === true && !r.emergency_withheld &&
+      calendarDate(r.emergency_verified_on) && calendarDate(r.emergency_expires) &&
+      r.emergency_verified_on <= today && today <= r.emergency_expires;
     if (fresh) return r;
     if (!r.emergency_withheld) {
       /* Expired or missing verification is not evidence that the service stopped. Keep it findable as an emergency hospital, drop the 24-hour claim, and tell the reader it is not recently verified. */
@@ -284,7 +297,7 @@
     var cleanQuery = pd ? "" : zipFromQuery ? query.replace(/\b\d{5}(?:-\d{4})?\b/, ' ') : query;
     var cityFold = built.facets.cities.map(fold), foldQ = fold(cleanQuery), missingPlace = '', queryPlace = '', farPlace = '';
     if (!opts._nearby) OUT_OF_AREA.some(function (p) { if (!new RegExp('\\b' + p + '\\b').test(foldQ) || cityFold.indexOf(p) > -1) return false; farPlace = p; cleanQuery = cleanQuery.replace(new RegExp('\\b' + p + '\\b', 'i'), ' '); return true; });
-    if (!opts._nearby) { PLACES.some(function (p) { if (!new RegExp('\\b' + p + '\\b').test(foldQ)) return false; if (cityFold.indexOf(p) > -1 || (p.indexOf(' ') < 0 && built.areaVocab[p])) { queryPlace = queryPlace || p; return false; } missingPlace = p; cleanQuery = cleanQuery.replace(new RegExp('\\b' + p + '\\b', 'i'), ' '); return true; }); }
+    if (!opts._nearby) { PLACES.some(function (p) { if (!new RegExp('\\b' + p + '\\b').test(foldQ)) return false; if (cityFold.indexOf(p) > -1 || (p.indexOf(' ') < 0 && built.areaVocab[p])) { queryPlace = queryPlace || p; return false; } /* a search that is only a place name still finds an information-only listing that names the place; it proves no coverage */ if (!cleanQuery.replace(new RegExp('\\b' + p + '\\b', 'i'), '').trim() && built.items.some(function (x) { return x.r.information_only === true && new RegExp('\\b' + p + '\\b').test(fold(x.r.name)); })) return false; missingPlace = p; cleanQuery = cleanQuery.replace(new RegExp('\\b' + p + '\\b', 'i'), ' '); return true; }); }
     var groups = cleanQuery ? expand(cleanQuery, built) : [], ignored = [], noneKnown = false;
     var sp = opts.species && opts.species !== 'all' ? opts.species : '', spFromQuery = false;
     var fq = fold(cleanQuery), tk = tokens(cleanQuery), route = '', marine = '', wildBird = false, birdChoice = false, petBirdIntent = false;
@@ -324,9 +337,12 @@
     if (birdChoice || marine === 'unsupported') blocked = true; /* an animal with no confirmed route gets an explicit no-match, never a hospital list */
     /* An emergency search with a word we cannot place (possibly an animal) and no confirmed animal gets no hospitals, not every hospital. */
     if (emergencyIntent && !sp && !unconf && !marine && !wildBird && !wildIntent && ignored.some(function (w) { return !INTENT.emergency.test(w) && !STOP[w]; })) { blocked = true; notes.push('unplaced-word'); }
+    var INFO_BLOCK = /\b(wildlife|wild|injured|hurt|orphan\w*|stranded|strand\w*|emergenc\w*|urgent|bleeding|poison\w*|bite|bitten|cruelty|abuse\w*|neglect\w*|rabies|rabid|sick|dying|trauma|hit by)\b/;
     function collect(groups, onlyEmergency) {
     for (var n = 0; n < built.items.length; n++) {
       var it = built.items[n];
+      /* Information-only listings are never routes: not in emergency, wildlife, marine, bird, reporting, ZIP, phone or species searches, never in outside-place suggestions. They appear only for general name or service searches, after verified listings. */
+      if (it.r.information_only === true && (INFO_BLOCK.test(fq) || sp || emergencyIntent || marine || wildBird || wildIntent || officialIntent || birdChoice || petBirdIntent || zipUsable || pd || opts._nearby || opts._unconfirmed)) continue;
       if (/^poison control$/.test(fq) && !inGroups(it, ["poison"])) continue;
       if (!inGroups(it, cats)) continue;
       if (onlyEmergency && !marine && !wildBird && !wildIntent && !inGroups(it, ['emergency', 'poison'])) continue; /* marine and wild-bird routes are reporting routes, not hospitals */
@@ -361,7 +377,7 @@
       } else s = groups.length ? score(it.i, groups) : 1;
       if (noneKnown && !onlyEmergency && !marine && !wildBird) continue;
       if (!s) continue;
-      var tier = 0;
+      var tier = it.r.information_only === true ? -1 : 0;
       if (marine && it.r.marine_primary) tier = 3; else if (wildBird && it.r.category_tags.indexOf('wildlife_rehab') > -1) tier = 1;
       if (emergencyIntent && inGroups(it, ['emergency', 'poison'])) tier = it.r.emergency_stale ? 1 : 2;
       else if (officialIntent && it.r.org_type === 'public_agency') tier = 2;

@@ -27,9 +27,9 @@ assert(stale.length === 5 && stale.every(r => r.emergency_stale && r.is_24h === 
 assert(missing.length === 5 && missing.every(r => r.emergency_stale), 'a missing date fails closed to stale');
 assert.strictEqual(stale.find(r => r.id === 'poison').service_kind, 'helpline'); assert.strictEqual(stale.find(r => r.id === 'wild').service_kind, 'reporting_contact'); assert.strictEqual(stale.find(r => r.id === 'oc').service_kind, 'on_call_emergency');
 assert.strictEqual(wh.items.length, 0, 'withheld helplines and gated-only classes are dropped, not shown as something else'); assert(wh.held.length === 5);
-const noGate = rs(E.build([mk('p', ['poison_helpline'], { street_address: '' })], { preview: true })); assert(!noGate[0].emergency_stale, 'listings that never opted in to the gate are untouched');
+const noGate = rs(E.build([mk('p', ['poison_helpline'], { street_address: '' })], { preview: true })); assert(noGate[0].emergency_stale, 'a helpline or reporting contact with no verification block fails closed (Astra expiry patch)');
 const mixed = rs(E.build([gated('m', ['vet_clinic', 'poison_helpline'], { emergency_withheld: true })], { preview: true }))[0]; assert.deepStrictEqual(mixed.category_tags, ['vet_clinic']); assert(/helpline/.test(mixed.limitations));
-ok('expiry gate covers poison helplines, wildlife contacts, cruelty reporting, urgent care and on-call services: stale keeps the listing without the 24-hour claim, a note tells people to call first; unopted records are untouched');
+ok('expiry gate covers poison helplines, wildlife contacts, cruelty reporting, urgent care and on-call services: stale keeps the listing without the 24-hour claim, a note tells people to call first; records with no verification block fail closed');
 
 // 3. species: "exotic" alone never confirms any animal
 const ex = [mk('exotics-only', ['vet_clinic', 'exotic_vet'], { species: ['exotic'], name: 'Exotic Animal Clinic' }), mk('ferret-ok', ['vet_clinic', 'exotic_vet'], { species: ['ferret', 'rabbit'], name: 'Ferret and Rabbit Vet' }), mk('unstated', ['vet_clinic'], { species: [], name: 'General Vet' }), mk('dogs', ['vet_clinic'], { species: ['dog'], name: 'Dog Vet' })];

@@ -34,7 +34,7 @@
     var main = el('div', { class: 'dr-main' });
     var kind = E.serviceKind(r), isEm = (r.category_tags || []).some(function (t) { return /^emergency_vet/.test(t); });
     var KIND_PREFIX = { on_call_emergency: 'On-call emergency service, call first · ', urgent_care: 'Urgent care, not a 24-hour emergency service · ', helpline: 'Telephone helpline, not a hospital · ' };
-    main.appendChild(el('p', { class: 'directory-type' }, (KIND_PREFIX[kind] ? KIND_PREFIX[kind] : isEm ? ((r.category_tags || []).indexOf('emergency_vet_limited_hours') > -1 ? 'Emergency or urgent care, limited hours · ' : 'Emergency care · ') : r.emergency_gate ? 'Routine care, not an emergency service · ' : '') + (r.type_label || (r.category_tags || []).join(' · ').replace(/_/g, ' '))));
+    main.appendChild(el('p', { class: 'directory-type' }, (r.information_only ? 'Information only, not a service route · ' : KIND_PREFIX[kind] ? KIND_PREFIX[kind] : isEm ? ((r.category_tags || []).indexOf('emergency_vet_limited_hours') > -1 ? 'Emergency or urgent care, limited hours · ' : 'Emergency care · ') : r.emergency_gate ? 'Routine care, not an emergency service · ' : '') + (r.type_label || (r.category_tags || []).join(' · ').replace(/_/g, ' '))));
     main.appendChild(el('h3', null, r.name));
     if (r.summary) main.appendChild(el('p', { class: 'dr-sum' }, r.summary));
     var meta = [];
@@ -178,7 +178,7 @@
     ctl.urgent = el('p', { class: 'directory-urgent', hidden: '' }, 'Emergency: call the hospital before you travel. Call 911 only if a person is in immediate danger. Inside Houston, 311 handles animal-control requests.');
     tools.appendChild(ctl.urgent);
   }
-  var EXTRA = { urgent: 'Urgent care', exotic: 'Exotic animal vets', poison: 'Poison helplines', wildlife: 'Wildlife', reporting: 'Animal cruelty reports', supplies: 'Food and financial aid' };
+  var EXTRA = { information: 'Information only', urgent: 'Urgent care', exotic: 'Exotic animal vets', poison: 'Poison helplines', wildlife: 'Wildlife', reporting: 'Animal cruelty reports', supplies: 'Food and financial aid' };
   function addChips() {
     var rowEl = root.querySelector('.directory-filter-row');
     Object.keys(EXTRA).forEach(function (k) {
