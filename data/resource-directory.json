@@ -1,0 +1,1301 @@
+{
+  "records": [
+    {
+      "id": "GH-animal-er-of-northwest-houston-L1",
+      "name": "Animal ER of Northwest Houston",
+      "org_type": "private_provider",
+      "website": "https://www.animalernwh.com/",
+      "category_tags": [
+        "emergency_vet_24h"
+      ],
+      "species": [
+        "dog",
+        "cat"
+      ],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "281-304-0039",
+          "purpose": "emergency"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "city": "Cypress",
+      "is_24h": true,
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-20",
+      "emergency_expires": "2027-01-19",
+      "type_label": "Veterinary hospital",
+      "hours": "24 hours for emergencies",
+      "summary": "Dogs and cats only. Call before traveling to confirm species, fees and capacity.",
+      "zip": "77433"
+    },
+    {
+      "id": "GH-animal-hospital-and-emergency-clinic-of-conroe-L1",
+      "name": "Animal Hospital and Emergency Clinic of Conroe",
+      "org_type": "private_provider",
+      "website": "https://animalhospitalofconroe.com/",
+      "category_tags": [
+        "emergency_vet_24h"
+      ],
+      "species": [
+        "dog",
+        "cat"
+      ],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "936-539-3800",
+          "purpose": "emergency"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "city": "Conroe",
+      "is_24h": true,
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-20",
+      "emergency_expires": "2027-01-19",
+      "type_label": "Veterinary hospital",
+      "hours": "24 hours for emergencies",
+      "summary": "Call before traveling to confirm species, fees and capacity."
+    },
+    {
+      "id": "GH-bluepearl-pet-hospital-katy-L1",
+      "name": "BluePearl Pet Hospital Katy, TX",
+      "org_type": "private_provider",
+      "website": "https://bluepearlvet.com/hospital/katy-tx/",
+      "category_tags": [
+        "emergency_vet_24h"
+      ],
+      "species": [
+        "dog",
+        "cat"
+      ],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "281-675-6000",
+          "purpose": "emergency"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "city": "Katy",
+      "is_24h": true,
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-20",
+      "emergency_expires": "2027-01-19",
+      "type_label": "Veterinary hospital",
+      "hours": "24 hours for emergencies",
+      "summary": "Confirm the current address by phone. Call before traveling to confirm species, fees and capacity."
+    },
+    {
+      "id": "GH-bluepearl-pet-hospital-spring-L1",
+      "name": "BluePearl Pet Hospital Spring, TX",
+      "org_type": "private_provider",
+      "website": "https://bluepearlvet.com/spring-tx/",
+      "category_tags": [
+        "emergency_vet_24h"
+      ],
+      "species": [
+        "dog"
+      ],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "832-616-5000",
+          "purpose": "emergency"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "city": "Spring",
+      "is_24h": true,
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-20",
+      "emergency_expires": "2027-01-19",
+      "type_label": "Veterinary hospital",
+      "hours": "24 hours for emergencies",
+      "summary": "Call before traveling to confirm species, fees and capacity."
+    },
+    {
+      "id": "GH-emergency-pet-care-of-texas-L1",
+      "name": "Emergency Pet Care of Texas",
+      "org_type": "private_provider",
+      "website": "https://www.emergencypetcareoftexas.com/",
+      "category_tags": [
+        "emergency_vet_24h"
+      ],
+      "species": [],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "832-376-3728",
+          "purpose": "emergency"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "city": "Magnolia",
+      "is_24h": true,
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-20",
+      "emergency_expires": "2027-01-19",
+      "type_label": "Veterinary hospital",
+      "hours": "24 hours for emergencies",
+      "summary": "Call before traveling to confirm species, fees and capacity."
+    },
+    {
+      "id": "GH-gulf-coast-veterinary-specialists-gcvs-houston-L1",
+      "name": "Gulf Coast Veterinary Specialists - Houston",
+      "org_type": "private_provider",
+      "website": "https://www.gcvs.com/locations/houston",
+      "category_tags": [
+        "emergency_vet_24h"
+      ],
+      "species": [],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "713-693-1111",
+          "purpose": "emergency"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "city": "Houston",
+      "is_24h": true,
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-20",
+      "emergency_expires": "2027-01-19",
+      "type_label": "Veterinary hospital",
+      "hours": "24 hours for emergencies",
+      "summary": "Call before traveling to confirm species, fees and capacity."
+    },
+    {
+      "id": "GH-pearland-288-animal-emergency-clinic-L1",
+      "name": "Pearland 288 Animal Emergency Clinic",
+      "org_type": "private_provider",
+      "website": "https://pearlandanimalemergency.com/",
+      "category_tags": [
+        "emergency_vet_24h"
+      ],
+      "species": [
+        "dog",
+        "cat"
+      ],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "713-482-4592",
+          "purpose": "emergency"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "city": "Pearland",
+      "is_24h": true,
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-20",
+      "emergency_expires": "2027-01-19",
+      "type_label": "Veterinary hospital",
+      "hours": "24 hours for emergencies",
+      "summary": "Call before traveling to confirm species, fees and capacity."
+    },
+    {
+      "id": "GH-sugar-land-veterinary-specialists-24-hour-emergenc-L1",
+      "name": "Sugar Land Veterinary Specialists & 24 Hour Emergency Care",
+      "org_type": "private_provider",
+      "website": "https://slvetspecialists.com/",
+      "category_tags": [
+        "emergency_vet_24h"
+      ],
+      "species": [],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "281-491-7800",
+          "purpose": "emergency"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "city": "Sugar Land",
+      "is_24h": true,
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-20",
+      "emergency_expires": "2027-01-19",
+      "type_label": "Veterinary hospital",
+      "hours": "24 hours for emergencies",
+      "summary": "Call before traveling to confirm species, fees and capacity."
+    },
+    {
+      "id": "GH-sunset-animal-hospital-L1",
+      "name": "Sunset Animal Hospital",
+      "org_type": "private_provider",
+      "website": "https://sunsetanytime.com/",
+      "category_tags": [
+        "emergency_vet_24h"
+      ],
+      "species": [
+        "dog",
+        "cat"
+      ],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "713-526-5881",
+          "purpose": "emergency"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "city": "Houston",
+      "is_24h": true,
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-20",
+      "emergency_expires": "2027-01-19",
+      "type_label": "Veterinary hospital",
+      "hours": "24 hours for emergencies",
+      "summary": "Call before traveling to confirm species, fees and capacity."
+    },
+    {
+      "id": "GH-veg-baybrook-veterinary-emergency-group-L1",
+      "name": "VEG Baybrook",
+      "org_type": "private_provider",
+      "website": "https://www.veg.com/locations/texas/baybrook",
+      "category_tags": [
+        "emergency_vet_24h"
+      ],
+      "species": [
+        "dog",
+        "cat",
+        "bird"
+      ],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "281-544-0748",
+          "purpose": "emergency"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "city": "Friendswood",
+      "is_24h": true,
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-20",
+      "emergency_expires": "2027-01-19",
+      "type_label": "Veterinary hospital",
+      "hours": "24 hours for emergencies",
+      "summary": "Call before traveling to confirm species, fees and capacity."
+    },
+    {
+      "id": "GH-veg-houston-veterinary-emergency-group-L1",
+      "name": "VEG Houston",
+      "org_type": "private_provider",
+      "website": "https://www.veg.com/locations/texas/houston",
+      "category_tags": [
+        "emergency_vet_24h"
+      ],
+      "species": [
+        "cat",
+        "dog",
+        "bird"
+      ],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "346-355-6444",
+          "purpose": "emergency"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "city": "Houston",
+      "is_24h": true,
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-20",
+      "emergency_expires": "2027-01-19",
+      "type_label": "Veterinary hospital",
+      "hours": "24 hours for emergencies",
+      "summary": "Call before traveling to confirm species, fees and capacity."
+    },
+    {
+      "id": "GH-veg-katy-veterinary-emergency-group-L1",
+      "name": "VEG Katy",
+      "org_type": "private_provider",
+      "website": "https://www.veg.com/locations/texas/katy",
+      "category_tags": [
+        "emergency_vet_24h"
+      ],
+      "species": [
+        "cat",
+        "dog",
+        "bird"
+      ],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "281-888-8713",
+          "purpose": "emergency"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "city": "Katy",
+      "is_24h": true,
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-20",
+      "emergency_expires": "2027-01-19",
+      "type_label": "Veterinary hospital",
+      "hours": "24 hours for emergencies",
+      "summary": "Call before traveling to confirm species, fees and capacity."
+    },
+    {
+      "id": "GH-veg-sugar-land-veterinary-emergency-group-L1",
+      "name": "VEG Sugar Land",
+      "org_type": "private_provider",
+      "website": "https://www.veg.com/locations/texas/sugar-land",
+      "category_tags": [
+        "emergency_vet_24h"
+      ],
+      "species": [
+        "cat",
+        "dog",
+        "bird"
+      ],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "346-500-5559",
+          "purpose": "emergency"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "city": "Sugar Land",
+      "is_24h": true,
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-20",
+      "emergency_expires": "2027-01-19",
+      "type_label": "Veterinary hospital",
+      "hours": "24 hours for emergencies",
+      "summary": "Call before traveling to confirm species, fees and capacity."
+    },
+    {
+      "id": "GH-vergi-24-7-emergency-critical-care-L1",
+      "name": "VERGI 24/7 Emergency & Critical Care",
+      "org_type": "private_provider",
+      "website": "https://www.vergi247.com/",
+      "category_tags": [
+        "emergency_vet_24h"
+      ],
+      "species": [
+        "dog",
+        "cat"
+      ],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "713-932-9589",
+          "purpose": "emergency"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "city": "Houston",
+      "is_24h": true,
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-20",
+      "emergency_expires": "2027-01-19",
+      "type_label": "Veterinary hospital",
+      "hours": "24 hours for emergencies",
+      "summary": "Call before traveling to confirm species, fees and capacity."
+    },
+    {
+      "id": "GH-waller-equine-hospital-L1",
+      "name": "Waller Equine Hospital",
+      "org_type": "private_provider",
+      "website": "https://wallerequine.com/",
+      "category_tags": [
+        "emergency_vet_24h"
+      ],
+      "species": [
+        "horse"
+      ],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "936-931-2900",
+          "purpose": "general"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "city": "Waller",
+      "is_24h": true,
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-20",
+      "emergency_expires": "2027-01-19",
+      "type_label": "Equine emergency hospital",
+      "hours": "24 hours for emergencies",
+      "summary": "Horses only. Call before traveling to confirm species, fees and capacity."
+    },
+    {
+      "id": "NEW-east-end-animal-surgery-urgent-care-NL1",
+      "name": "East End Animal Surgery & Urgent Care",
+      "org_type": "private_provider",
+      "website": "https://veturgentcarehtx.com/",
+      "category_tags": [
+        "emergency_vet_limited_hours"
+      ],
+      "species": [
+        "dog",
+        "cat"
+      ],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "713-913-7144",
+          "purpose": "clinic"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "city": "Houston",
+      "is_24h": false,
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-20",
+      "emergency_expires": "2027-01-19",
+      "type_label": "Limited hours veterinary care",
+      "hours": "Fri-Mon 12 PM-12 AM; closed Tue-Thu",
+      "summary": "Call before traveling to confirm species, fees and capacity."
+    },
+    {
+      "id": "GH-vca-animal-emergency-hospital-southeast-L1",
+      "name": "VCA Animal Emergency Hospital Southeast",
+      "org_type": "private_provider",
+      "website": "https://vcahospitals.com/animal-emergency-southeast",
+      "category_tags": [
+        "emergency_vet_limited_hours"
+      ],
+      "species": [],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "713-941-8460",
+          "purpose": "emergency"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "city": "Houston",
+      "is_24h": false,
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-20",
+      "emergency_expires": "2027-01-19",
+      "type_label": "Limited hours veterinary care",
+      "hours": "Mon-Fri 6:00 pm-8:00 am; Sat and Sun open 24 hours",
+      "summary": "Call before traveling to confirm species, fees and capacity."
+    },
+    {
+      "id": "GH-willis-emergency-animal-clinic-L1",
+      "name": "Willis Emergency Animal Clinic",
+      "org_type": "private_provider",
+      "website": "https://www.willisemergencyanimalclinic.com/about",
+      "category_tags": [
+        "emergency_vet_limited_hours"
+      ],
+      "species": [],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "936-249-2122",
+          "purpose": "emergency"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "city": "Willis",
+      "is_24h": false,
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-20",
+      "emergency_expires": "2027-01-19",
+      "type_label": "Limited hours veterinary care",
+      "hours": "After hours only: weekdays 6 pm-8 am; Saturday 12 pm to Sunday 8 am; Sunday 8 am to Monday 8 am",
+      "summary": "Call before traveling to confirm species, fees and capacity."
+    },
+    {
+      "id": "NEW-aspca-animal-poison-control-center",
+      "name": "ASPCA Poison Control",
+      "org_type": "nonprofit",
+      "website": "https://www.aspca.org/pet-care/animal-poison-control",
+      "category_tags": [
+        "poison_helpline"
+      ],
+      "species": [],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "888-426-4435",
+          "purpose": "general"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "statewide_route": true,
+      "summary": "24/7 animal poison advice. A consultation fee may apply.",
+      "type_label": "Animal poison advice",
+      "service_area": "US telephone service"
+    },
+    {
+      "id": "NEW-pet-poison-helpline",
+      "name": "Pet Poison Helpline",
+      "org_type": "private_provider",
+      "website": "https://www.petpoisonhelpline.com/faq/",
+      "category_tags": [
+        "poison_helpline"
+      ],
+      "species": [
+        "all"
+      ],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "855-764-7661",
+          "purpose": "general"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "statewide_route": true,
+      "summary": "24/7 animal poison advice. A consultation fee may apply.",
+      "type_label": "Animal poison advice",
+      "service_area": "US telephone service"
+    },
+    {
+      "id": "NEW-houston-spca-wildlife-center",
+      "name": "Houston SPCA Wildlife Center",
+      "org_type": "nonprofit",
+      "website": "https://houstonspca.org/houston-spca-wildlife-center/wildlife-resources/",
+      "category_tags": [
+        "wildlife_rehab"
+      ],
+      "species": [
+        "wildlife"
+      ],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "713-861-9453",
+          "purpose": "general"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "wildlife_scope": "general",
+      "summary": "Call before moving wildlife. Confirm hours and intake capacity.",
+      "type_label": "Wildlife guidance",
+      "service_area": "Houston"
+    },
+    {
+      "id": "GH-barc-animal-shelter-adoptions-city-of-houston-L1",
+      "name": "BARC Animal Shelter & Adoptions",
+      "org_type": "public_agency",
+      "website": "https://www.houstontx.gov/barc/",
+      "category_tags": [
+        "lost_found",
+        "foster_program",
+        "low_cost_vet_clinic",
+        "municipal_shelter"
+      ],
+      "species": [
+        "dog",
+        "cat"
+      ],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "832-395-9084",
+          "purpose": "general"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "summary": "Houston adoptions use 3300 Carr St. For lost pets and registration use 3200 Carr St. Animal turn-in uses 2700 Evella St. Open intake is for Houston residents and depends on capacity. Check the schedule before traveling. Check microchip services with BARC.",
+      "type_label": "Municipal shelter · lost and found",
+      "service_area": "City of Houston",
+      "city": "Houston"
+    },
+    {
+      "id": "GH-houston-pets-alive-P1",
+      "name": "Houston Pets Alive!",
+      "org_type": "unknown",
+      "website": "https://www.houstonpetsalive.org/",
+      "category_tags": [
+        "lost_found",
+        "foster_program",
+        "low_cost_vet_clinic"
+      ],
+      "species": [],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "summary": "Foster-based rescue, adoption, pet-support, and clinic resources. Contact the organization to confirm current program availability.",
+      "type_label": "Rescue · foster · clinic",
+      "service_area": "Greater Houston"
+    },
+    {
+      "id": "GH-houston-humane-society-L1",
+      "name": "Houston Humane Society",
+      "org_type": "nonprofit",
+      "website": "https://www.houstonhumane.org/",
+      "category_tags": [
+        "foster_program",
+        "low_cost_vet_clinic",
+        "municipal_shelter"
+      ],
+      "species": [],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "713-433-6421",
+          "purpose": "general"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "summary": "Shelter, adoption, clinic, and foster-related programs. Finder-to-foster and intake options are capacity-dependent.",
+      "type_label": "Shelter · foster · veterinary clinic",
+      "service_area": "South Houston · Almeda Road"
+    },
+    {
+      "id": "GH-friends-for-life-animal-shelter-L1",
+      "name": "Friends For Life",
+      "org_type": "nonprofit",
+      "website": "https://friends4life.org/",
+      "category_tags": [
+        "foster_program",
+        "low_cost_vet_clinic"
+      ],
+      "species": [],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "713-863-9835",
+          "purpose": "general"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "summary": "No-kill shelter and rescue with adoption, foster, and community-support programs. Confirm intake and service availability directly.",
+      "type_label": "Rescue · foster · community support",
+      "service_area": "Houston Heights and Greater Houston"
+    },
+    {
+      "id": "ORG054",
+      "name": "Texas Litter Control",
+      "org_type": "nonprofit",
+      "website": "https://texaslittercontrol.org/",
+      "category_tags": [
+        "tnr_community_cats",
+        "low_cost_vet_clinic"
+      ],
+      "species": [],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "281-528-1238",
+          "purpose": "general"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "summary": "Low-cost spay/neuter and veterinary services, including community-cat resources. Check service areas and appointment requirements.",
+      "type_label": "Low-cost care · community cats",
+      "service_area": "North Houston region"
+    },
+    {
+      "id": "GH-spay-neuter-assistance-program-snap-L1",
+      "name": "SNAP Houston — Spay-Neuter Assistance Program",
+      "org_type": "nonprofit",
+      "website": "https://snapus.org/",
+      "category_tags": [
+        "tnr_community_cats",
+        "low_cost_vet_clinic"
+      ],
+      "species": [],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "713-862-8001",
+          "purpose": "general"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "summary": "Low-cost spay/neuter and wellness services, with programs for community cats. Confirm clinic schedules and eligibility directly.",
+      "type_label": "Low-cost veterinary care · TNR",
+      "service_area": "Houston · Durham Drive"
+    },
+    {
+      "id": "GH-citizens-for-animal-protection-cap-L1",
+      "name": "Citizens for Animal Protection",
+      "org_type": "unknown",
+      "website": "https://www.cap4pets.org/",
+      "category_tags": [
+        "tnr_community_cats",
+        "foster_program",
+        "low_cost_vet_clinic",
+        "municipal_shelter"
+      ],
+      "species": [],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "281-497-0591",
+          "purpose": "general"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "summary": "Shelter, adoption, foster, clinic, and community-cat services. Contact CAP for current intake and program requirements.",
+      "type_label": "Shelter · foster · community cats",
+      "service_area": "West Houston · Katy area"
+    },
+    {
+      "id": "ORG027",
+      "name": "Fur A Pawsitive Future",
+      "org_type": "nonprofit",
+      "website": "https://www.furapawsitivefuture.org/",
+      "category_tags": [
+        "tnr_community_cats",
+        "foster_program"
+      ],
+      "species": [
+        "cat"
+      ],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "summary": "Houston street-cat support, including TNR and assistance for sick or injured community cats. This is not an emergency veterinary hospital.",
+      "type_label": "Community cats · rescue support",
+      "service_area": "Houston"
+    },
+    {
+      "id": "GH-league-city-animal-care-adoption-center-animal-pro-L1",
+      "name": "League City Animal Care",
+      "org_type": "public_agency",
+      "website": "https://www.leaguecitytx.gov/3891/Animal-Care",
+      "category_tags": [
+        "lost_found",
+        "municipal_shelter"
+      ],
+      "species": [
+        "dog",
+        "cat"
+      ],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "281-554-1377",
+          "purpose": "general"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "summary": "Municipal shelter, adoption, lost-and-found, and microchip-related services for the League City area.",
+      "type_label": "Municipal shelter · lost and found",
+      "service_area": "League City",
+      "city": "League City"
+    },
+    {
+      "id": "GH-spay-neuter-assistance-program-snap-L2",
+      "name": "SNAP Pasadena",
+      "org_type": "nonprofit",
+      "website": "https://snapus.org/pasadena/",
+      "category_tags": [
+        "low_cost_vet_clinic"
+      ],
+      "species": [
+        "dog",
+        "cat"
+      ],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "713-343-1700",
+          "purpose": "general"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "summary": "By appointment. Healthy dogs and cats age 3 months or older, 3–120 lb. Confirm eligibility and scheduling.",
+      "type_label": "Spay/neuter clinic",
+      "service_area": "913 Shaw Ave, Pasadena, TX 77506"
+    },
+    {
+      "id": "GH-baytown-animal-services-L1",
+      "name": "Baytown Animal Services",
+      "org_type": "public_agency",
+      "website": "https://baytown.org/1209/Animal-Services",
+      "category_tags": [
+        "municipal_shelter"
+      ],
+      "species": [],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "281-422-7600",
+          "purpose": "general"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "summary": "Use the admission request form. Animals found or kept inside city limits only. Proof of residency required.",
+      "type_label": "Animal Services office",
+      "service_area": "705 N Robert C Lanier Dr, Baytown, TX 77521",
+      "city": "Baytown"
+    },
+    {
+      "id": "GH-harris-county-pets-resource-center-harris-county-p-L1",
+      "name": "Harris County Pets",
+      "org_type": "public_agency",
+      "website": "https://www.countypets.com/Contact-Us",
+      "category_tags": [
+        "county_shelter"
+      ],
+      "species": [
+        "dog",
+        "cat"
+      ],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "281-999-3191",
+          "purpose": "general"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "summary": "Check jurisdiction and appointment requirements first.",
+      "type_label": "General and appointment line",
+      "service_area": "612 Canino Rd, Houston, TX 77076"
+    },
+    {
+      "id": "GH-friends-of-texas-wildlife-L1",
+      "name": "Friends of Texas Wildlife",
+      "org_type": "nonprofit",
+      "website": "https://ftwl.org/our-intake-center/",
+      "category_tags": [
+        "wildlife_rehab"
+      ],
+      "species": [
+        "wildlife"
+      ],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "281-259-0039",
+          "purpose": "general"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "wildlife_scope": "general",
+      "summary": "Call first to confirm intake hours and species capacity. Closed Sundays.",
+      "type_label": "Wildlife intake",
+      "service_area": "Magnolia · Montgomery County"
+    },
+    {
+      "id": "GH-rosenberg-animal-control-shelter-L1",
+      "name": "Rosenberg Animal Control & Shelter",
+      "org_type": "public_agency",
+      "website": "https://rosenbergtx.gov/157/Rosenberg-Animal-Control-Shelter",
+      "category_tags": [
+        "municipal_shelter"
+      ],
+      "species": [],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "832-595-3490",
+          "purpose": "general"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "summary": "Managed intake. Call the shelter before traveling.",
+      "type_label": "Municipal shelter",
+      "service_area": "Rosenberg city limits",
+      "city": "Rosenberg"
+    },
+    {
+      "id": "GH-fort-bend-county-animal-services-fbcas-L1",
+      "name": "Fort Bend County Animal Services",
+      "org_type": "public_agency",
+      "website": "https://www.fortbendcountytx.gov/government/departments/health-and-human-services/animal-services/contact-us",
+      "category_tags": [
+        "county_shelter"
+      ],
+      "species": [],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "281-342-1512",
+          "purpose": "general"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "summary": "Office inquiries only. Call to check jurisdiction before traveling. Cities may have their own animal control departments.",
+      "type_label": "Animal services office",
+      "service_area": "Fort Bend County"
+    },
+    {
+      "id": "GH-city-of-katy-animal-control-animal-shelter",
+      "name": "City of Katy Animal Control / Animal Shelter",
+      "org_type": "public_agency",
+      "website": "https://www.cityofkaty.com/government/city-departments/police-department/animal-control",
+      "category_tags": [
+        "animal_control",
+        "lost_found"
+      ],
+      "species": [
+        "dog",
+        "cat"
+      ],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "281-391-4740",
+          "purpose": "Katy Animal Control"
+        }
+      ],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "type_label": "City animal control",
+      "summary": "Inside Katy city limits only. Confirm jurisdiction and intake first.",
+      "city": "Katy",
+      "jurisdiction": "City of Katy"
+    },
+    {
+      "id": "GH-harris-county-online-animal-cruelty-report-form",
+      "name": "Harris County Animal Cruelty Taskforce online report form (927PAWS)",
+      "org_type": "public_agency",
+      "website": "https://apps.harriscountytx.gov/AnimalCruelty/",
+      "category_tags": [
+        "cruelty_reporting"
+      ],
+      "species": [
+        "all"
+      ],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [],
+      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "type_label": "Animal cruelty report",
+      "summary": "Harris County reporting form. For immediate danger to people call 911."
+    },
+    {
+      "id": "GH-texas-sea-turtle-stranding-and-salvage-network-hot",
+      "name": "Texas sea turtle stranding hotline",
+      "org_type": "public_agency",
+      "website": "https://www.tamug.edu/seaturtlepatrol/index.html",
+      "category_tags": [
+        "wildlife_official_contact",
+        "wildlife_rehab"
+      ],
+      "species": [],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "1-866-887-8535",
+          "purpose": "Sea turtle stranding hotline"
+        }
+      ],
+      "limitations": "Reporting line. Response time and dispatch are not guaranteed.",
+      "wildlife_scope": "marine_only",
+      "marine_taxa": [
+        "sea_turtle"
+      ],
+      "statewide_route": true,
+      "marine_primary": true,
+      "type_label": "Sea turtle stranding",
+      "summary": "Report stranded sea turtles on the Texas coast."
+    },
+    {
+      "id": "GH-texas-marine-mammal-stranding-network",
+      "name": "Texas Marine Mammal Stranding Network",
+      "org_type": "nonprofit",
+      "website": "https://www.dolphinrescue.org/report-contact-page",
+      "category_tags": [
+        "wildlife_rehab",
+        "wildlife_official_contact"
+      ],
+      "species": [],
+      "last_checked": "2026-12-20",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "OpenAI AI field review",
+          "date": "2026-12-21"
+        }
+      },
+      "phones": [
+        {
+          "number": "1-800-962-6625",
+          "purpose": "Marine mammal stranding line"
+        }
+      ],
+      "limitations": "Reporting line. Response time and dispatch are not guaranteed.",
+      "wildlife_scope": "marine_only",
+      "marine_taxa": [
+        "marine_mammal"
+      ],
+      "statewide_route": true,
+      "type_label": "Marine mammal stranding",
+      "summary": "Report stranded marine mammals on the Texas coast."
+    }
+  ]
+}
