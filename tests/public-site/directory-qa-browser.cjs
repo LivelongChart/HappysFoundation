@@ -1,6 +1,6 @@
 /* T-077 browser checks on /animal-resources: no-JavaScript fallback, rendered cards after expiry, Houston-midnight rollover and tab resume, municipal and safety messages.
    node tests/public-site/directory-qa-browser.cjs <playwright path>   (local preview server on port 4173) */
-const assert = require('assert'), path = require('path'), { chromium } = require(path.resolve(process.argv[2] || 'playwright')), origin = 'http://127.0.0.1:4173', URL = origin + '/animal-resources.html';
+const assert = require('assert'), path = require('path'), { chromium } = require(path.resolve(process.argv[2])), origin = 'http://127.0.0.1:4173', URL = origin + '/animal-resources.html';
 let n = 0; const ok = m => { n++; console.log('ok ' + n + ' - ' + m); };
 const ready = p => p.waitForSelector('[data-engine-ready]', { timeout: 15000 });
 const setQ = async (p, q) => { await p.fill('[data-resource-search]', q); await p.waitForTimeout(150); };

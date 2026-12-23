@@ -47,6 +47,17 @@ jobs:
               node tests/public-site/regression.cjs 2>&1 | tee "$diagnostics/regression.log"
               node tests/public-site/safety-privacy.cjs 2>&1 | tee "$diagnostics/safety-privacy.log"
               node tests/public-site/release-checks.cjs 2>&1 | tee "$diagnostics/release-checks.log"
+              # Directory release suites (T-077): routing, expiry and rollover, jurisdiction, species and emergency restrictions, privacy, promotion, importer and browser behavior.
+              # Any failure fails this required check. Browser engines that cannot start here print "SKIP <engine>" and are listed in the job summary; Chromium must run.
+              PW="$PWD/tests/public-site/node_modules/playwright"
+              for suite in directory-release directory-promotion directory-classes directory-qa-fixes directory-qa-exhaustive; do
+                node "tests/public-site/$suite.cjs" 2>&1 | tee "$diagnostics/$suite.log"
+              done
+              for suite in directory-release directory-phase2 directory-qa-browser directory-privacy directory-accessibility; do
+                node "tests/public-site/$suite.cjs" "$PW" 2>&1 | tee "$diagnostics/$suite-browser.log"
+              done
+              node scripts/directory-static-safe.cjs --check 2>&1 | tee "$diagnostics/static-fallback.log"
+              { echo '### Directory suites'; echo 'All directory suites passed. Skipped browser engines (not failures):'; grep -h '^SKIP' "$diagnostics"/*.log | sort -u | sed 's/^/- /' || true; echo '- release-checks and security-headers report their own skipped tests in their logs.'; } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
               # Header, CSP and framing checks emulate vercel.json locally; the real Vercel response is checked on the preview deployment.
               BASE_PORT=4181 NEW_PORT=4182 node tests/public-site/security-headers.cjs tests/public-site/node_modules/playwright . . "$diagnostics/shots" 2>&1 | tee "$diagnostics/security-headers.log"
               exit
@@ -67,5 +78,6 @@ jobs:
             ${{ runner.temp }}/public-site-diagnostics/safety-privacy.log
             ${{ runner.temp }}/public-site-diagnostics/release-checks.log
             ${{ runner.temp }}/public-site-diagnostics/security-headers.log
+            ${{ runner.temp }}/public-site-diagnostics/*.log
           if-no-files-found: ignore
           retention-days: 7
