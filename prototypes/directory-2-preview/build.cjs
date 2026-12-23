@@ -2,6 +2,7 @@
 const fs = require('fs'), path = require('path');
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Directory 2.0 preview · map first</title><link rel="stylesheet" href="preview.css"></head><body>
 <div class="proto-bar"><b>Directory 2.0 preview</b> <span class="hide-sm">local only, not published · </span><a href="?map=plain">Plain background only</a> <a href="../directory-2/index.html">Original prototypes</a></div>
+<noscript><p class="nojs"><strong>This map needs JavaScript,</strong> which is turned off or blocked in this browser. The animal resources directory works without it: <a href="../../animal-resources.html">open the animal resources directory</a>.</p></noscript>
 <div class="app" data-variant="b"><main class="stage">
 <div data-hook="map"></div>
 <div class="topcluster"><div class="searchcard"><div class="sc-head"><a class="brand" href="../../index.html"><i></i>Happy’s Foundation</a><small>Animal resources</small></div>

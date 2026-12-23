@@ -17,9 +17,10 @@ Legend: BLOCKER = must be done before the map is published. OPTIONAL = improveme
 | Real iPhone (Safari) and real Android (Chrome): list and map views, Emergency guide, tap targets, bottom sheet, keyboard open/close | BLOCKER |
 | Screen reader speech: VoiceOver (iOS and macOS), TalkBack, and NVDA or JAWS on Windows: the count line announcement, Emergency guide focus, Filters, map/list switch, bottom sheet | BLOCKER |
 | Load the detailed basemap on the final deployed route with the real OpenFreeMap service (opt-in), check attribution and failure fallback | BLOCKER (only if the detailed basemap ships) |
+| Automated in `test-launch-readiness.cjs` (T-079; not a substitute for people): no-JavaScript fallback, text contrast in 7 states, 400 percent reflow, text-spacing override, forced-colors focus outlines, no cookies or storage, separation from the directory, pin evidence trail | DONE (automated only) |
 | Firefox and Safari on desktop, manual pass | OPTIONAL |
-| Contrast audit of the whole page (only the new basemap control was checked) | OPTIONAL |
-| High-zoom (200 percent) and Windows forced-colors checks | OPTIONAL |
+| Contrast on real screens: measured automatically in 7 states; a manual pass is still advised | OPTIONAL |
+| High-zoom and Windows forced-colors checks in real browsers (automated and emulated only so far) | OPTIONAL |
 
 ## 3. Geographic verification still required
 - The 19 pins are approximate Census street-range positions, AI-assisted, single source, `navigation: false`. Nine records are held out. A human must verify each position (building and entrance) against an official source before any coordinate is promoted into `data/resource-directory.json`. BLOCKER only if pins are to ship in the public directory; the map can ship with the pins as a preview-labelled layer only if the founder decides so, otherwise ship without pins.

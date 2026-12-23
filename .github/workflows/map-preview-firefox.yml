@@ -53,6 +53,8 @@ jobs:
           ENGINE=firefox node prototypes/directory-2-preview/test-qa-findings.cjs "$PW" 2>&1 | tee "$diagnostics/qa-findings-firefox.log"
           ENGINE=firefox node prototypes/directory-2-preview/test-final-inspection.cjs "$PW" 2>&1 | tee "$diagnostics/final-inspection-firefox.log"
           grep -q "^engine: firefox" "$diagnostics/final-inspection-firefox.log"
+          ENGINE=firefox node prototypes/directory-2-preview/test-launch-readiness.cjs "$PW" 2>&1 | tee "$diagnostics/launch-readiness-firefox.log"
+          grep -q "^engine: firefox" "$diagnostics/launch-readiness-firefox.log"
 
       - name: Upload failure diagnostics
         if: failure()
