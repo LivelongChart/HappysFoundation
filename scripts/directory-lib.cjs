@@ -7,7 +7,7 @@ const hash = r => { const c = JSON.parse(JSON.stringify(r)); delete c.release; r
 const PUBLIC_FIELDS = ['id', 'name', 'information_only', 'org_type', 'website', 'category_tags', 'services', 'species', 'last_checked', 'phones', 'limitations', 'city', 'county', 'state', 'zip', 'service_zips', 'service_cities', 'service_counties', 'street_address', 'email', 'hours', 'is_24h', 'summary', 'type_label', 'service_area', 'jurisdiction', 'intake_limits', 'fees_eligibility', 'referral_instructions', 'emergency_gate', 'emergency_verified_on', 'emergency_expires', 'emergency_withheld', 'wildlife_scope', 'marine_taxa', 'marine_primary', 'statewide_route', 'jurisdiction_bound', 'geo', 'aliases'];
 const reviewerName = rv => typeof rv === 'string' ? rv : (rv && rv.name) || '';
 function publicRecord(r) {
-  const o = {}; PUBLIC_FIELDS.forEach(k => { if (r[k] !== undefined && r[k] !== null) o[k] = k === 'geo' ? { lat: r.geo.lat, lon: r.geo.lon } : r[k]; });
+  const o = {}; PUBLIC_FIELDS.forEach(k => { if (r[k] !== undefined && r[k] !== null) o[k] = k === 'geo' ? { lat: r.geo.lat, lon: r.geo.lon, precision: r.geo.precision, source: r.geo.source, reviewed_on: r.geo.reviewed_on, navigation: r.geo.navigation } : r[k]; });
   const ir = (r.release || {}).independent_review || {}; const rv = ir.reviewer;
   o.release = { status: 'approved_public', independent_review: Object.assign({ reviewer: reviewerName(rv), date: ir.date }, rv && typeof rv === 'object' ? { reviewer_type: rv.type } : (ir.reviewer_type ? { reviewer_type: ir.reviewer_type } : {})) };
   return o;
@@ -41,7 +41,7 @@ function expectedEvidence(r) {
   (r.category_tags || []).forEach(t => add('category_tags', t)); (r.species || []).forEach(s => add('species', s));
   (r.phones || []).forEach(p => add('phones', p.number, p.purpose === undefined ? '' : p.purpose));
   if (r.is_24h !== undefined) add('is_24h', String(r.is_24h)); add('emergency_verified_on', r.emergency_verified_on); add('emergency_expires', r.emergency_expires);
-  if (r.geo) add('geo', r.geo.lat + ',' + r.geo.lon);
+  if (r.geo) add('geo', [r.geo.lat, r.geo.lon, r.geo.precision, r.geo.source, r.geo.reviewed_on, r.geo.navigation].join(','));
   return x;
 }
 const LITERAL = { name: 1, website: 1, street_address: 1, city: 1, county: 1, zip: 1, service_zips: 1, phones: 1, hours: 1, species: 1, email: 1, emergency_verified_on: 1, emergency_expires: 1 };
