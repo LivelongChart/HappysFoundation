@@ -294,13 +294,14 @@
   }
 
   /* Municipal animal control. A search for animal control in a named city is answered only by that city's own agency. A listing is offered only when its city or service city is the place named, and only if it is a municipal or county animal-control or shelter listing. A route is added only where an official city page has been read and recorded here. Nothing is inferred from a postal city, a ZIP or distance, and nothing from another place, a poison helpline or a clinic is used as a substitute. Anywhere else the answer is to confirm the city limits. */
-  var MUNI_INTENT = /\b(animal control|animal services|animal enforcement|animal care and control|dog ?catcher)\b/;
+  var MUNI_INTENT = /\b(animal control|animal services|animal enforcement|animal care and control|dog ?catcher|dog pound|animal pound|city pound)\b/;
   var MUNI_STOP = { in: 1, near: 1, me: 1, my: 1, the: 1, of: 1, for: 1, to: 1, a: 1, an: 1, phone: 1, number: 1, contact: 1, report: 1, call: 1, help: 1, find: 1, local: 1, office: 1, department: 1, officer: 1, complaint: 1, hotline: 1, city: 1, town: 1, tx: 1, texas: 1, and: 1, shelter: 1, stray: 1, loose: 1, i: 1, need: 1, how: 1, who: 1, do: 1, what: 1, is: 1, are: 1, at: 1, on: 1, with: 1 };
   var MUNI_TAGS = ['animal_control', 'municipal_shelter', 'county_shelter'];
   var MUNI_ROUTES = {
     houston: [{ label: 'If the animal is inside the City of Houston limits: BARC Animal Enforcement for non-emergency complaints, reported through Houston 311', href: 'https://houstontx.gov/barc/enforcement-info' }, OFFICIAL_ALTERNATIVES[3]],
     'sugar land': [{ label: 'If the animal is inside the City of Sugar Land limits: submit a Sugar Land 311 service request for animal services, or call the City at 281-275-2900. Non-emergency only: this is not a 24-hour animal dispatch line', href: 'https://www.sugarlandtx.gov/1590/Sugar-Land-311' }]
   };
+  var MUNI_COUNTY_IDS = { 'harris county': ['GH-harris-county-pets-resource-center-harris-county-p-L1'], 'fort bend county': ['GH-fort-bend-county-animal-services-fbcas-L1'] };
   var MUNI_EXTRA_PLACES = ['houston', 'sugar land', 'richmond', 'katy', 'rosenberg', 'pasadena', 'baytown', 'league city', 'galveston', 'pearland', 'missouri city', 'stafford', 'conroe', 'the woodlands', 'cypress', 'humble', 'friendswood'];
   var COUNTY_OK = { 'harris county': 1, 'fort bend county': 1, 'galveston county': 1, 'brazoria county': 1, 'montgomery county': 1, 'waller county': 1, 'liberty county': 1, 'chambers county': 1 };
   function municipalSearch(built, query, opts) {
@@ -311,21 +312,25 @@
     var rem = fq.replace(MUNI_INTENT, ' ').replace(/\b\d{5}(-\d{4})?\b/g, ' ').split(/[^a-z]+/).filter(function (w) { return w && !MUNI_STOP[w] && !QUERY_SPECIES[w]; });
     /* The whole place phrase is resolved first. "south houston" and "houston county" are not Houston: a phrase that only contains a known place, with other words around it, is an unknown place and is answered by confirming the limits, never by the shorter name inside it. */
     var phrase = rem.join(' '), place = '';
-    if (phrase) {
-      if (known[phrase] || known[phrase.replace(/ county$/, '')] && /county$/.test(phrase) && COUNTY_OK[phrase]) place = phrase;
-      else place = phrase;
-    }
+    var toks = fq.replace(MUNI_INTENT, ' ').replace(/\b\d{5}(-\d{4})?\b/g, ' ').split(/[^a-z]+/).filter(Boolean), cand = Object.keys(known).filter(function (k) { return /\bcounty$/.test(k) ? !!COUNTY_OK[k] : true; }).sort(function (a, b) { return b.length - a.length; });
+    cand.forEach(function (k) {
+      if (place) return; var kw = k.split(' ');
+      for (var at = 0; at + kw.length <= toks.length; at++) {
+        if (kw.every(function (w, x) { return toks[at + x] === w; })) { var restW = toks.slice(0, at).concat(toks.slice(at + kw.length)); if (restW.every(function (w) { return MUNI_STOP[w] || QUERY_SPECIES[w]; })) { place = k; return; } }
+      }
+    });
+    if (!place && phrase) place = phrase;
     if (!place) {
       /* No place named: animal control is local to a city, so no city's listing, no county list and no poison helpline is offered. The reader is asked for the place; the general official routes stay. */
       return { ignored: [], results: [], held: built.held, total: built.total, notes: ['municipal-place-needed'].concat(filtered ? ['municipal-filters-ignored'] : []), zip: normalizeZip(opts.zip), zipFromQuery: false, zipIgnored: false, zipKnown: null, outOfArea: false, farPlace: '', emergency: false, alternatives: alternativesFor({ sp: '', place: '', county: '', outOfArea: false, skip: false }), activeFilters: 1, species: '', speciesFromQuery: false, unconfirmed: [], place: '', placeListed: true, staleWithheld: 0, route: 'municipal', fallback: [] };
     }
     var label = place.replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); }), rows = [];
+    /* A listing answers an animal-control search only when BOTH are explicit in its own record: it is a public agency that provides a municipal or county animal service (tag and org type, not information-only), and the place named is the city it is located in or a county agency named in MUNI_COUNTY_IDS. Nothing is matched from words inside an organization's name, from a service area sentence, from a postal city or from distance. Information-only listings carry no verified service or jurisdiction, so they are never offered as the local agency; they stay in ordinary browsing and search. */
     built.items.forEach(function (it) {
-      var r = it.r; if (r.emergency_stale) return;
-      var isMuni = MUNI_TAGS.some(function (t) { return it.cats.indexOf(t) > -1; }) || (r.information_only === true && /\banimal (control|services|care|enforcement)\b/.test(fold(r.name)));
-      if (!isMuni) return;
-      var here = it.cty.indexOf(place) > -1 || fold(r.city) === place || (/\bcounty$/.test(place) && fold(r.name).indexOf(place) === 0 && !r.information_only) || (r.information_only === true && !/\bcounty$/.test(place) && new RegExp('\\b' + place + '\\b').test(fold(r.name)));
-      if (here) rows.push({ local: true, record: r, score: 10, tier: r.information_only === true ? -1 : 0, suit: 0 });
+      var r = it.r; if (r.emergency_stale || r.information_only === true || r.org_type !== 'public_agency') return;
+      if (!MUNI_TAGS.some(function (t) { return it.cats.indexOf(t) > -1; })) return;
+      var here = /\bcounty$/.test(place) ? (MUNI_COUNTY_IDS[place] || []).indexOf(r.id) > -1 : (fold(r.city) === place);
+      if (here) rows.push({ local: true, record: r, score: 10, tier: 0, suit: 0 });
     });
     rows.sort(function (a, b) { return b.tier - a.tier || String(a.record.name).localeCompare(String(b.record.name)); });
     var alts = (MUNI_ROUTES[place] || (place === 'harris county' ? [OFFICIAL_ALTERNATIVES[3]] : [])).slice(), notes = [rows.length || alts.length ? 'municipal-confirm-limits' : 'municipal-unconfirmed']; if (filtered) notes.push('municipal-filters-ignored');
@@ -345,6 +350,7 @@
     var cityFold = built.facets.cities.map(fold), foldQ = fold(cleanQuery), missingPlace = '', queryPlace = '', farPlace = '';
     if (!opts._nearby) OUT_OF_AREA.some(function (p) { if (!new RegExp('\\b' + p + '\\b').test(foldQ) || cityFold.indexOf(p) > -1) return false; farPlace = p; cleanQuery = cleanQuery.replace(new RegExp('\\b' + p + '\\b', 'i'), ' '); return true; });
     if (!opts._nearby) { PLACES.some(function (p) { if (!new RegExp('\\b' + p + '\\b').test(foldQ)) return false; if (cityFold.indexOf(p) > -1 || (p.indexOf(' ') < 0 && built.areaVocab[p])) { queryPlace = queryPlace || p; return false; } /* a search that is only a place name still finds an information-only listing that names the place; it proves no coverage */ if (!cleanQuery.replace(new RegExp('\\b' + p + '\\b', 'i'), '').trim() && built.items.some(function (x) { return x.r.information_only === true && new RegExp('\\b' + p + '\\b').test(fold(x.r.name)); })) return false; missingPlace = p; cleanQuery = cleanQuery.replace(new RegExp('\\b' + p + '\\b', 'i'), ' '); return true; }); }
+    var placeWithNeed = !!queryPlace && !!fold(cleanQuery).replace(new RegExp('\\b' + queryPlace + '\\b', 'g'), ' ').trim();
     var groups = cleanQuery ? expand(cleanQuery, built) : [], ignored = [], noneKnown = false;
     var sp = opts.species && opts.species !== 'all' ? opts.species : '', spFromQuery = false;
     var fq = fold(cleanQuery), tk = tokens(cleanQuery), route = '', marine = '', wildBird = false, birdChoice = false, petBirdIntent = false;
@@ -415,6 +421,8 @@
       /* An emergency, wildlife or reporting route never recommends a contact whose verification has lapsed. It stays findable by name or category, labelled as not recently verified. */
 
       if (it.r.emergency_stale) { if ((emergencyIntent || wildIntent || wildBird || marine || officialIntent || cats.length) && inGroups(it, ['emergency', 'urgent', 'poison', 'wildlife', 'reporting'])) staleHeld++; continue; }
+      /* An information-only listing has no verified location or service. It may answer a search that is only a place name (it proves no coverage), but when a place is combined with a need ("animal shelter Waller") it is never offered as local help just because its name contains the place word. */
+      if (it.r.information_only === true && queryPlace && placeWithNeed) continue;
       var s, localHit = false;
       if (marine || wildBird) {
         /* A statewide reporting route is never removed by place or descriptive words ('on the beach', 'hit by a boat', 'Galveston'). A place word only ranks local listings first. */

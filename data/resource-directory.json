@@ -1702,7 +1702,7 @@
       ],
       "species": [],
       "type_label": "Information only",
-      "summary": "Adoption and fostering only. Do not suggest intake.",
+      "summary": "Adoption and fostering information. Animal intake has not been confirmed.",
       "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
       "last_checked": "2026-12-22",
       "release": {
@@ -3000,7 +3000,7 @@
       ],
       "species": [],
       "type_label": "Information only",
-      "summary": "Municipal pet adoption information. Omit 311 from phone field.",
+      "summary": "Municipal pet adoption information.",
       "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
       "last_checked": "2026-12-22",
       "release": {
@@ -3110,7 +3110,7 @@
       ],
       "species": [],
       "type_label": "Information only",
-      "summary": "Piney Point Village Public Works information for lost pets and loose dogs. Use city jurisdiction separately from mailing city.",
+      "summary": "Piney Point Village Public Works information for lost pets and loose dogs. Service follows city limits, not the mailing address city.",
       "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
       "last_checked": "2026-12-22",
       "release": {
@@ -3374,7 +3374,7 @@
       ],
       "species": [],
       "type_label": "Information only",
-      "summary": "Greater Houston animal cruelty reporting information. Use the official reporting page. Email and social media are unsuitable.",
+      "summary": "Greater Houston animal cruelty reporting information. Use the official reporting page rather than email or social media.",
       "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
       "last_checked": "2026-12-22",
       "release": {
