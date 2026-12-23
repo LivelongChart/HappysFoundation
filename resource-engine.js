@@ -302,33 +302,33 @@
     'sugar land': [{ label: 'If the animal is inside the City of Sugar Land limits: submit a Sugar Land 311 service request for animal services, or call the City at 281-275-2900. Non-emergency only: this is not a 24-hour animal dispatch line', href: 'https://www.sugarlandtx.gov/1590/Sugar-Land-311' }]
   };
   var MUNI_EXTRA_PLACES = ['houston', 'sugar land', 'richmond', 'katy', 'rosenberg', 'pasadena', 'baytown', 'league city', 'galveston', 'pearland', 'missouri city', 'stafford', 'conroe', 'the woodlands', 'cypress', 'humble', 'friendswood'];
+  var COUNTY_OK = { 'harris county': 1, 'fort bend county': 1, 'galveston county': 1, 'brazoria county': 1, 'montgomery county': 1, 'waller county': 1, 'liberty county': 1, 'chambers county': 1 };
   function municipalSearch(built, query, opts) {
     var fq = fold(query); if (!MUNI_INTENT.test(fq)) return null;
-    if (arr(opts.categories).length || (opts.category && opts.category !== 'all')) return null;
-    if (opts.species && opts.species !== 'all' && opts.species !== 'dog' && opts.species !== 'cat') return null;
+    var filtered = !!(arr(opts.categories).length || (opts.category && opts.category !== 'all') || (opts.species && opts.species !== 'all') || (opts.county && opts.county !== 'all') || (opts.city && opts.city !== 'all') || (opts.jurisdiction && opts.jurisdiction !== 'all') || normalizeZip(opts.zip));
     if (OUT_OF_AREA.some(function (p) { return new RegExp('\\b' + p + '\\b').test(fq); })) return null;
     var known = {}; PLACES.concat(Object.keys(HARRIS_PLACES), MUNI_EXTRA_PLACES, built.facets.cities.map(fold)).forEach(function (p) { if (p) known[p] = 1; });
-    var place = ''; Object.keys(known).forEach(function (p) { if (new RegExp('\\b' + p + '\\b').test(fq) && p.length > place.length) place = p; });
     var rem = fq.replace(MUNI_INTENT, ' ').replace(/\b\d{5}(-\d{4})?\b/g, ' ').split(/[^a-z]+/).filter(function (w) { return w && !MUNI_STOP[w] && !QUERY_SPECIES[w]; });
-    if (!place) {
-      /* A place we have no table entry for (a small city, a county) is still a place: it must be answered by that place's own listing or not at all. */
-      if (rem.length > 3 || rem.some(function (w) { return w.length < 3; })) return null;
-      place = rem.join(' ');
+    /* The whole place phrase is resolved first. "south houston" and "houston county" are not Houston: a phrase that only contains a known place, with other words around it, is an unknown place and is answered by confirming the limits, never by the shorter name inside it. */
+    var phrase = rem.join(' '), place = '';
+    if (phrase) {
+      if (known[phrase] || known[phrase.replace(/ county$/, '')] && /county$/.test(phrase) && COUNTY_OK[phrase]) place = phrase;
+      else place = phrase;
     }
     if (!place) {
       /* No place named: animal control is local to a city, so no city's listing, no county list and no poison helpline is offered. The reader is asked for the place; the general official routes stay. */
-      return { ignored: [], results: [], held: built.held, total: built.total, notes: ['municipal-place-needed'], zip: normalizeZip(opts.zip), zipFromQuery: false, zipIgnored: false, zipKnown: null, outOfArea: false, farPlace: '', emergency: false, alternatives: alternativesFor({ sp: '', place: '', county: '', outOfArea: false, skip: false }), activeFilters: 1, species: '', speciesFromQuery: false, unconfirmed: [], place: '', placeListed: true, staleWithheld: 0, route: 'municipal', fallback: [] };
+      return { ignored: [], results: [], held: built.held, total: built.total, notes: ['municipal-place-needed'].concat(filtered ? ['municipal-filters-ignored'] : []), zip: normalizeZip(opts.zip), zipFromQuery: false, zipIgnored: false, zipKnown: null, outOfArea: false, farPlace: '', emergency: false, alternatives: alternativesFor({ sp: '', place: '', county: '', outOfArea: false, skip: false }), activeFilters: 1, species: '', speciesFromQuery: false, unconfirmed: [], place: '', placeListed: true, staleWithheld: 0, route: 'municipal', fallback: [] };
     }
     var label = place.replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); }), rows = [];
     built.items.forEach(function (it) {
       var r = it.r; if (r.emergency_stale) return;
       var isMuni = MUNI_TAGS.some(function (t) { return it.cats.indexOf(t) > -1; }) || (r.information_only === true && /\banimal (control|services|care|enforcement)\b/.test(fold(r.name)));
       if (!isMuni) return;
-      var here = it.cty.indexOf(place) > -1 || fold(r.city) === place || (/\bcounty$/.test(place) && fold(r.name).indexOf(place) > -1) || (r.information_only === true && new RegExp('\\b' + place + '\\b').test(fold(r.name)));
+      var here = it.cty.indexOf(place) > -1 || fold(r.city) === place || (/\bcounty$/.test(place) && fold(r.name).indexOf(place) === 0 && !r.information_only) || (r.information_only === true && !/\bcounty$/.test(place) && new RegExp('\\b' + place + '\\b').test(fold(r.name)));
       if (here) rows.push({ local: true, record: r, score: 10, tier: r.information_only === true ? -1 : 0, suit: 0 });
     });
     rows.sort(function (a, b) { return b.tier - a.tier || String(a.record.name).localeCompare(String(b.record.name)); });
-    var alts = (MUNI_ROUTES[place] || (place === 'harris county' ? [OFFICIAL_ALTERNATIVES[3]] : [])).slice(), notes = [rows.length || alts.length ? 'municipal-confirm-limits' : 'municipal-unconfirmed'];
+    var alts = (MUNI_ROUTES[place] || (place === 'harris county' ? [OFFICIAL_ALTERNATIVES[3]] : [])).slice(), notes = [rows.length || alts.length ? 'municipal-confirm-limits' : 'municipal-unconfirmed']; if (filtered) notes.push('municipal-filters-ignored');
     return { ignored: [], results: rows, held: built.held, total: built.total, notes: notes, zip: normalizeZip(opts.zip), zipFromQuery: false, zipIgnored: false, zipKnown: null, outOfArea: false, farPlace: '', emergency: false, alternatives: alts, activeFilters: 1, species: '', speciesFromQuery: false, unconfirmed: [], place: label, placeListed: rows.length > 0, staleWithheld: 0, route: 'municipal', fallback: [] };
   }
   function search(input, opts) {
@@ -392,7 +392,7 @@
       /* Information-only listings are never routes: not in emergency, wildlife, marine, bird, reporting, ZIP, phone or species searches, never in outside-place suggestions. They appear only for general name or service searches, after verified listings. */
       if (it.r.information_only === true && (INFO_BLOCK.test(fq) || sp || emergencyIntent || marine || wildBird || wildIntent || officialIntent || birdChoice || petBirdIntent || zipUsable || pd || opts._nearby || opts._unconfirmed)) continue;
       /* A listing whose verification lapsed is never a route and never appears under a category, an animal, a ZIP, a phone number or an emergency, urgent, wildlife or reporting search. It can be found only by typing its own name, and then shows no phone, hours or availability. */
-      if (it.r.emergency_stale && groups.length && !userCats.length && !sp && !zipUsable && !pd && !opts._nearby && !opts._unconfirmed && groups.every(function (g) { return g.some(function (a) { return it.i.name.indexOf(a) > -1; }); }) && (!(emergencyIntent || wildIntent || wildBird || marine || officialIntent) || fullNameTyped(it, tk))) { rows.push({ local: false, record: it.r, score: 1, tier: -1, suit: 0 }); continue; }
+      if (it.r.emergency_stale && groups.length && !userCats.length && !sp && !zipUsable && !pd && !opts._nearby && !opts._unconfirmed && groups.every(function (g) { return g.some(function (a) { return it.i.name.indexOf(a) > -1; }); }) && fullNameTyped(it, tk)) { rows.push({ local: false, record: it.r, score: 1, tier: -1, suit: 0 }); continue; }
       if (/^poison control$/.test(fq) && !inGroups(it, ["poison"])) continue;
       if (!inGroups(it, cats)) continue;
       if (onlyEmergency && !marine && !wildBird && !wildIntent && !inGroups(it, ['emergency', 'poison'])) continue; /* marine and wild-bird routes are reporting routes, not hospitals */

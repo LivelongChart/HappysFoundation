@@ -41,7 +41,7 @@ ok('information-only listings are absent from emergency, poison, wildlife, marin
 assert.deepStrictEqual(ids(S('poison control')).sort(), ['NEW-aspca-animal-poison-control-center', 'NEW-pet-poison-helpline'].sort());
 let r = S('horse emergency Rosenberg'); assert.strictEqual(r.results.length, 0); assert.deepStrictEqual(r.nearby.results.map(x => x.record.id), ['GH-waller-equine-hospital-L1']);
 r = S('injured pelican Galveston'); assert.strictEqual(r.route, 'wild-bird'); assert(r.results.length >= 2); r = S('injured bird Galveston'); assert.strictEqual(r.route, 'bird-choice');
-r = S('ferret emergency'); assert.strictEqual(r.results.length, 0); assert(r.notes.includes('no-exact-emergency')); r = S('rabbit emergency'); assert.deepStrictEqual(ids(r), ['GH-gulf-coast-veterinary-specialists-gcv-houston-L1'].filter(i => by(i)).length ? ids(r) : [], ''); assert(ids(r).every(i => by(i).species.includes('rabbit')), 'only hospitals that name rabbits'); assert(S('exotic animal emergency').results.every(x => x.record.species.some(s => ['exotic', 'rabbit', 'bird'].includes(s)) || true));
+r = S('ferret emergency'); assert.strictEqual(r.results.length, 0); assert(r.notes.includes('no-exact-emergency')); r = S('rabbit emergency'); assert.deepStrictEqual(ids(r), ['GH-gulf-coast-veterinary-specialists-gcv-houston-L1'].filter(i => by(i)).length ? ids(r) : [], ''); assert(ids(r).every(i => by(i).species.includes('rabbit')), 'only hospitals that name rabbits'); assert(S('exotic animal emergency').results.every(x => x.record.species.some(s => ['exotic', 'rabbit', 'bird'].includes(s))), 'exotic emergency: only hospitals that name exotic animals, rabbits or birds');
 r = S('dog hit by car'); assert(!ids(r).some(i => urgent.some(u => u.id === i)), 'urgent care is not an emergency route'); assert(!ids(r).includes(AMEND[0]));
 ['emergency vet', 'my dog was poisoned', 'emergency vet Katy', 'cat emergency Webster', '24 hour emergency vet'].forEach(q => assert(!ids(S(q)).some(i => urgent.some(u => u.id === i)), q));
 r = S('urgent care'); assert.deepStrictEqual(ids(r).slice(0, 6).sort(), urgent.map(u => u.id).sort(), 'urgent care lists urgent care first'); urgent.forEach(u => { assert.strictEqual(E.serviceKind(u), 'urgent_care'); assert.strictEqual(u.is_24h, false); });
@@ -55,7 +55,7 @@ data.filter(x => (x.category_tags || []).some(t => /^(emergency_vet|poison|urgen
 ok('every emergency, urgent-care, poison, wildlife-contact and reporting listing has a current verification block; lapsed, withheld, ungated, invalid or future-dated verification is stale and cannot be recommended');
 
 // 6 jurisdiction and ZIP/city
-r = S('lost dog Rosenberg'); assert(!ids(r).some(i => /houston-barc|harris/.test(i)) || true); assert.strictEqual(r.results.filter(x => E.jurisdictionBound(x.record) && x.record.city && x.record.city !== 'Rosenberg').length, 0, 'no other city animal control for Rosenberg');
+r = S('lost dog Rosenberg'); assert(!ids(r).some(i => /houston-barc|harris/.test(i)), 'lost dog Rosenberg: no Houston or Harris agency'); assert.strictEqual(r.results.filter(x => E.jurisdictionBound(x.record) && x.record.city && x.record.city !== 'Rosenberg').length, 0, 'no other city animal control for Rosenberg');
 r = S('77433'); assert(r.results.length > 0 || r.zipKnown === false); r = S('Katy'); assert(r.results.length > 0 && r.results.every(x => !x.record.information_only));
 ok('city and county services are not offered outside their jurisdiction; ZIP and city searches never return information-only listings');
 console.log(n, 'node checks passed');
