@@ -8,7 +8,7 @@ const TEXT = 'zebra-finch-needs-help', ZIP = '77493', LAT = 29.123456, LON = -95
     let b; try { b = await bt.launch(); } catch (e) { console.log('SKIP ' + name + ': cannot launch (' + e.message.split('\n')[0] + ')'); continue; }
     const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, geolocation: { latitude: LAT, longitude: LON }, permissions: ['geolocation'] }), p = await ctx.newPage(), reqs = [], headers = [];
     // a copy of the directory with one coordinate, only so the distance button (the code path that takes a precise location) is rendered
-    await p.route('**/data/resource-directory.json', async r => { const j = await (await r.fetch()).json(); const rec = j.records.find(x => !x.information_only && x.city === 'Houston'); rec.geo = { lat: 29.76, lon: -95.37 }; await r.fulfill({ contentType: 'application/json', body: JSON.stringify(j) }); });
+    await p.route('**/data/resource-directory.json', async r => { const j = await (await r.fetch()).json(); const rec = j.records.find(x => !x.information_only && x.city === 'Houston'); rec.geo = { lat: 29.76, lon: -95.37, precision: 'street', source: 'address_geocoded', reviewed_on: '2026-12-22', navigation: false }; await r.fulfill({ contentType: 'application/json', body: JSON.stringify(j) }); });
     p.on('request', r => { reqs.push(r.url()); headers.push(JSON.stringify(r.headers())); });
     await p.goto(URL0 + '?service=emergency'); await p.waitForSelector('[data-engine-ready]');
     await p.fill('[data-resource-search]', TEXT); await p.fill('#resource-zip', ZIP); await p.waitForTimeout(300);
