@@ -22,8 +22,8 @@ const status = p => p.textContent('[data-resource-status]');
   p = await open('2027-01-22T18:00:00Z');
   for (const q of ['poison', 'urgent care', 'injured wildlife', 'dog emergency']) { await setQ(p, q); assert.deepStrictEqual(await cardNames(p), [], q + ' Jan 22: no cards'); assert(/not shown as a recommended route/.test(await status(p)), q); }
   for (const f of ['poison', 'urgent', 'wildlife', 'reporting']) { await p.click('[data-resource-filter="all"]').catch(() => {}); await setQ(p, ''); const chip = await p.$('[data-resource-filter="' + f + '"]'); if (chip) { await chip.click(); await p.waitForTimeout(100); assert.deepStrictEqual(await cardNames(p), [], 'category ' + f); await chip.click(); } }
-  await setQ(p, 'ASPCA'); assert.deepStrictEqual(await cardNames(p), ['ASPCA Poison Control']); const html = await p.innerHTML('[data-resource-list]'); assert(!/tel:|888-426|24\/7|consultation fee|Call 8/.test(html), 'stale card has no phone link or 24/7 text'); assert(/not been re-verified|not shown because/.test(html) && /Website/.test(html));
-  await setQ(p, 'UrgentVet Katy'); assert(!/tel:|281-407|Mon–Fri|urgent care for dogs|6920 South Fry/.test(await p.innerHTML('[data-resource-list]')), 'stale urgent care: no phone, hours, description or street address / directions'); assert(!(await p.$('[data-resource-list] a[href*="google.com/maps"]')), 'no Directions link'); await p.context().close();
+  await setQ(p, 'ASPCA'); assert.deepStrictEqual(await cardNames(p), [], 'partial name: nothing'); await setQ(p, 'ASPCA Poison Control'); assert.deepStrictEqual(await cardNames(p), ['ASPCA Poison Control']); const html = await p.innerHTML('[data-resource-list]'); assert(!/tel:|888-426|24\/7|consultation fee|Call 8/.test(html), 'stale card has no phone link or 24/7 text'); assert(/not been re-verified|not shown because/.test(html) && /Website/.test(html));
+  await setQ(p, 'UrgentVet Katy'); assert.deepStrictEqual(await cardNames(p), ['UrgentVet Katy']); assert(!/tel:|281-407|Mon–Fri|urgent care for dogs|6920 South Fry/.test(await p.innerHTML('[data-resource-list]')), 'stale urgent care: no phone, hours, description or street address / directions'); assert(!(await p.$('[data-resource-list] a[href*="google.com/maps"]')), 'no Directions link'); await p.context().close();
   ok('rendered page: Dec 22 shows both helplines with phones; Jan 22 shows no card for poison, urgent, wildlife, reporting or dog-emergency searches or chips; a stale organization found by name shows its website only (no phone, 24/7, hours, address, Directions)');
 
   // 3. Houston-midnight rollover and tab resume while the page stays open
@@ -46,5 +46,22 @@ const status = p => p.textContent('[data-resource-status]');
   await setQ(p, 'injured pelican Galveston'); s = await status(p); assert(/None of these listings confirms which bird species/.test(s) && /pelicans and gulls is not promised/.test(s));
   await setQ(p, 'dog emergency'); await p.fill('#resource-zip', '77471'); await p.waitForTimeout(200); s = await status(p); assert(/regional and are not ordered by distance from ZIP 77471/.test(s));
   ok('rendered messages: Houston/Sugar Land/Richmond/Katy/Rosenberg switch cleanly with the right links and text; pelican says seabird intake is not promised and no species is confirmed; emergency ZIP results are labelled regional, not distance-ordered');
+  // 5. second round: filters and typing in either order; whole place names; Jan 22 wildlife
+  p = await open('2026-12-22T18:00:00Z');
+  const rendered = async () => (await p.textContent('[data-resource-list]')) + ' ' + (await p.textContent('[data-resource-empty]')) + ' ' + (await status(p));
+  for (const chip of ['urgent', 'emergency', 'poison']) {
+    await setQ(p, ''); const c = await p.$('[data-resource-filter="' + chip + '"]'); if (!c) continue;
+    await c.click(); await setQ(p, 'animal control Richmond'); let t = await rendered(); assert.deepStrictEqual(await cardNames(p), [], 'chip first, then typed: ' + chip); assert(!/East End|Animal ER|ASPCA|Poison|Urgent ?Vet|Hospital/i.test(t), 'no clinic or helpline text (chip first) ' + chip + ': ' + t.slice(0, 200)); assert(/Clear the filters|filters were not used/i.test(t));
+    await setQ(p, ''); await setQ(p, 'animal control Richmond'); await c.click(); t = await rendered(); assert.deepStrictEqual(await cardNames(p), [], 'typed first, then chip: ' + chip); assert(!/East End|Animal ER|ASPCA|Poison|Urgent ?Vet|Hospital/i.test(t), 'no clinic or helpline text (typed first) ' + chip); await c.click();
+  }
+  await setQ(p, 'animal control South Houston'); assert.deepStrictEqual(await cardNames(p), []); assert(!(await p.$('[data-resource-empty] a[href*="enforcement-info"]')), 'South Houston is not Houston BARC');
+  await setQ(p, 'animal control Houston County'); assert.deepStrictEqual(await cardNames(p), []); assert(!/BARC/.test(await rendered()));
+  await setQ(p, 'animal control Houston'); assert.deepStrictEqual(await cardNames(p), ['BARC Animal Shelter & Adoptions']);
+  await p.context().close();
+  p = await open('2027-01-22T06:00:00Z');
+  for (const q of ['wildlife', 'injured wildlife', 'wildlife rehab']) { await setQ(p, q); const names = await cardNames(p); assert(!names.some(x => /Friends of Texas Wildlife|Houston SPCA Wildlife Center/.test(x)), q + ': no expired wildlife card: ' + names); }
+  await setQ(p, 'Friends of Texas Wildlife'); assert.deepStrictEqual(await cardNames(p), ['Friends of Texas Wildlife']); assert(!/tel:/.test(await p.innerHTML('[data-resource-list]')), 'website only');
+  await p.context().close();
+  ok('rendered: Richmond animal control under the urgent, emergency and poison chips in both interaction orders shows no clinic or helpline and says filters were not used; South Houston and Houston County never show Houston BARC; Jan 22 wildlife searches show no expired card and the full name shows website only');
   await b.close(); console.log('\n' + n + ' browser check groups passed');
 })().catch(e => { console.error('FAIL', e.stack || e); process.exit(1); });
