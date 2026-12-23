@@ -47,7 +47,7 @@
     function current() { if (built.source && built.day !== E.houstonDay()) { built = E.build(built.source, built.buildOpts); sq = null; dayChanged = true; } return built; }
     var CFG = { forceFallback: q.get('map') === 'plain' }, PREC = {}, geoMeta = null, refMeta = null, mapMode = '', lastMapped = [];
     var PREC_TEXT = 'Approximate street location · entrance unverified. Position computed from the published address (US Census address-range interpolation). It is not a rooftop or entrance position. Confirm the address with the organization before you travel.';
-    function validGeo(g) { return g && isFinite(g.lat) && isFinite(g.lon) && Math.abs(g.lat) <= 90 && Math.abs(g.lon) <= 180; }
+    function validGeo(g) { return !!g && typeof g === 'object' && typeof g.lat === 'number' && typeof g.lon === 'number' && isFinite(g.lat) && isFinite(g.lon) && Math.abs(g.lat) <= 90 && Math.abs(g.lon) <= 180; }
     /* A pin comes only from a reviewed, valid `geo` ({lat, lon}) on the record, and never for information-only listings. There are no placeholder positions. */
     function geoOf(r) { if (!r.information_only && validGeo(r.geo)) return { lat: r.geo.lat, lon: r.geo.lon, precision: PREC[r.id] || 'street' }; return null; }
     var list = H('list'), status = H('status'), count = H('count'), search = H('search'), locIn = H('loc'), chipsEl = H('chips'), adv = H('adv'), advBtn = H('advbtn'), detail = H('detail');

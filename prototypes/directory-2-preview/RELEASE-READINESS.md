@@ -26,6 +26,11 @@ Legend: BLOCKER = must be done before the map is published. OPTIONAL = improveme
 - Directions links stay off until entrance-level verification exists. BLOCKER for any directions feature; not needed for the map itself.
 - Expired emergency listings lose their pins by design; after 2027-01-20 most pins disappear until the data is renewed.
 
+### Geographic safeguards (corrected after the independent review of b231cfa; automated tests in `tests/public-site/directory-geo-safety.cjs`)
+- Engine: published geo needs numeric finite coordinates (null, blank, whitespace, boolean, text and numeric strings are refused), own precision and source values, a real calendar date, and no future review date. Directions need a complete valid geo, explicit `navigation: true`, non-street precision, a known source and a review within 120 days; otherwise no link. The 19 preview pins remain `navigation: false`; no directions are active anywhere in the preview.
+- Importer and converter: same date and coordinate rules; a dry run is research only; `--write` needs record-level `release_authorized = yes`, a named human verifier and date, and public-facility confirmation where applicable; `--replace` cannot bypass these; provenance stays in the private ledger. Conversion alone cannot make a held record publishable.
+- Still required before any pin is published: a human verifies each position and a person with authority sets `release_authorized`. This PR changes no production data.
+
 ## 4. Production configuration required (none applied)
 1. `vercel.json`: replace the second header rule with the two route-specific rules in `proposed-vercel-headers.json` (map route gets `connect-src 'self' https://tiles.openfreemap.org` and `Permissions-Policy geolocation=(self)`; every other page unchanged; /team unchanged). Final route path is undecided. Test the real response headers on an approved preview deployment. BLOCKER if the detailed basemap or "Use my location" is to work; if not applied the plain map and the list still work and the app says so honestly.
 2. `privacy.html`: add the reviewed map paragraph from `PROPOSAL-CSP-PRIVACY-ATTRIBUTION.md` (wording needs founder and, if desired, counsel review; it is not legal advice). BLOCKER before any release that can contact OpenFreeMap or read device location.

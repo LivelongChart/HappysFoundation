@@ -109,18 +109,34 @@
   function normalizeZip(z) { var m = String(z == null ? '' : z).match(/\b(\d{5})(?:-\d{4})?\b/); return m ? m[1] : ''; }
   function inCoverageZip(z) { return /^77[0-5]\d\d$/.test(z); }
   /* A published position says how precise it is, where it came from, when it was reviewed and whether it may be used for directions. Directions are never offered from an approximate (street) position. */
-  var GEO_PRECISION = { street: 1, address: 1, rooftop: 1, entrance: 1 }, GEO_SOURCE = { address_geocoded: 1, site_map: 1, field_verified: 1 };
-  function geoProblems(g) {
+  var GEO_PRECISION = { street: 1, address: 1, rooftop: 1, entrance: 1 }, GEO_SOURCE = { address_geocoded: 1, site_map: 1, field_verified: 1 }, GEO_NAV_PRECISION = { address: 1, rooftop: 1, entrance: 1 }, GEO_MAX_AGE_DAYS = 120;
+  var HAS = Object.prototype.hasOwnProperty;
+  function own(o, k) { return o !== null && o !== undefined && typeof k === 'string' && HAS.call(o, k); } /* an explicit value, never an inherited property such as "constructor" */
+  function isNum(v) { return typeof v === 'number' && isFinite(v); } /* a real number: not null, blank, whitespace, a boolean, text or NaN/Infinity */
+  function validCoord(g) { return !!g && typeof g === 'object' && isNum(g.lat) && isNum(g.lon) && Math.abs(g.lat) <= 90 && Math.abs(g.lon) <= 180; }
+  function isRealDate(s) { /* YYYY-MM-DD that exists on the calendar (no November 31, no February 30, February 29 only in leap years) */
+    var m = typeof s === 'string' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(s) : null; if (!m) return false;
+    var y = +m[1], mo = +m[2], d = +m[3], t = new Date(Date.UTC(y, mo - 1, d)); return y >= 1900 && t.getUTCFullYear() === y && t.getUTCMonth() === mo - 1 && t.getUTCDate() === d;
+  }
+  function daysBetween(a, b) { return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5); }
+  function geoProblems(g, today) {
     var w = [];
-    if (!g || typeof g !== 'object' || !isFinite(g.lat) || !isFinite(g.lon) || Math.abs(g.lat) > 90 || Math.abs(g.lon) > 180) return ['geo is not a valid {lat, lon}'];
-    if (!GEO_PRECISION[g.precision]) w.push('geo has no valid precision (street, address, rooftop or entrance)');
-    if (!GEO_SOURCE[g.source]) w.push('geo has no valid source');
-    if (typeof g.reviewed_on !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(g.reviewed_on) || isNaN(new Date(g.reviewed_on + 'T00:00:00Z').getTime())) w.push('geo has no valid review date');
+    if (!g || typeof g !== 'object') return ['geo is not a valid {lat, lon}'];
+    if (!validCoord(g)) return ['geo is not a valid {lat, lon}'];
+    if (!own(GEO_PRECISION, g.precision)) w.push('geo has no valid precision (street, address, rooftop or entrance)');
+    if (!own(GEO_SOURCE, g.source)) w.push('geo has no valid source');
+    if (!isRealDate(g.reviewed_on)) w.push('geo has no valid review date'); else if (g.reviewed_on > (today || todayIso())) w.push('geo review date is in the future');
     if (typeof g.navigation !== 'boolean') w.push('geo.navigation must be true or false');
-    if (g.navigation === true && (g.precision === 'street' || !GEO_PRECISION[g.precision])) w.push('directions cannot be allowed from an approximate position');
+    if (g.navigation === true && !own(GEO_NAV_PRECISION, g.precision)) w.push('directions cannot be allowed from an approximate position');
     return w;
   }
-  function navigationAllowed(r) { return !!(r && r.geo && r.geo.navigation === true && r.geo.precision !== 'street' && GEO_PRECISION[r.geo.precision]); }
+  /* Directions need a complete, valid geo record that is explicitly authorized for navigation, has a non-approximate precision, a known source and a real past review no older than GEO_MAX_AGE_DAYS. */
+  function navigationAllowed(r) {
+    if (!r || !own(r, 'geo') || !r.geo || typeof r.geo !== 'object') return false;
+    var g = r.geo, today = todayIso();
+    if (geoProblems(g, today).length) return false;
+    return g.navigation === true && own(GEO_NAV_PRECISION, g.precision) && daysBetween(g.reviewed_on, today) <= GEO_MAX_AGE_DAYS;
+  }
   function releaseCheck(r, allowSynthetic, preview) {
     var why = [];
     if (!r || typeof r !== 'object') return ['not a record'];
@@ -240,7 +256,7 @@
       if (r.jurisdiction) juris[r.jurisdiction] = 1;
       arr(r.species).forEach(function (s) { if (s !== 'all') species[s] = 1; });
       if (normalizeZip(r.zip) || arr(r.service_zips).length) anyZip = true;
-      if (r.geo && isFinite(r.geo.lat) && isFinite(r.geo.lon)) anyGeo = true;
+      if (validCoord(r.geo)) anyGeo = true;
     });
     var vocabList = Object.keys(vocab);
     var byLen = {};
@@ -303,7 +319,7 @@
   function safeUrl(u) { return /^https?:\/\/[^\s]+$/i.test(String(u || '')) ? String(u) : ''; }
   function directionsUrl(r) {
     if (!r || !r.street_address) return '';
-    if (r.geo && !navigationAllowed(r)) return ''; /* no directions from an approximate or unreviewed position */
+    if (own(r, 'geo') && r.geo !== undefined && !navigationAllowed(r)) return ''; /* any geographic data present (even invalid) must pass every navigation check; a listing with none keeps its address link */
     var q = [r.street_address, r.city, r.state || 'TX', r.zip].filter(Boolean).join(', ');
     return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
   }
@@ -476,7 +492,7 @@
     else if (!rows.some(function (x) { return !x.record.emergency_stale; }) && emergencyIntent && !pd && !marine && !wildBird && !birdChoice) notes.push('no-exact-emergency');
     if (zipUsable && emergencyIntent) notes.push('emergency-zip');
     var near = opts.near && isFinite(opts.near.lat) && isFinite(opts.near.lon) ? opts.near : (zipProx ? zipGeo : null), geoCount = 0; if (zipProx) notes.push('zip-proximity');
-    if (near) rows.forEach(function (x) { if (x.record.geo && isFinite(x.record.geo.lat)) { x.milesRaw = haversineMiles(near, x.record.geo); x.miles = Math.round(x.milesRaw * 10) / 10; geoCount++; } }); /* sort on the raw distance, show the rounded one */
+    if (near) rows.forEach(function (x) { if (validCoord(x.record.geo)) { x.milesRaw = haversineMiles(near, x.record.geo); x.miles = Math.round(x.milesRaw * 10) / 10; geoCount++; } }); /* sort on the raw distance, show the rounded one */
     if (geoCount) notes.push('distance');
     rows.sort(function (a, b) {
       if (b.tier !== a.tier) return b.tier - a.tier;
@@ -510,6 +526,6 @@
   }
   function facets(records, o) { return build(records, o).facets; }
   function gate(records, o) { var b = build(records, o); return { ok: b.items.map(function (x) { return x.r; }), held: b.held }; }
-  var api = { navigationAllowed: navigationAllowed, geoProblems: geoProblems, houstonDay: todayIso, parseJurisdiction: parseJurisdiction, serviceKind: serviceKind, UMBRELLA: UMBRELLA, jurisdictionBound: jurisdictionBound, PLACES: PLACES, gateEmergency: gateEmergency, build: build, search: search, gate: gate, releaseCheck: releaseCheck, facets: facets, normalizeZip: normalizeZip, tokens: tokens, expand: expand, haversineMiles: haversineMiles, directionsUrl: directionsUrl, safeUrl: safeUrl, inCoverageZip: inCoverageZip, OFFICIAL_ALTERNATIVES: OFFICIAL_ALTERNATIVES, CATEGORY_GROUPS: CATEGORY_GROUPS };
+  var api = { navigationAllowed: navigationAllowed, geoProblems: geoProblems, isRealDate: isRealDate, validCoord: validCoord, GEO_MAX_AGE_DAYS: GEO_MAX_AGE_DAYS, houstonDay: todayIso, parseJurisdiction: parseJurisdiction, serviceKind: serviceKind, UMBRELLA: UMBRELLA, jurisdictionBound: jurisdictionBound, PLACES: PLACES, gateEmergency: gateEmergency, build: build, search: search, gate: gate, releaseCheck: releaseCheck, facets: facets, normalizeZip: normalizeZip, tokens: tokens, expand: expand, haversineMiles: haversineMiles, directionsUrl: directionsUrl, safeUrl: safeUrl, inCoverageZip: inCoverageZip, OFFICIAL_ALTERNATIVES: OFFICIAL_ALTERNATIVES, CATEGORY_GROUPS: CATEGORY_GROUPS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.HappysResourceEngine = api;
 })(typeof window !== 'undefined' ? window : this);
