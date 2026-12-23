@@ -24,3 +24,7 @@ Not on production: needs a CSP change (`connect-src https://tiles.openfreemap.or
 - The device location is read only on click, kept in memory, used only for distances in the list, never drawn on or used to centre the map and never followed by a map request.
 - Old demonstration-pin wording and the "not stored or sent anywhere" claim were replaced. Proposed CSP, privacy paragraph and licensing/attribution: `PROPOSAL-CSP-PRIVACY-ATTRIBUTION.md` (proposal only; nothing applied to `vercel.json` or `privacy.html`).
 - 141 listings stay in the list; the 96 information-only listings have no pin; the 19 approximate pins are preview data (street precision, `navigation: false`), no directions, coordinates not promoted.
+
+## Round 2 additions
+- `test.cjs` (11 groups) and `test-safety.cjs` (13 groups) now run in CI against a second local server on port 4195; WebKit checks skip where WebKit is not installed.
+- Device location: the app detects a site Permissions-Policy block and reports it truthfully; see section 2b of `PROPOSAL-CSP-PRIVACY-ATTRIBUTION.md` and `proposed-vercel-headers.json` (proposal only, not applied).
