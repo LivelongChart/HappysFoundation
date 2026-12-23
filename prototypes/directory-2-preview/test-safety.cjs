@@ -132,8 +132,61 @@ const lum = c => { const v = c.match(/\d+(\.\d+)?/g).slice(0, 3).map(x => { x /=
   const before = await cspRun(cur), afterP = await cspRun(prop); assert.strictEqual(before.state, 'failed', 'under the current policy the detailed basemap cannot load (so the change is needed)'); assert(before.v.some(v => /^connect-src https:\/\/tiles\.openfreemap\.org/.test(v))); assert.strictEqual(before.pins, 19, 'and the plain map keeps the pins');
   assert.strictEqual(afterP.state, 'detailed', 'with the proposed policy the map loads'); assert.deepStrictEqual(afterP.v, [], 'with no CSP violation: ' + afterP.v.join()); ok('proposed CSP = current policy plus exactly "https://tiles.openfreemap.org" in connect-src; the current policy blocks the basemap (plain map and pins still work); the proposed one loads it with zero violations; the proposal document quotes both policies');
 
+  // ---- 12. device location is optional, local, separate from map requests, and its failures are described truthfully
+  async function withPolicy(header, ctxOpts) {
+    const ctx = await b.newContext(Object.assign({ viewport: { width: 1280, height: 860 }, reducedMotion: 'reduce' }, ctxOpts || {})), pg = await ctx.newPage(); pg.errs = []; pg.third = []; pg.tiles = [];
+    pg.on('pageerror', e => pg.errs.push(e.message)); pg.on('request', r => { const u = new URL(r.url()); if (u.host !== '127.0.0.1:4195') pg.third.push(u.host + u.pathname); });
+    await pg.addInitScript(() => { window.__geo = 0; const g = navigator.geolocation; if (g) { const f = g.getCurrentPosition.bind(g); g.getCurrentPosition = function () { window.__geo++; return f.apply(null, arguments); }; } });
+    await pg.route('https://tiles.openfreemap.org/**', r => { pg.tiles.push(r.request().url()); return r.fulfill({ status: 200, contentType: 'application/json', body: STUB }); });
+    if (header) await pg.route(/index\.html/, async r => { const res = await r.fetch(); await r.fulfill({ response: res, headers: Object.assign({}, res.headers(), { 'permissions-policy': header }) }); });
+    await pg.goto(U('?view=list')); await pg.waitForSelector('[data-ready]'); return pg;
+  }
+  const askBy = async pg => { await pg.focus('[data-hook=useloc]'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(700); return pg.textContent('[data-hook=locmsg]'); };
+  // 12a. the site header forbids geolocation (the current production header): the API is never called and the message says why, not "declined"
+  p = await withPolicy('camera=(), microphone=(), geolocation=(), payment=()', { permissions: ['geolocation'], geolocation: { latitude: 29.78, longitude: -95.82 } });
+  assert.strictEqual(await p.evaluate(() => (document.permissionsPolicy || document.featurePolicy).allowsFeature('geolocation')), false, 'fixture: policy header in effect');
+  let m = await askBy(p); assert(/switched off for this page by the site/.test(m) && !/declined/.test(m), 'policy-blocked message: ' + m); assert.strictEqual(await p.evaluate(() => window.__geo), 0, 'geolocation API not called when the site policy forbids it'); assert.deepStrictEqual(p.third, []); assert.strictEqual(await p.evaluate(() => !!__dir2.S.user), false);
+  assert((await p.$$eval('[data-hook=list] .pc', e => e.length)) === 10, 'list still works'); await p.context().close();
+  // 12b. a route-specific policy that allows geolocation for this page only, the person allows it: used for list distances only, never reaches the map or any outside host
+  p = await withPolicy('camera=(), microphone=(), geolocation=(self), payment=()', { permissions: ['geolocation'], geolocation: { latitude: 29.7858, longitude: -95.8245 } });
+  await toMap(p); await p.click('[data-basemap-load]'); await p.waitForSelector('[data-hook=basemap][data-state=detailed],[data-hook=basemap][data-state=failed]', { timeout: 25000 }); const tilesBefore = p.tiles.length, view0 = await p.evaluate(() => JSON.stringify(__dir2.map.ml ? [__dir2.map.ml.getCenter(), __dir2.map.ml.getZoom()] : null));
+  m = await askBy(p); assert(/this tab only/.test(m) && /not drawn on the map/.test(m), 'allowed message: ' + m); assert.strictEqual(await p.evaluate(() => window.__geo), 1); await p.waitForTimeout(600);
+  assert.strictEqual(p.tiles.length, tilesBefore, 'no map request after location'); assert.strictEqual(await p.evaluate(() => JSON.stringify(__dir2.map.ml ? [__dir2.map.ml.getCenter(), __dir2.map.ml.getZoom()] : null)), view0, 'map view unchanged'); assert.strictEqual(await p.evaluate(() => document.querySelectorAll('.mm-user,.maplibregl-user-location-dot').length), 0);
+  const leaked = await p.evaluate(() => JSON.stringify([...performance.getEntriesByType('resource')].map(e => e.name))); assert(!/29\.78|95\.82/.test(leaked), 'coordinates appear in no request URL'); assert(p.third.every(h => h.startsWith('tiles.openfreemap.org')), 'only the activated map host: ' + p.third.join()); await p.context().close();
+  // 12c. the policy allows it but the person declines: truthful message, list and map unchanged
+  p = await withPolicy('geolocation=(self)', {}); await p.context().grantPermissions([]); await p.addInitScript(() => { navigator.geolocation.getCurrentPosition = function (ok, err) { setTimeout(() => err({ code: 1, message: 'denied' }), 20); }; });
+  await p.reload(); await p.waitForSelector('[data-ready]'); m = await askBy(p); assert(/permission was declined/.test(m), 'declined message: ' + m); assert((await p.$$eval('[data-hook=list] .pc', e => e.length)) === 10); assert.deepStrictEqual(p.errs, []); await p.context().close();
+  // 12d. the emergency guide's location button follows the same rule
+  p = await withPolicy('geolocation=()', { permissions: ['geolocation'], geolocation: { latitude: 29.78, longitude: -95.82 } });
+  await p.click('[data-hook=emergency] >> nth=0'); await p.waitForSelector('dialog[open]'); await p.click('dialog [data-em-body] >> text=My pet is injured'); await p.click('dialog [data-em-body] >> text=Dog'); await p.click('dialog [data-em-body] >> text=Use my location'); await p.waitForTimeout(500);
+  m = await p.textContent('dialog .em-msg'); assert(/switched off for this page/.test(m), 'guide policy message: ' + m); assert.strictEqual(await p.evaluate(() => window.__geo), 0); await p.context().close();
+  ok('location: blocked by site policy is reported as such and never calls the API; allowed use stays in the tab (no map move, no request, no coordinates in URLs); decline is described truthfully; keyboard operable');
+
+  // ---- 13. the route-specific header proposal: only the map route changes, nothing else on the site does, and the map page works under it
+  {
+  const curCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8')), prop = JSON.parse(fs.readFileSync(path.join(__dirname, 'proposed-vercel-headers.json'), 'utf8'));
+  const proposedCfg = { headers: [curCfg.headers[0]].concat(prop.headers) };
+  const hdrs = (cfg, pth) => { const out = {}; cfg.headers.filter(r => new RegExp('^' + r.source + '$').test(pth)).forEach(r => r.headers.forEach(h => { assert(!(h.key in out), 'two rules both set ' + h.key + ' for ' + pth); out[h.key] = h.value; })); return out; };
+  const MAPR = ['/prototypes/directory-2-preview', '/prototypes/directory-2-preview/', '/prototypes/directory-2-preview/index.html', '/prototypes/directory-2-preview/app.js'];
+  const OTHER = ['/', '/directory', '/animal-resources', '/privacy', '/contact', '/team', '/team/login', '/index.html', '/data/resource-directory.json', '/prototypes/directory-2', '/prototypes/directory-2-preview-copy', '/prototypes/directory-2-previews/x', '/x/prototypes/directory-2-preview'];
+  for (const pth of OTHER) assert.deepStrictEqual(hdrs(proposedCfg, pth), hdrs(curCfg, pth), 'unrelated path keeps today\u2019s headers byte for byte: ' + pth);
+  const gen = hdrs(curCfg, '/directory');
+  for (const pth of MAPR) { const h = hdrs(proposedCfg, pth); assert.deepStrictEqual(Object.keys(h).sort(), Object.keys(gen).sort());
+    for (const k of Object.keys(gen)) { if (k === 'Content-Security-Policy') assert.strictEqual(h[k], gen[k].replace("connect-src 'self';", "connect-src 'self' https://tiles.openfreemap.org;")); else if (k === 'Permissions-Policy') assert.strictEqual(h[k], gen[k].replace('geolocation=()', 'geolocation=(self)')); else assert.strictEqual(h[k], gen[k], k + ' unchanged on the map route'); }
+    assert(!/unsafe-eval|\*|data:.*connect/.test(h['Content-Security-Policy'].split('connect-src')[1].split(';')[0]), 'connect-src has no wildcard'); assert(/camera=\(\)/.test(h['Permissions-Policy']) && /microphone=\(\)/.test(h['Permissions-Policy']) && !/geolocation=\*/.test(h['Permissions-Policy'])); }
+  const mh = hdrs(proposedCfg, MAPR[2]);
+  const ctx13 = await b.newContext({ viewport: { width: 1280, height: 860 }, reducedMotion: 'reduce', permissions: ['geolocation'], geolocation: { latitude: 29.7858, longitude: -95.8245 } }), p13 = await ctx13.newPage(); const viol = [], hosts13 = new Set(); p13.errs = [];
+  p13.on('pageerror', e => p13.errs.push(e.message)); p13.on('request', r => { const u = new URL(r.url()); if (u.host !== '127.0.0.1:4195') hosts13.add(u.host); });
+  await p13.addInitScript(() => { window.__v = []; document.addEventListener('securitypolicyviolation', e => window.__v.push(e.violatedDirective + ' ' + e.blockedURI)); });
+  await p13.route('https://tiles.openfreemap.org/**', r => r.request().url().endsWith('/styles/positron') ? r.fulfill({ status: 200, contentType: 'application/json', body: STUB }) : r.fulfill({ status: 404, body: '' }));
+  await p13.route(/index\.html/, async r => { const res = await r.fetch(); await r.fulfill({ response: res, headers: Object.assign({}, res.headers(), { 'content-security-policy': mh['Content-Security-Policy'], 'permissions-policy': mh['Permissions-Policy'], 'x-frame-options': mh['X-Frame-Options'] }) }); });
+  await p13.goto(U('?view=list')); await p13.waitForSelector('[data-ready]'); await toMap(p13); await p13.click('[data-basemap-load]'); await p13.waitForSelector('[data-hook=basemap][data-state=detailed]', { timeout: 25000 });
+  const msg13 = await askBy(p13); assert(/this tab only/.test(msg13), 'location works on the map route: ' + msg13); assert.deepStrictEqual(await p13.evaluate(() => window.__v), [], 'no CSP violation'); assert.deepStrictEqual([...hosts13], ['tiles.openfreemap.org']); assert.deepStrictEqual(p13.errs, []); await ctx13.close();
+  ok('route-specific headers: 4 map-route paths differ from the site-wide headers only by connect-src (+ tiles.openfreemap.org) and geolocation=(self); 13 other paths (home, directory, privacy, /team, look-alike paths) keep identical headers; no path gets two values for one header; the map page loads under them with zero violations and location works');
+  }
+
   // ---- 9. WebKit: activation, plain map and list work
-  const wk = await webkit.launch(); for (const W of [1280, 390]) { p = await open(wk, W, '?view=list', { allowErr: /./ }); await toMap(p); assert.deepStrictEqual(p.third, []); assert((await pinIds(p)).length === 19); await p.click('[data-basemap-load]'); await p.waitForSelector('[data-hook=basemap][data-state=detailed],[data-hook=basemap][data-state=failed]', { timeout: 25000 }); assert((await pinIds(p)).length === 19); assert((await p.$$eval('[data-hook=list] .pc', e => e.length)) === 10); await p.context().close(); } await wk.close();
-  ok('WebKit 1280 and 390: map view contacts nobody until activation; after activation the map or the plain fallback shows all 19 pins and the list');
+  const wk = await webkit.launch().catch(e => { console.log('SKIP webkit (cannot launch here): ' + String(e.message).split('\n')[0]); return null; }); if (wk) for (const W of [1280, 390]) { p = await open(wk, W, '?view=list', { allowErr: /./ }); await toMap(p); assert.deepStrictEqual(p.third, []); assert((await pinIds(p)).length === 19); await p.click('[data-basemap-load]'); await p.waitForSelector('[data-hook=basemap][data-state=detailed],[data-hook=basemap][data-state=failed]', { timeout: 25000 }); assert((await pinIds(p)).length === 19); assert((await p.$$eval('[data-hook=list] .pc', e => e.length)) === 10); await p.context().close(); } if (wk) await wk.close();
+  ok(!wk ? 'WebKit skipped (not installed); Chromium checks ran' : 'WebKit 1280 and 390: map view contacts nobody until activation; after activation the map or the plain fallback shows all 19 pins and the list');
   await b.close(); console.log('\n' + n + ' check groups passed');
 })().catch(e => { console.error('FAIL', e.stack || e); process.exit(1); });

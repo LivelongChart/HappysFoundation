@@ -80,10 +80,20 @@
         else msg = 'We do not recognise that place. Try a Greater Houston city or ZIP.'; }
       S.place = p; if (map) map.setPlace(p && p.ll ? { lat: p.ll[0], lon: p.ll[1] } : null); H('locmsg') && (H('locmsg').textContent = msg);
     }
+    /* Device location is optional and stays in this tab. One helper for both entry points. It tells three situations apart so the message is true:
+       the browser has no geolocation, the site's own Permissions-Policy header forbids it (the person never got a prompt), or the person declined. */
+    function policyApi() { return document.permissionsPolicy || document.featurePolicy || null; }
+    function locationBlockedBySite() { try { var pp = policyApi(); return !!(pp && pp.allowsFeature && !pp.allowsFeature('geolocation')); } catch (e) { return false; } }
+    function askLocation(msg, ok, failText) {
+      if (!navigator.geolocation) { msg.textContent = 'This browser cannot share your location. Enter a city or ZIP instead.'; return; }
+      if (locationBlockedBySite()) { msg.textContent = 'Location is switched off for this page by the site\u2019s security settings, so your browser was not asked. Enter a city or ZIP instead.'; return; }
+      msg.textContent = 'Asking your browser for permission\u2026';
+      navigator.geolocation.getCurrentPosition(ok, function (e) { msg.textContent = e && e.code === 1 ? (policyApi() ? 'Location permission was declined. Enter a city or ZIP instead.' : 'Location was not shared: it was declined, or this page does not allow it. Enter a city or ZIP instead.') : failText; }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 0 });
+    }
+
     function useLocation() {
-      var msg = H('locmsg'); if (!navigator.geolocation) { msg.textContent = 'This browser cannot share your location.'; return; }
-      msg.textContent = 'Asking your browser for permission…';
-      navigator.geolocation.getCurrentPosition(function (p) { S.user = { lat: p.coords.latitude, lon: p.coords.longitude }; S.place = null; S.zip = ''; S.loc = ''; locIn.value = 'Near me (this visit only)'; msg.textContent = 'Using your location in this tab only. It is not stored and this page does not send it anywhere. It is used only for straight-line distances in the list, and it is not drawn on the map or used to centre it, so map requests cannot reveal it. Distances use approximate pin positions.'; if (map) map.setPlace(null); run(false); live.textContent = 'Distances from your location are shown in the list.'; }, function (e) { msg.textContent = e.code === 1 ? 'Location permission was declined. Enter a city or ZIP instead.' : 'Your location could not be read. Enter a city or ZIP instead.'; }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 0 });
+      var msg = H('locmsg');
+      askLocation(msg, function (p) { S.user = { lat: p.coords.latitude, lon: p.coords.longitude }; S.place = null; S.zip = ''; S.loc = ''; locIn.value = 'Near me (this visit only)'; msg.textContent = 'Using your location in this tab only. It is not stored and this page does not send it anywhere. It is used only for straight-line distances in the list, and it is not drawn on the map or used to centre it, so map requests cannot reveal it. Distances use approximate pin positions.'; if (map) map.setPlace(null); run(false); live.textContent = 'Distances from your location are shown in the list.'; }, 'Your location could not be read. Enter a city or ZIP instead.');
     }
 
     /* ---------- chips, advanced filters ---------- */
@@ -209,7 +219,7 @@
       function back(f) { var b = el('button', { type: 'button', class: 'btn-ghost' }, '← Back'); b.addEventListener('click', f); body.appendChild(b); }
       function s3() { head('Where are you? (optional)'); var inp = el('input', { type: 'text', id: 'em-loc', placeholder: 'City or ZIP, e.g. Katy or 77494', autocomplete: 'off', 'aria-label': 'City or ZIP' }); var w = el('div', { class: 'em-loc' }); w.appendChild(inp); body.appendChild(w); var row = el('div', { class: 'em-row' }); var go = el('button', { type: 'button', class: 'btn-primary' }, 'Show emergency options'); var me = el('button', { type: 'button', class: 'btn-ghost' }, 'Use my location'); var sk = el('button', { type: 'button', class: 'btn-ghost' }, 'Skip: show the whole area'); row.appendChild(go); row.appendChild(me); row.appendChild(sk); body.appendChild(row); var msg = el('p', { class: 'em-msg', role: 'status' }); body.appendChild(msg); back(st.what === 'report' ? s1 : s2);
         go.addEventListener('click', function () { var p = G.place(inp.value); results(inp.value.trim(), p && p.kind === 'city' ? p : p && p.kind === 'zip' ? p : p && p.kind === 'address' && p.name ? { kind: 'city', name: p.name } : null, msg); }); sk.addEventListener('click', function () { results('', null); }); inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go.click(); });
-        me.addEventListener('click', function () { if (!navigator.geolocation) { msg.textContent = 'This browser cannot share your location.'; return; } msg.textContent = 'Asking your browser for permission…'; navigator.geolocation.getCurrentPosition(function (p) { S.user = { lat: p.coords.latitude, lon: p.coords.longitude }; results('', null, null, true); }, function () { msg.textContent = 'Location was not shared. Enter a city or ZIP, or skip.'; }, { timeout: 8000, maximumAge: 0 }); }); }
+        me.addEventListener('click', function () { askLocation(msg, function (p) { S.user = { lat: p.coords.latitude, lon: p.coords.longitude }; results('', null, null, true); }, 'Location was not shared. Enter a city or ZIP, or skip.'); }); }
       function section(title, sub, items, cls) { var s = el('section', { class: 'em-sec ' + (cls || '') }); s.appendChild(el('h3', null, title)); if (sub) s.appendChild(el('p', { class: 'em-sub' }, sub)); if (!items.length) s.appendChild(el('p', { class: 'em-none' }, 'No verified listing in this directory matches. This does not mean none exists: call a veterinary hospital directly.')); items.forEach(function (x) { s.appendChild(card(x, { compact: true, noMap: true })); }); body.appendChild(s); }
       function q(text, place, zip) { var o = { query: (text + (place && place.kind === 'city' ? ' ' + place.name : '')).trim() }; if (zip) o.zip = zip; return E.search(current(), o); }
       var HOSP = { hospital_24_7: 1, emergency_hospital: 1, on_call_emergency: 1, emergency_limited_hours: 1 };

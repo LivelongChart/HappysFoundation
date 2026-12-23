@@ -39,7 +39,10 @@ jobs:
           mkdir -p "$diagnostics"
           python3 -u scripts/serve-local.py --host 127.0.0.1 --port 4173 > "$diagnostics/preview.log" 2>&1 &
           preview_pid=$!
-          trap 'kill "$preview_pid" 2>/dev/null || true; wait "$preview_pid" 2>/dev/null || true' EXIT
+          # Second local server on its own port for the Directory 2.0 map preview tests (they use fixed port 4195 and make no outside requests).
+          python3 -u scripts/serve-local.py --host 127.0.0.1 --port 4195 > "$diagnostics/preview-4195.log" 2>&1 &
+          map_pid=$!
+          trap 'kill "$preview_pid" "$map_pid" 2>/dev/null || true; wait "$preview_pid" "$map_pid" 2>/dev/null || true' EXIT
 
           for attempt in {1..30}; do
             kill -0 "$preview_pid" 2>/dev/null || exit 1
@@ -58,6 +61,17 @@ jobs:
                 node "tests/public-site/$suite.cjs" "$PW" 2>&1 | tee "$diagnostics/$suite-browser.log"
               done
               node scripts/directory-static-safe.cjs --check 2>&1 | tee "$diagnostics/static-fallback.log"
+              # Directory 2.0 map phase: coordinate schema and importer rules, then the map preview's safety, privacy, accessibility, layout and synchronization checks.
+              for suite in directory-geo-import directory-geo-schema directory-geo-batch1; do
+                node "tests/public-site/$suite.cjs" 2>&1 | tee "$diagnostics/$suite.log"
+              done
+              for attempt in {1..30}; do
+                kill -0 "$map_pid" 2>/dev/null || exit 1
+                curl --noproxy '*' --fail --silent --max-time 1 http://127.0.0.1:4195/ > /dev/null && break
+                sleep 1
+              done
+              node prototypes/directory-2-preview/test.cjs "$PW" 2>&1 | tee "$diagnostics/map-preview.log"
+              node prototypes/directory-2-preview/test-safety.cjs "$PW" 2>&1 | tee "$diagnostics/map-preview-safety.log"
               { echo '### Directory suites'; echo 'All directory suites passed. Skipped browser engines (not failures):'; grep -h '^SKIP' "$diagnostics"/*.log | sort -u | sed 's/^/- /' || true; echo '- release-checks and security-headers report their own skipped tests in their logs.'; } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
               # Header, CSP and framing checks emulate vercel.json locally; the real Vercel response is checked on the preview deployment.
               BASE_PORT=4181 NEW_PORT=4182 node tests/public-site/security-headers.cjs tests/public-site/node_modules/playwright . . "$diagnostics/shots" 2>&1 | tee "$diagnostics/security-headers.log"
@@ -75,6 +89,7 @@ jobs:
           name: public-site-failure
           path: |
             ${{ runner.temp }}/public-site-diagnostics/preview.log
+            ${{ runner.temp }}/public-site-diagnostics/preview-4195.log
             ${{ runner.temp }}/public-site-diagnostics/regression.log
             ${{ runner.temp }}/public-site-diagnostics/safety-privacy.log
             ${{ runner.temp }}/public-site-diagnostics/release-checks.log
