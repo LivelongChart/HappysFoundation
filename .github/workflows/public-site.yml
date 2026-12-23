@@ -62,7 +62,7 @@ jobs:
               done
               node scripts/directory-static-safe.cjs --check 2>&1 | tee "$diagnostics/static-fallback.log"
               # Directory 2.0 map phase: coordinate schema and importer rules, then the map preview's safety, privacy, accessibility, layout and synchronization checks.
-              for suite in directory-geo-import directory-geo-schema directory-geo-batch1 directory-geo-safety; do
+              for suite in directory-geo-import directory-geo-schema directory-geo-batch1 directory-geo-safety directory-geo-identity; do
                 node "tests/public-site/$suite.cjs" 2>&1 | tee "$diagnostics/$suite.log"
               done
               for attempt in {1..30}; do
