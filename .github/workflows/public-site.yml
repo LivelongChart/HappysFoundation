@@ -51,7 +51,7 @@ jobs:
               # Directory release suites (T-077): routing, expiry and rollover, jurisdiction, species and emergency restrictions, privacy, promotion, importer and browser behavior.
               # Any failure fails this required check. Browser engines that cannot start here print "SKIP <engine>" and are listed in the job summary; Chromium must run.
               PW="$PWD/tests/public-site/node_modules/playwright"
-              for suite in directory-release directory-promotion directory-classes directory-qa-fixes directory-qa-exhaustive directory-qa-jurisdiction; do
+              for suite in directory-release directory-promotion directory-classes directory-qa-fixes directory-qa-exhaustive directory-qa-jurisdiction directory-static-parity; do
                 node "tests/public-site/$suite.cjs" 2>&1 | tee "$diagnostics/$suite.log"
               done
               for suite in directory-release directory-phase2 directory-qa-browser directory-privacy directory-accessibility; do
