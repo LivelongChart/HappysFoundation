@@ -15,7 +15,7 @@
 
   function notes(out) { /* the same cautionary wording as the live directory */
     var m = [], a = function (s) { m.push(s); }, sp = out.species ? cap(out.species) : '';
-    if (out.nearby) a(out.nearby.total ? pl(out.nearby.total, 'verified listing') + ' outside ' + out.nearby.place + ' ' + (out.nearby.total === 1 ? 'is' : 'are') + ' shown below, labelled. Call first to confirm they can help from where you are.' : 'No verified listing outside ' + out.nearby.place + ' matches either.');
+    if (out.nearby) a(out.nearby.total ? pl(out.nearby.total, 'verified listing') + ' outside ' + out.nearby.place + ' ' + (out.nearby.total === 1 ? 'is' : 'are') + ' shown in the list, labelled. Call first to confirm they can help from where you are.' : 'No verified listing outside ' + out.nearby.place + ' matches either.');
     if (out.notes.indexOf('place-not-listed') > -1) a('No verified listing in this directory mentions ' + out.place + ' yet, so none are shown as local. That does not mean no service exists there.');
     if (out.farPlace) a('This directory covers the Greater Houston area; it has no listings for ' + cap(out.farPlace) + '.');
     if (out.zipIgnored) a('ZIP matching needs verified location data that is not published yet, so the ZIP was not used to filter.');
@@ -28,9 +28,9 @@
     if (out.staleWithheld) a(pl(out.staleWithheld, 'contact') + (out.staleWithheld === 1 ? ' is' : ' are') + ' not shown as a recommended route because availability was not verified recently. Search by name to see it.');
     else if (out.notes.indexOf('no-exact-emergency') > -1) a('No emergency listing matches every part of your search, and none were added automatically. Remove a filter, or call a hospital directly.');
     if (out.notes.indexOf('municipal-confirm-limits') > -1) a('Animal control is local: confirm that the animal is inside the city limits of ' + (out.place || 'the place you named') + ' before you call. Only that place\u2019s own agency is shown; nothing is taken from a postal city, a ZIP code or a nearby office.');
-    if (out.notes.indexOf('municipal-unconfirmed') > -1) a('This directory has not confirmed which agency answers animal-control calls for ' + (out.place || 'that place') + ', so none is shown. Confirm the city limits of the address and contact that city directly.');
+    if (out.notes.indexOf('municipal-unconfirmed') > -1) a('This directory has not confirmed which agency answers animal-control calls for ' + (out.place || 'that place') + ', so none is shown. Confirm whether your address falls under city or county jurisdiction, then contact the appropriate animal-control agency.');
     if (out.notes.indexOf('municipal-filters-ignored') > -1) a('Your service, animal and place filters were not used for this animal-control answer. Clear the filters to search other kinds of help.');
-    if (out.notes.indexOf('municipal-place-needed') > -1) a('Animal control is local to each city. Add the city name to your search to see that city\u2019s own agency.');
+    if (out.notes.indexOf('municipal-place-needed') > -1) a('Animal control is handled locally. Add your city to your search to see the agency this directory lists for it, or confirm whether your address falls under city or county jurisdiction.');
     if (out.notes.indexOf('emergency-zip') > -1) a('Emergency hospitals are shown across the area, with any in ZIP ' + out.zip + ' first, because an emergency hospital may be in a nearby ZIP.');
     return m;
   }
@@ -167,12 +167,12 @@
     /* What to do next when nothing in the directory matches. Municipal (animal control) searches point to the official city route and never to a veterinary hospital; veterinary advice appears only for medical or emergency searches. */
     function adviceFor(out) {
       var alts = (out.alternatives || []).length, muni = out.route === 'municipal';
-      if (muni) return out.notes.indexOf('municipal-place-needed') > -1 ? 'Animal control is local to each city. Add the city name to your search to see that city\u2019s own agency.' + (alts ? ' Official routes are listed below.' : '') : alts ? 'Use the official route below: animal control is local to each city, so confirm which agency covers the address.' : 'This directory has not confirmed which agency answers animal-control calls for ' + (out.place || 'that place') + '. Confirm the city limits of the address and contact that city directly.';
+      if (muni) return out.notes.indexOf('municipal-place-needed') > -1 ? 'Animal control is handled locally. Add your city to your search to see the agency this directory lists for it, or confirm whether your address falls under city or county jurisdiction.' + (alts ? ' Use the official ' + (alts === 1 ? 'link' : 'links') + ' for your area.' : '') : alts ? 'Use the official ' + (alts === 1 ? 'link' : 'links') + ' for your area. Animal control is local, so confirm which agency covers your address.' : 'This directory has not confirmed which agency answers animal-control calls for ' + (out.place || 'that place') + '. Confirm whether your address falls under city or county jurisdiction, then contact the appropriate animal-control agency.';
       var medical = !!out.emergency || S.cats.some(function (c) { return c === 'emergency' || c === 'urgent' || c === 'poison'; });
-      return 'This does not mean no service exists. ' + (medical ? 'Loosen a filter, or call a veterinary hospital directly.' : 'Loosen a filter or shorten the search.') + (alts ? ' Official routes are listed below.' : '');
+      return 'This does not mean no service exists. ' + (medical ? 'Loosen a filter, or call a veterinary hospital directly.' : 'Loosen a filter or shorten the search.') + (alts ? ' Official routes are listed with the results.' : '');
     }
     function describe(out, res, nb, hs, onMap) {
-      var place = out.nearby && out.nearby.place, alts = (out.alternatives || []).length, s = [], altTxt = alts ? pl(alts, 'official link') + ' available below' : '';
+      var place = out.nearby && out.nearby.place, alts = (out.alternatives || []).length, s = [], altTxt = alts ? pl(alts, 'official link') + ' available' : '';
       var phones = hs.length && hs.every(function (h) { var r = h.item.record || h.item; return r.phones && r.phones.length; }), label = phones ? 'phone contact' : 'emergency or phone contact';
       if (!res.length && !nb.length && hs.length) {
         s.push(pl(hs.length, label) + ' available.'); s.push(hs.length === 1 ? 'It has no map pin.' : hs.length === 2 ? 'Neither has a map pin.' : 'None has a map pin.'); if (altTxt) s.push(altTxt.charAt(0).toUpperCase() + altTxt.slice(1) + '.'); return s.join(' ');

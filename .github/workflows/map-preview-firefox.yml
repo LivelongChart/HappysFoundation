@@ -51,6 +51,8 @@ jobs:
           node prototypes/directory-2-preview/test-a11y-mobile.cjs "$PW" 2>&1 | tee "$diagnostics/a11y-mobile.log"
           grep -q 'engines run: .*firefox' "$diagnostics/a11y-mobile.log" || { echo 'Firefox did not run; failing so this is not reported as a pass.' >&2; exit 1; }
           ENGINE=firefox node prototypes/directory-2-preview/test-qa-findings.cjs "$PW" 2>&1 | tee "$diagnostics/qa-findings-firefox.log"
+          ENGINE=firefox node prototypes/directory-2-preview/test-final-inspection.cjs "$PW" 2>&1 | tee "$diagnostics/final-inspection-firefox.log"
+          grep -q "^engine: firefox" "$diagnostics/final-inspection-firefox.log"
 
       - name: Upload failure diagnostics
         if: failure()
