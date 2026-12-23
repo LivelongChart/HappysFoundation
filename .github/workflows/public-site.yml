@@ -72,6 +72,7 @@ jobs:
               done
               node prototypes/directory-2-preview/test.cjs "$PW" 2>&1 | tee "$diagnostics/map-preview.log"
               node prototypes/directory-2-preview/test-safety.cjs "$PW" 2>&1 | tee "$diagnostics/map-preview-safety.log"
+              node prototypes/directory-2-preview/test-qa-findings.cjs "$PW" 2>&1 | tee "$diagnostics/map-preview-qa-findings.log"
               { echo '### Directory suites'; echo 'All directory suites passed. Skipped browser engines (not failures):'; grep -h '^SKIP' "$diagnostics"/*.log | sort -u | sed 's/^/- /' || true; echo '- release-checks and security-headers report their own skipped tests in their logs.'; } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
               # Header, CSP and framing checks emulate vercel.json locally; the real Vercel response is checked on the preview deployment.
               BASE_PORT=4181 NEW_PORT=4182 node tests/public-site/security-headers.cjs tests/public-site/node_modules/playwright . . "$diagnostics/shots" 2>&1 | tee "$diagnostics/security-headers.log"
