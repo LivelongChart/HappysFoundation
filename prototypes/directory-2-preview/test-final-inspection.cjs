@@ -11,7 +11,7 @@ const BATTERY = [['poison control', ''], ['dog emergency', ''], ['cat emergency'
 const VET = /veterinary hospital/i, POS = /\b(below|above)\b/i;
 let n = 0, failed = 0; const ok = m => { n++; console.log('ok ' + n + ' - ' + m); };
 (async () => {
-  let b; try { b = await PW[ENGINE].launch(ENGINE === 'chromium' ? { args: ARGS } : {}); } catch (e) { console.log('SKIP ' + ENGINE + ': cannot launch here'); process.exit(0); }
+  let b; try { b = await PW[ENGINE].launch(ENGINE === 'chromium' ? { args: ARGS } : {}); } catch (e) { console.log('FAIL engine ' + ENGINE + ' could not launch, so NO checks ran: ' + String(e.message).split('\n')[0]); process.exit(2); }
   console.log('engine: ' + ENGINE); const problems = [], seen = { links: new Set(), tel: new Set() }; let panels = 0;
   for (const mapped of [false, true]) {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' }), p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
@@ -51,5 +51,5 @@ let n = 0, failed = 0; const ok = m => { n++; console.log('ok ' + n + ' - ' + m)
   assert.deepStrictEqual(bad.map(r => r.id), [], 'records with a non-https website'); assert.deepStrictEqual(dup, [], 'duplicate ids'); assert.strictEqual(data.length, 141); ok('data: 141 unique records, every website is an absolute https URL');
   // local links in the prototype bar resolve
   const ctx = await b.newContext(), p = await ctx.newPage(); await p.goto(U('?view=list')); await p.waitForSelector('[data-ready]'); const hrefs = await p.$$eval('.proto-bar a', e => e.map(a => a.href)); for (const h of hrefs) { const res = await ctx.request.get(h); assert(res.ok(), 'prototype bar link works: ' + h + ' -> ' + res.status()); } await ctx.close(); ok('prototype bar links resolve (' + hrefs.length + ')');
-  await b.close(); console.log('\n' + n + ' check groups passed, ' + failed + ' failed'); if (failed) process.exit(1);
+  await b.close(); console.log('\n' + n + ' check groups passed, ' + failed + ' failed, expected 3'); if (failed || n !== 3) { console.log('FAIL: a group that does not run is not a pass'); process.exit(1); }
 })().catch(e => { console.error('FAIL', e.stack || e); process.exit(1); });

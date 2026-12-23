@@ -64,3 +64,7 @@ All 18 emergency hospital and urgent-care records lapse after 2027-01-19 and 12 
 ## 8. Blockers versus optional improvements (summary)
 BLOCKERS: real-device and screen-reader checks; decisions 1-4 and 8; privacy text and header change reviewed on a real preview; independent review of the carried engine and geo-tooling diff; final route and prototype-label removal; emergency renewal before 2027-01-19 for the emergency features to stay useful.
 OPTIONAL: Firefox/Safari desktop manual pass; whole-page contrast audit; zoom and forced-colors checks; making pin clusters easier on a phone-width map; adding a CI WebKit run.
+
+
+## Test integrity note (T-079 follow-up)
+A browser engine that cannot launch now fails the single-engine map tests (exit 2) instead of printing SKIP. A run only counts if its engine line and full group count (7 on Chromium, 6 on WebKit and Firefox) are present. Automated results only; no pin has been checked by a person.
