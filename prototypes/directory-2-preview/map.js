@@ -12,7 +12,7 @@
   function ilon(x, z) { return x / (256 * Math.pow(2, z)) * 360 - 180; }
   function ilat(y, z) { var n = Math.PI - 2 * Math.PI * y / (256 * Math.pow(2, z)); return 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n))); }
   var GLYPH = { emergency: 'E', urgent: 'U', poison: 'P', wildlife: 'W', reporting: 'R', other: '' };
-  var PREC = { street: 'approximate street-level location' };
+  var PREC = { street: 'approximate street location · entrance unverified' };
   function reduced() { return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches); }
   /* Shared marker layer: clustering on screen distance, selection, hover, user and searched-place dots. Needs xy(lat, lon), size(), level(), atMax(), zoomTo(pins). */
   var Pins = {

@@ -37,7 +37,7 @@
     var S = { q: q.get('q') || '', cats: (q.get('cat') || '').split(',').filter(Boolean), species: q.get('animal') || 'all', loc: q.get('loc') || '', place: null, user: null, info: q.get('info') !== '0', shown: PAGE, sel: null, view: q.get('view') === 'list' ? 'list' : 'map', showUnconf: false, mappedOnly: q.get('mapped') === '1' };
     var built, records, pinById = {}, map = null, last = null;
     var CFG = { forceFallback: q.get('map') === 'plain' }, PREC = {}, geoMeta = null, refMeta = null, mapMode = '', lastMapped = [];
-    var PREC_TEXT = 'Approximate street-level position, computed from the published address (US Census address-range interpolation). It is not a rooftop or entrance position. Confirm the address with the organization before you travel.';
+    var PREC_TEXT = 'Approximate street location · entrance unverified. Position computed from the published address (US Census address-range interpolation). It is not a rooftop or entrance position. Confirm the address with the organization before you travel.';
     function validGeo(g) { return g && isFinite(g.lat) && isFinite(g.lon) && Math.abs(g.lat) <= 90 && Math.abs(g.lon) <= 180; }
     /* A pin comes only from a reviewed, valid `geo` ({lat, lon}) on the record, and never for information-only listings. There are no placeholder or demonstration positions. */
     function geoOf(r) { if (!r.information_only && validGeo(r.geo)) return { lat: r.geo.lat, lon: r.geo.lon, precision: PREC[r.id] || 'street' }; return null; }
@@ -114,7 +114,7 @@
       var meta = [r.city || r.service_area, r.species && r.species.length && !r.information_only ? r.species.map(cap).join(', ') : ''].filter(Boolean).join(' · '); if (meta) c.appendChild(el('p', { class: 'pc-meta' }, meta));
       c.appendChild(el('p', { class: 'pc-sum' }, r.information_only ? r.summary : (r.summary || '')));
       var emerg = ['emergency', 'urgent', 'poison', 'reporting'].indexOf(k[1]) > -1 || /wildlife/.test(k[1]) && r.emergency_gate;
-      if (pinFor(r)) c.appendChild(el('p', { class: 'pc-map' }, 'Map: approximate street-level position'));
+      if (pinFor(r)) c.appendChild(el('p', { class: 'pc-map' }, 'Map: approximate street location · entrance unverified'));
       if (r.hours) c.appendChild(el('p', { class: 'pc-hours' }, 'Hours as published: ' + r.hours + (r.emergency_verified_on ? ' (last verified ' + fmt(r.emergency_verified_on) + ')' : '')));
       if (emerg) c.appendChild(el('p', { class: 'pc-warn' }, 'This page cannot check whether it is open or accepting animals right now. Call before you travel.'));
       var pin = pinFor(r), act = el('div', { class: 'pc-act' });
@@ -218,9 +218,9 @@
     Promise.all([getJson('../../data/resource-directory.json'), getJson('geo-batch1.json').catch(function () { return null; }), G.load('geo-reference.json')]).then(function (trio) {
       var d = trio[0], gb = trio[1], mapped0 = 0; refMeta = trio[2];
       /* Reviewed coordinates are merged in memory for this preview only. The published directory file is not changed. Information-only records never receive one. */
-      if (gb && gb.geo) { geoMeta = gb.meta; d.records.forEach(function (r) { var g = gb.geo[r.id]; if (g && !r.information_only && validGeo(g)) { r.geo = { lat: g.lat, lon: g.lon }; PREC[r.id] = g.precision || 'street'; mapped0++; } }); }
+      if (gb && gb.geo) { geoMeta = gb.meta; d.records.forEach(function (r) { var g = gb.geo[r.id]; if (g && !r.information_only && validGeo(g)) { r.geo = { lat: g.lat, lon: g.lon, precision: 'street', source: 'address_geocoded', reviewed_on: (gb.meta && gb.meta.reviewed_on) || '2026-12-22', navigation: false }; PREC[r.id] = 'street'; mapped0++; } }); }
       records = d.records; built = E.build(records, { preview: true }); var mh = H('map');
-      var gn = H('geonote'); if (gn) gn.textContent = mapped0 ? 'Map pins: approximate street-level positions (US Census) for ' + mapped0 + ' of ' + records.length + ' listings, not rooftop or entrance positions. Every listing is in the list. Preview data, not published.' : 'No reviewed map positions are loaded, so every listing is in the list.';
+      var gn = H('geonote'); if (gn) gn.textContent = mapped0 ? 'Map pins: approximate street locations, entrance unverified (US Census) for ' + mapped0 + ' of ' + records.length + ' listings, not rooftop or entrance positions. Every listing is in the list. Preview data, not published.' : 'No reviewed map positions are loaded, so every listing is in the list.';
       buildChips(); buildAdv(); search.value = S.q; if (S.loc) setLoc(S.loc); locIn.value = S.loc;
       suggest(search, sugItems, function (it) { apply(it.act); }, V + '-ac-q'); suggest(locIn, locItems, function (it) { apply(it.act); }, V + '-ac-l');
       H('searchform').addEventListener('submit', function (e) { e.preventDefault(); S.q = search.value; setLoc(locIn.value === 'Near me (this visit only)' ? '' : locIn.value); if (locIn.value === 'Near me (this visit only)') { setLoc(''); locIn.value = ''; } S.shown = PAGE; S.sel = null; run(true); });

@@ -108,6 +108,19 @@
   function tokens(s) { return fold(s).replace(/[^a-z0-9/_\- ]+/g, ' ').split(/\s+/).filter(Boolean); }
   function normalizeZip(z) { var m = String(z == null ? '' : z).match(/\b(\d{5})(?:-\d{4})?\b/); return m ? m[1] : ''; }
   function inCoverageZip(z) { return /^77[0-5]\d\d$/.test(z); }
+  /* A published position says how precise it is, where it came from, when it was reviewed and whether it may be used for directions. Directions are never offered from an approximate (street) position. */
+  var GEO_PRECISION = { street: 1, address: 1, rooftop: 1, entrance: 1 }, GEO_SOURCE = { address_geocoded: 1, site_map: 1, field_verified: 1 };
+  function geoProblems(g) {
+    var w = [];
+    if (!g || typeof g !== 'object' || !isFinite(g.lat) || !isFinite(g.lon) || Math.abs(g.lat) > 90 || Math.abs(g.lon) > 180) return ['geo is not a valid {lat, lon}'];
+    if (!GEO_PRECISION[g.precision]) w.push('geo has no valid precision (street, address, rooftop or entrance)');
+    if (!GEO_SOURCE[g.source]) w.push('geo has no valid source');
+    if (typeof g.reviewed_on !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(g.reviewed_on) || isNaN(new Date(g.reviewed_on + 'T00:00:00Z').getTime())) w.push('geo has no valid review date');
+    if (typeof g.navigation !== 'boolean') w.push('geo.navigation must be true or false');
+    if (g.navigation === true && (g.precision === 'street' || !GEO_PRECISION[g.precision])) w.push('directions cannot be allowed from an approximate position');
+    return w;
+  }
+  function navigationAllowed(r) { return !!(r && r.geo && r.geo.navigation === true && r.geo.precision !== 'street' && GEO_PRECISION[r.geo.precision]); }
   function releaseCheck(r, allowSynthetic, preview) {
     var why = [];
     if (!r || typeof r !== 'object') return ['not a record'];
@@ -119,6 +132,7 @@
     if (r.confidence === 'unverified' || r.status === 'unverified') why.push('unverified');
     if (!r.name) why.push('missing name');
     if (!r.website && !arr(r.phones).length && !r.email) why.push('no public contact');
+    if (r.geo !== undefined && !allowSynthetic) why = why.concat(geoProblems(r.geo));
     /* An information-only listing is a name, a service description and an official link. Anything operational on it is a defect, so it fails closed. */
     var tg = arr(r.category_tags), infoTag = tg.indexOf('information_only') > -1;
     if (infoTag !== (r.information_only === true)) why.push('information_only flag and tag disagree');
@@ -289,6 +303,7 @@
   function safeUrl(u) { return /^https?:\/\/[^\s]+$/i.test(String(u || '')) ? String(u) : ''; }
   function directionsUrl(r) {
     if (!r || !r.street_address) return '';
+    if (r.geo && !navigationAllowed(r)) return ''; /* no directions from an approximate or unreviewed position */
     var q = [r.street_address, r.city, r.state || 'TX', r.zip].filter(Boolean).join(', ');
     return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
   }
@@ -487,6 +502,6 @@
   }
   function facets(records, o) { return build(records, o).facets; }
   function gate(records, o) { var b = build(records, o); return { ok: b.items.map(function (x) { return x.r; }), held: b.held }; }
-  var api = { houstonDay: todayIso, parseJurisdiction: parseJurisdiction, serviceKind: serviceKind, UMBRELLA: UMBRELLA, jurisdictionBound: jurisdictionBound, PLACES: PLACES, gateEmergency: gateEmergency, build: build, search: search, gate: gate, releaseCheck: releaseCheck, facets: facets, normalizeZip: normalizeZip, tokens: tokens, expand: expand, haversineMiles: haversineMiles, directionsUrl: directionsUrl, safeUrl: safeUrl, inCoverageZip: inCoverageZip, OFFICIAL_ALTERNATIVES: OFFICIAL_ALTERNATIVES, CATEGORY_GROUPS: CATEGORY_GROUPS };
+  var api = { navigationAllowed: navigationAllowed, geoProblems: geoProblems, houstonDay: todayIso, parseJurisdiction: parseJurisdiction, serviceKind: serviceKind, UMBRELLA: UMBRELLA, jurisdictionBound: jurisdictionBound, PLACES: PLACES, gateEmergency: gateEmergency, build: build, search: search, gate: gate, releaseCheck: releaseCheck, facets: facets, normalizeZip: normalizeZip, tokens: tokens, expand: expand, haversineMiles: haversineMiles, directionsUrl: directionsUrl, safeUrl: safeUrl, inCoverageZip: inCoverageZip, OFFICIAL_ALTERNATIVES: OFFICIAL_ALTERNATIVES, CATEGORY_GROUPS: CATEGORY_GROUPS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.HappysResourceEngine = api;
 })(typeof window !== 'undefined' ? window : this);

@@ -13,14 +13,14 @@
    - reviewer, reviewer_type (human | ai_assistant) and reviewed_on (not in the future, not older than 120 days) are required;
    - coordinates need at least 4 decimals, must lie in the Texas Gulf Coast area, and within 35 miles of the listed city (sanity check only);
    - two listings within 25 m of each other are held as a possible duplicate branch; a different existing geo is a conflict unless --replace.
-   Only the public {lat, lon} is written to the dataset, and ONLY the geo field of accepted records changes (checked before writing). Provenance (source, method,
+   Only the public geo {lat, lon, precision, source, reviewed_on, navigation} is written to the dataset (navigation is false unless navigation_approved = yes, which a street-precision or non-human review can never have), and ONLY the geo field of accepted records changes (checked before writing). Provenance (source, method,
    reviewer, date, geocoder) goes to the private ledger, which must be outside the repository, never to the public file. */
 const fs = require('fs'), path = require('path'), L = require('./directory-lib.cjs'), E = require('../resource-engine.js');
 const root = path.join(__dirname, '..'), args = process.argv.slice(2), opt = k => args.includes(k) ? args[args.indexOf(k) + 1] : '';
-const HEAD = ['id', 'lat', 'lon', 'precision', 'method', 'address_source_url', 'geocoder', 'public_address_confirmed', 'facility_not_residence', 'reviewer', 'reviewer_type', 'reviewed_on', 'notes'];
+const HEAD = ['id', 'lat', 'lon', 'precision', 'method', 'address_source_url', 'geocoder', 'public_address_confirmed', 'facility_not_residence', 'reviewer', 'reviewer_type', 'reviewed_on', 'notes', 'navigation_approved', 'intake_site_confirmed'];
 if (args.includes('--template')) { console.log(HEAD.join(',') + '\nGH-example-id,29.12345,-95.12345,rooftop,official_address_geocoded,https://example.org/contact,US Census Geocoder,yes,,Reviewer name,human,2026-12-22,"address as printed on the official contact page"'); process.exit(0); }
 const CITY = { houston: [29.7604, -95.3698], katy: [29.7858, -95.8245], cypress: [29.9691, -95.6972], conroe: [30.3119, -95.4561], spring: [30.0799, -95.4172], magnolia: [30.2096, -95.7508], pearland: [29.5636, -95.286], 'sugar land': [29.6197, -95.6349], friendswood: [29.5294, -95.201], waller: [30.0555, -95.9261], willis: [30.4247, -95.4797], 'league city': [29.5075, -95.0949], baytown: [29.7355, -94.9774], rosenberg: [29.5572, -95.8085], webster: [29.5377, -95.1183], kingwood: [30.0502, -95.1888], 'the woodlands': [30.1658, -95.4613], galveston: [29.3013, -94.7977], richmond: [29.5822, -95.7608], pasadena: [29.6911, -95.2091] };
-const BOX = { lat: [28.4, 31.1], lon: [-96.9, -94.2] }, METHODS = ['official_site_map', 'official_address_geocoded', 'field_verified'], PREC = ['rooftop', 'address', 'street'];
+const BOX = { lat: [28.4, 31.1], lon: [-96.9, -94.2] }, METHODS = ['official_site_map', 'official_address_geocoded', 'field_verified'], PREC = ['entrance', 'rooftop', 'address', 'street'], SOURCE = { official_site_map: 'site_map', official_address_geocoded: 'address_geocoded', field_verified: 'field_verified' };
 const mi = (a, b) => { const r = Math.PI / 180, R = 3958.8, x = Math.sin((b[0] - a[0]) * r / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin((b[1] - a[1]) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, '').toLowerCase(); } catch (e) { return ''; } };
 const decimals = s => { const m = String(s).trim().match(/\.(\d+)$/); return m ? m[1].length : 0; };
@@ -34,7 +34,9 @@ function evaluate(rows, data, o) {
       if (r.information_only) why.push('information-only-listing-has-no-location');
       if (r.statewide_route || k === 'helpline' || k === 'reporting_contact') why.push('national-or-reporting-route-has-no-location');
       if (!r.city) why.push('record-has-no-city');
-      if (t.some(x => /foster/.test(x)) && String(w.facility_not_residence).toLowerCase() !== 'yes') why.push('foster-based-listing-needs-facility_not_residence=yes');
+      if (t.some(x => /foster|wildlife_rehab|tnr_community|rescue/.test(x)) && String(w.facility_not_residence).toLowerCase() !== 'yes') why.push('foster-rescue-or-wildlife-listing-needs-facility_not_residence=yes');
+      if (t.some(x => /foster|wildlife_rehab|tnr_community|rescue/.test(x)) && String(w.intake_site_confirmed).toLowerCase() !== 'yes') why.push('intake-or-drop-off-site-needs-intake_site_confirmed=yes');
+      if (String(w.navigation_approved).toLowerCase() === 'yes' && (w.precision === 'street' || String(w.reviewer_type).toLowerCase() !== 'human')) why.push('directions-need-non-street-precision-and-a-human-reviewer');
       if (r.geo && (r.geo.lat !== lat || r.geo.lon !== lon) && !o.replace) why.push('conflict-existing-geo-use---replace-after-review');
     }
     if (String(w.public_address_confirmed).toLowerCase() !== 'yes') why.push('public_address_confirmed-must-be-yes');
@@ -64,7 +66,7 @@ if (require.main === module) {
   const text = fs.readFileSync(dataFile, 'utf8'), data = JSON.parse(text), res = evaluate(rows.map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v == null ? '' : String(v)]))), data, { replace: args.includes('--replace') });
   if (opt('--report-json')) fs.writeFileSync(opt('--report-json'), JSON.stringify({ accepted: res.good.map(a => ({ id: a.id, lat: a.lat, lon: a.lon, precision: a.row.precision, method: a.row.method })), held: res.held.map(a => ({ id: a.id, why: a.why })) }, null, 2));
   console.log('rows ' + rows.length + ': accepted ' + res.good.length + ', held ' + res.held.length); res.good.forEach(a => console.log('  OK    ' + a.id + ' (' + a.lat + ', ' + a.lon + ') ' + a.row.precision + ' via ' + a.row.method)); res.held.forEach(a => console.log('  HOLD  ' + a.id + ': ' + a.why.join('; ')));
-  const outRecords = data.records.map(r => { const a = res.good.find(x => x.id === r.id); return a ? Object.assign({}, r, { geo: { lat: a.lat, lon: a.lon } }) : r; });
+  const outRecords = data.records.map(r => { const a = res.good.find(x => x.id === r.id); return a ? Object.assign({}, r, { geo: { lat: a.lat, lon: a.lon, precision: a.row.precision, source: SOURCE[a.row.method], reviewed_on: a.row.reviewed_on, navigation: String(a.row.navigation_approved).toLowerCase() === 'yes' } }) : r; });
   data.records.forEach((r, i) => { const a = outRecords[i]; const x = Object.assign({}, r), y = Object.assign({}, a); delete x.geo; delete y.geo; if (JSON.stringify(x) !== JSON.stringify(y)) { console.error('internal error: more than geo changed for ' + r.id); process.exit(1); } });
   outRecords.forEach(r => { const f = E.releaseCheck(r, false, false); if (f.length) { console.error('release check failed for ' + r.id + ': ' + f.join('; ')); process.exit(1); } });
   const out = Object.assign({}, data, { records: outRecords }), target = path.resolve(opt('--out') || dataFile);
