@@ -540,7 +540,7 @@
       "org_type": "private_provider",
       "website": "https://veturgentcarehtx.com/",
       "category_tags": [
-        "emergency_vet_limited_hours"
+        "urgent_care_vet"
       ],
       "species": [
         "dog",
@@ -560,13 +560,13 @@
           "purpose": "clinic"
         }
       ],
-      "limitations": "Call or check the official site before traveling. Intake and availability can change.",
+      "limitations": "Urgent care only, not an emergency hospital. Call or check the official site before traveling. Intake and availability can change.",
       "city": "Houston",
       "is_24h": false,
       "emergency_gate": true,
       "emergency_verified_on": "2026-12-20",
       "emergency_expires": "2027-01-19",
-      "type_label": "Limited hours veterinary care",
+      "type_label": "Urgent care veterinary clinic",
       "hours": "Fri-Mon 12 PM-12 AM; closed Tue-Thu",
       "summary": "Call before traveling to confirm species, fees and capacity."
     },
@@ -663,7 +663,10 @@
       "statewide_route": true,
       "summary": "24/7 animal poison advice. A consultation fee may apply.",
       "type_label": "Animal poison advice",
-      "service_area": "US telephone service"
+      "service_area": "US telephone service",
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-22",
+      "emergency_expires": "2027-01-21"
     },
     {
       "id": "NEW-pet-poison-helpline",
@@ -694,7 +697,10 @@
       "statewide_route": true,
       "summary": "24/7 animal poison advice. A consultation fee may apply.",
       "type_label": "Animal poison advice",
-      "service_area": "US telephone service"
+      "service_area": "US telephone service",
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-22",
+      "emergency_expires": "2027-01-21"
     },
     {
       "id": "NEW-houston-spca-wildlife-center",
@@ -725,7 +731,10 @@
       "wildlife_scope": "general",
       "summary": "Call before moving wildlife. Confirm hours and intake capacity.",
       "type_label": "Wildlife guidance",
-      "service_area": "Houston"
+      "service_area": "Houston",
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-22",
+      "emergency_expires": "2027-01-21"
     },
     {
       "id": "GH-barc-animal-shelter-adoptions-city-of-houston-L1",
@@ -1114,7 +1123,10 @@
       "wildlife_scope": "general",
       "summary": "Call first to confirm intake hours and species capacity. Closed Sundays.",
       "type_label": "Wildlife intake",
-      "service_area": "Magnolia · Montgomery County"
+      "service_area": "Magnolia · Montgomery County",
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-22",
+      "emergency_expires": "2027-01-21"
     },
     {
       "id": "GH-rosenberg-animal-control-shelter-L1",
@@ -1228,7 +1240,10 @@
       "phones": [],
       "limitations": "Call or check the official site before traveling. Intake and availability can change.",
       "type_label": "Animal cruelty report",
-      "summary": "Harris County reporting form. For immediate danger to people call 911."
+      "summary": "Harris County reporting form. For immediate danger to people call 911.",
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-22",
+      "emergency_expires": "2027-01-21"
     },
     {
       "id": "GH-texas-sea-turtle-stranding-and-salvage-network-hot",
@@ -1262,7 +1277,10 @@
       "statewide_route": true,
       "marine_primary": true,
       "type_label": "Sea turtle stranding",
-      "summary": "Report stranded sea turtles on the Texas coast."
+      "summary": "Report stranded sea turtles on the Texas coast.",
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-22",
+      "emergency_expires": "2027-01-21"
     },
     {
       "id": "GH-texas-marine-mammal-stranding-network",
@@ -1295,7 +1313,2322 @@
       ],
       "statewide_route": true,
       "type_label": "Marine mammal stranding",
-      "summary": "Report stranded marine mammals on the Texas coast."
+      "summary": "Report stranded marine mammals on the Texas coast.",
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-22",
+      "emergency_expires": "2027-01-21"
+    },
+    {
+      "id": "GH-henry-s-home-horse-human-sanctuary-L1",
+      "name": "Henry's Home Horse & Human Sanctuary",
+      "information_only": true,
+      "website": "https://henryshomesanctuary.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Horse sanctuary programs",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-houston-spca-adoption-center-animal-medical-center-P2",
+      "name": "Houston SPCA",
+      "information_only": true,
+      "website": "https://houstonspca.org/resources-programs/rehoming-center/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Rehoming guidance. Acceptance depends on available space.",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-city-of-anahuac-animal-care-and-control-L1",
+      "name": "City of Anahuac Animal Care and Control",
+      "information_only": true,
+      "website": "https://anahuac.us/departments/animal-care-and-control/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "City dog adoption information",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-city-of-hilshire-village-loose-animal-reports",
+      "name": "City of Hilshire Village",
+      "information_only": true,
+      "website": "https://www.hilshirevillagetexas.com/page/animal_control",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "City animal registration requirements",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-jacinto-city-animal-control-public-works-departmen-NL1",
+      "name": "Jacinto City Animal Control",
+      "information_only": true,
+      "website": "https://www.jacintocity-tx.gov/animal-control/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Municipal animal control information",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "NEW-city-of-oak-ridge-north-animal-services-NL2",
+      "name": "City of Oak Ridge North",
+      "information_only": true,
+      "website": "https://www.oakridgenorth.com/general-5-1",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Animal licensing inside Oak Ridge North",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-bellaire-animal-control-bellaire-pound-L1",
+      "name": "Bellaire Animal Control",
+      "information_only": true,
+      "website": "https://www.bellairetx.gov/954/Animal-Control",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "City animal control information",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-manvel-animal-control-manvel-police-department-L1",
+      "name": "Manvel Animal Control",
+      "information_only": true,
+      "website": "https://cityofmanvel.com/516/Animal-Control",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Municipal animal control information",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-friendswood-animal-services-L1",
+      "name": "Friendswood Animal Services",
+      "information_only": true,
+      "website": "https://www.ci.friendswood.tx.us/197/Animal-Services",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "City animal services and animal control",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-montgomery-county-animal-services-montgomery-count-L1",
+      "name": "Montgomery County Animal Services (Montgomery County Animal Shelter)",
+      "information_only": true,
+      "website": "https://www.mcaspets.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Appointments required for surrender and wellness visits. Lost-pet searches and adoption visits do not require one.",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-missouri-city-animal-services-L1",
+      "name": "Missouri City Animal Services",
+      "information_only": true,
+      "website": "https://www.missouricitytx.gov/92/Animal-Services",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "City animal services information",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "NEW-roses-reducing-overpopulation-spay-neuter",
+      "name": "Reducing Overpopulation: Spay/Neuter Education & Support (ROSES)",
+      "information_only": true,
+      "website": "https://www.rosesnonprofit.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Spay and neuter education",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "ORG080",
+      "name": "Tomball SOS (Save Our Strays)",
+      "information_only": true,
+      "website": "https://www.tomballsos.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Community cat trapping, vaccination, sterilization and return",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-beaumont-pets-alive-L1",
+      "name": "Beaumont Pets Alive",
+      "information_only": true,
+      "website": "https://beaumontpetsalive.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Adoption and foster information",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-cats-for-life-inc",
+      "name": "Cats For Life, Inc.",
+      "information_only": true,
+      "website": "https://catsforlifehouston.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Foster-based cat rescue",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-dachshund-rescue-of-houston-droh",
+      "name": "Dachshund Rescue of Houston",
+      "information_only": true,
+      "website": "https://www.droh.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Dachshund adoption information",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-lani-s-lucky-shepherds-of-houston",
+      "name": "Lani's Lucky Shepherds of Houston - A German Shepherd Rescue",
+      "information_only": true,
+      "website": "https://luckyshepherds.com/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "German shepherd rescue",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-pup-squad-animal-rescue",
+      "name": "Pup Squad Animal Rescue",
+      "information_only": true,
+      "website": "https://pupsquad.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Adoption and fostering information. Animal intake has not been confirmed.",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-spca-pets-snap-of-montgomery-county",
+      "name": "SPCA PETS SNAP of Montgomery County",
+      "information_only": true,
+      "website": "https://spcaofmc.rescuegroups.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Adoption applications and available pets",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "NEW-animal-aid-brigade",
+      "name": "Animal Aid Brigade",
+      "information_only": true,
+      "website": "https://www.animalaidbrigade.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Animal rescue information",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "NEW-waggle-foundation",
+      "name": "Waggle Foundation",
+      "information_only": true,
+      "website": "https://www.waggle.org/pet-caregivers",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Veterinary crowdfunding. Funding is not guaranteed.",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "NEW2-dogs-on-deployment",
+      "name": "Dogs on Deployment",
+      "information_only": true,
+      "website": "https://www.dogsondeployment.org/hero-pet-boarding-network/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Volunteer boarding network for military pet owners",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "NEW2-operation-foster",
+      "name": "Operation Foster (formerly PACT for Animals)",
+      "information_only": true,
+      "website": "https://operationfoster.org/apply-for-foster-care/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Temporary foster care for military deployment or medical treatment",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-rescued-pets-movement-rpm-L1",
+      "name": "Rescued Pets Movement Inc.",
+      "information_only": true,
+      "website": "https://rescuedpetsmovement.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Shelter animal rescue and transport",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "ORG015",
+      "name": "Animal Justice League",
+      "information_only": true,
+      "website": "https://animaljusticeleague.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Adoption and fostering",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-houston-cares-animal-rescue-L1",
+      "name": "Houston Cares Animal Rescue",
+      "information_only": true,
+      "website": "https://houstoncaresrescue.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Animal rescue programs",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "ORG025",
+      "name": "Honoring Hope & Faith Rescue, Inc.",
+      "information_only": true,
+      "website": "https://www.hhfrescue.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Dog rescue",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "ORG043",
+      "name": "Paw Pact Rescue",
+      "information_only": true,
+      "website": "https://pawpactrescue.com/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Animal rescue information",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "ORG045",
+      "name": "Corridor Rescue Inc.",
+      "information_only": true,
+      "website": "https://www.corridorrescue.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Rehabilitation of homeless and injured dogs in Houston",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "ORG048",
+      "name": "Lola's Lucky Day",
+      "information_only": true,
+      "website": "https://www.lolasluckyday.com/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Dog rescue",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "ORG053",
+      "name": "Heart of the Underdog Rescue",
+      "information_only": true,
+      "website": "https://heartoftheunderdog.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Dog rescue and foster care",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "ORG058",
+      "name": "Freedom Collie Rescue, Inc.",
+      "information_only": true,
+      "website": "https://www.freedomcollierescue.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Collie rescue and rehabilitation",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "ORG062",
+      "name": "Saving Pups of Texas",
+      "information_only": true,
+      "website": "https://www.savingpupsoftexas.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Houston animal rescue",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "ORG063",
+      "name": "ThisIsHouston",
+      "information_only": true,
+      "website": "https://www.this-is-houston.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Adoption applications and fostering",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "ORG072",
+      "name": "Three Little Pitties Rescue",
+      "information_only": true,
+      "website": "https://threelittlepittiesrescue.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Adoption information. Check destination availability.",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "ORG078",
+      "name": "Devoted to Pets Rescue",
+      "information_only": true,
+      "website": "https://devotedtopets.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Foster care and rescue",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "ORG081",
+      "name": "Houston K 911 Rescue",
+      "information_only": true,
+      "website": "https://houstonk911rescue.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Rescue and rehabilitation of homeless animals",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "ORG083",
+      "name": "Jenni's Rescue Ranch",
+      "information_only": true,
+      "website": "https://www.jennisrescueranch.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Animal rehabilitation and placement",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "ORG100",
+      "name": "Mission K9 Rescue",
+      "information_only": true,
+      "website": "https://missionk9rescue.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Retired working dog rescue and rehabilitation",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "ORG113",
+      "name": "Bunny Buddies",
+      "information_only": true,
+      "website": "https://bunnybuddies.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Rabbit rescue and adoption",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-city-of-spring-valley-village-animal-services-refe",
+      "name": "City of Spring Valley Village - Animal Services (referral only)",
+      "information_only": true,
+      "website": "https://www.springvalleytx.com/489/Animal-Services",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "City guidance for lost and found pets",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-gulf-coast-southern-texas-animal-rescue-gulf-coast",
+      "name": "Gulf Coast and Southern Texas Animal Rescue Services (Gulf Coast STARS)",
+      "information_only": true,
+      "website": "https://www.gulfcoaststars.com/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Animal rescue in the Brazoria area",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-interfaith-ministries-for-greater-houston-animeals",
+      "name": "IM Houston - Animeals (Interfaith Ministries for Greater Houston)",
+      "information_only": true,
+      "website": "https://imgh.org/imhouston-animeals/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Pet food support for seniors through meal delivery",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "ORG005",
+      "name": "Furry Friends Animal Aid",
+      "information_only": true,
+      "website": "https://furryfriendsaa.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Foster-based animal rescue",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "ORG019",
+      "name": "The Underdog Connection",
+      "information_only": true,
+      "website": "https://www.underdogconnection.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Dog rescue",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "ORG024",
+      "name": "Wolly Kitten Club",
+      "information_only": true,
+      "website": "https://www.wollykittenclub.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Greater Houston kitten foster support",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "ORG031",
+      "name": "Paw Patrol Rescue",
+      "information_only": true,
+      "website": "https://pawpatrolrescue.com/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Street dog rescue",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "ORG038",
+      "name": "Fuzzy Texan Animal Rescue",
+      "information_only": true,
+      "website": "https://www.fuzzytexan.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Adoption process and applications",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "ORG065",
+      "name": "Texas Animal Rescue Rehab",
+      "information_only": true,
+      "website": "https://texasanimalrescuerehab.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Foster-based dog rescue",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "ORG102",
+      "name": "4PawsFarm Inc.",
+      "information_only": true,
+      "website": "https://www.4pawsfarm.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Pet adoption information",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2N-city-of-brookshire-animal-control-page",
+      "name": "City of Brookshire - Animal Control (Waller County Animal Control)",
+      "information_only": true,
+      "website": "https://www.brookshiretx.gov/page/animal-control",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "City guidance directing residents to Waller County Animal Control",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2N-city-of-kemah-animal-control-provided-by-galveston",
+      "name": "City of Kemah - animal control (Galveston County Health District Animal Services)",
+      "information_only": true,
+      "website": "https://kemahtx.gov/625/Resident-Services",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "City animal control through Galveston County Health District",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2N-city-of-pattison-animal-control-via-waller-county",
+      "name": "City of Pattison - Animal Control (Waller County)",
+      "information_only": true,
+      "website": "https://pattison.texas.gov/services/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "City guidance on Waller County animal control",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2N-city-of-wharton-animal-control-department",
+      "name": "City of Wharton Animal Control Department",
+      "information_only": true,
+      "website": "https://www.cityofwharton.com/page/city_services",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Municipal animal control",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2N-grimes-county-animal-rescue",
+      "name": "Grimes County Animal Rescue",
+      "information_only": true,
+      "website": "https://www.grimescountyanimalrescue.com/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Animal rescue and rehabilitation",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2N-san-jacinto-county-animal-control",
+      "name": "San Jacinto County Animal Control",
+      "information_only": true,
+      "website": "https://newtools.cira.state.tx.us/page/sanjacinto.contact",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "County information on stray and abandoned animals",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2N-the-rescue-vet-clinic",
+      "name": "The Rescue Vet Clinic",
+      "information_only": true,
+      "website": "https://rescuevetclinic.com/services",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Spay and neuter surgery and preventive services",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2N-wharton-veterinary-clinic-24-hour-emergency-servic",
+      "name": "Wharton Veterinary Clinic",
+      "information_only": true,
+      "website": "https://whartonveterinaryclinic.com/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Small and large animal veterinary services",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2N-camo-rescue",
+      "name": "CAMO Rescue",
+      "information_only": true,
+      "website": "https://www.camorescue.com",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Rescue of senior dogs and dogs with medical needs",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2N-cypress-lucky-mutt-rescue",
+      "name": "Cypress Lucky Mutt Rescue",
+      "information_only": true,
+      "website": "https://www.cypressluckymuttrescue.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Houston-area dog adoption",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2N-destination-rescue-dogs",
+      "name": "Destination Rescue Dogs",
+      "information_only": true,
+      "website": "https://www.destinationrescuedogs.org",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Dog rescue and placement",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2N-dora-s-dawgs-katz",
+      "name": "Dora's Dawgs & Katz",
+      "information_only": true,
+      "website": "https://dorasdawgsandkatz.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Animal rescue and placement",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2N-freedom-street-rescue",
+      "name": "Freedom Street Rescue",
+      "information_only": true,
+      "website": "https://www.freedomstreetrescue.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Volunteer dog rescue",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2N-houston-humane-society-pet-pantry-existing-record",
+      "name": "Houston Humane Society - Pet Pantry",
+      "information_only": true,
+      "website": "https://www.houstonhumane.org/about-us/pet-pantry",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Houston pet food assistance. Check distribution details before traveling.",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2N-lucky-penny-rox-rescue",
+      "name": "Lucky Penny Rox Rescue",
+      "information_only": true,
+      "website": "https://www.luckypennyroxrescue.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Adoption and foster program",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2N-pom-squad-rescue",
+      "name": "Pom Squad Rescue",
+      "information_only": true,
+      "website": "https://www.tpsrescue.com/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Pomeranian and small dog rescue",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2N-smart-rescue",
+      "name": "Smart Rescue",
+      "information_only": true,
+      "website": "https://www.smartpetz.com/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Foster-based cat and kitten rescue",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2N-sunnyside-street-dogs",
+      "name": "Sunnyside Street Dogs",
+      "information_only": true,
+      "website": "https://sunnysidestreetdogs.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Houston foster-based dog rescue",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2N-tiny-paws-rescue",
+      "name": "Tiny Paws Rescue",
+      "information_only": true,
+      "website": "https://tinypawsrescue.com/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Dog adoption applications",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2D-texas-equine-pet-veterinary-services",
+      "name": "Texas Equine & Pet Veterinary Services",
+      "information_only": true,
+      "website": "https://texasequineandpet.com/home/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Veterinary care information",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "NEW-town-of-pine-island-animal-services",
+      "name": "Town of Pine Island - Animal Services (Waller County)",
+      "information_only": true,
+      "website": "https://pineislandtx.gov/animal-services",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Town animal control through the Waller County Sheriff’s Office",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-gulf-coast-wildlife-rescue",
+      "name": "Gulf Coast Wildlife Rescue",
+      "information_only": true,
+      "website": "https://gcwr.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Texas coast wildlife guidance. Check species restrictions before seeking help.",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-houston-audubon-birds-houston-help-wildlife-in-tro",
+      "name": "Birds Houston - Help Wildlife in Trouble",
+      "information_only": true,
+      "website": "https://birdshouston.org/ways-to-help/injured-birds.html",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Injured bird guidance from Houston Audubon. No intake implied.",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-texas-parks-wildlife-department-wildlife-rehabilit",
+      "name": "Texas Parks and Wildlife Department - Wildlife Rehabilitation (rehabilitator directory and injured or orphaned wildlife guidance)",
+      "information_only": true,
+      "website": "https://tpwd.texas.gov/huntwild/wild/rehab/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Texas directory of permitted wildlife rehabilitators by county. Check neighboring counties and confirm acceptance.",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-city-of-bellville-animal-control-NL1",
+      "name": "City of Bellville Animal Control",
+      "information_only": true,
+      "website": "https://www.cityofbellville.com/page/city.community_contacts/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "City animal control contact directory",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-harris-county-precinct-3-pet-services-20-mobile-sp",
+      "name": "Harris County Precinct 3 Pet Services",
+      "information_only": true,
+      "website": "https://www.pct3.com/petservices",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Spay and neuter events require registration. Harris County residents 18+ with ID. Owned pets only, over 4 and under 80 lb. Two per owner per calendar year. No rescue, foster, stray or TNR animals.",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-sugar-land-animal-services-L1",
+      "name": "Sugar Land Animal Services",
+      "information_only": true,
+      "website": "https://sugarlandtx.gov/220/Animal-Services",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Municipal pet adoption information.",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "NEW-the-empty-shelter-project",
+      "name": "The Empty Shelter Project",
+      "information_only": true,
+      "website": "https://www.theemptyshelterproject.org/services",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Spay and neuter program information. Check event eligibility.",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "ORG010",
+      "name": "Friends of CountyPets",
+      "information_only": true,
+      "website": "https://friendsofcountypets.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Nonprofit supporting Harris County Pets programs. No municipal intake.",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-city-of-shenandoah-animal-control-violations-code-",
+      "name": "City of Shenandoah Code Enforcement - animal control violations",
+      "information_only": true,
+      "website": "https://www.shenandoahtx.us/208/Code-Enforcement",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "City code enforcement information on animal violations",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "GH-fort-bend-wildlife-rescue-fbwr",
+      "name": "Fort Bend Wildlife Rescue",
+      "information_only": true,
+      "website": "https://www.fortbendwildliferescue.com/contact",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Wildlife rehabilitator directory. Check species, intake status and location before travel.",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "NEW-city-of-piney-point-village-animal-services",
+      "name": "City of Piney Point Village - Lost Pets and Loose Dogs (Public Works)",
+      "information_only": true,
+      "website": "https://www.cityofpineypoint.com/page/about.faqs",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Piney Point Village Public Works information for lost pets and loose dogs. Service follows city limits, not the mailing address city.",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "NEW-lap-of-love-pet-loss-support",
+      "name": "Lap of Love Houston",
+      "information_only": true,
+      "website": "https://www.lapoflove.com/find-a-vet/Texas/Houston/veterinarians",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Houston mobile veterinarian directory",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "NEW-texas-dshs-zoonosis-control-branch-state",
+      "name": "Texas Department of State Health Services - Zoonosis Control Branch (Central Office)",
+      "information_only": true,
+      "website": "https://www.dshs.texas.gov/disease-surveillance-epidemiology-section/zoonosis-control/contact-information",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Texas zoonosis central office directory. No local dispatch implied.",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "NEW-houston-spca-petsafe",
+      "name": "Houston SPCA PetSafe",
+      "information_only": true,
+      "website": "https://houstonspca.org/animal-cruelty-rescue-services/petsafe/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "PetSafe assistance through partner shelters for people escaping domestic violence. No walk-in intake implied.",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "NEW-space-city-cats",
+      "name": "Space City Cats",
+      "information_only": true,
+      "website": "https://www.spacecitycats.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Houston community cat trap-neuter-return work",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2N-matagorda-county-environmental-health-animal-contr",
+      "name": "Matagorda County Environmental Health (animal control)",
+      "information_only": true,
+      "website": "https://www.matagordatx.gov/page/matagorda.EnvironmentalHealth",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "County enforcement concerning nuisance domestic animals",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2N-rusk-veterinary-assistance-grants",
+      "name": "Rusk Veterinary Assistance Grants",
+      "information_only": true,
+      "website": "https://www.tvmf.org/for-texas-veterinarians/rusk-veterinary-assistance-grants",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Texas residents only. A Texas veterinarian in good standing with TVMA must apply for the client. Other eligibility conditions apply.",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2N-the-pet-fund",
+      "name": "The Pet Fund",
+      "information_only": true,
+      "website": "https://www.thepetfund.com/for-pet-owners/the-pet-fund-application/view/form",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Funding applications for non-basic, non-urgent veterinary care only. No emergency funding.",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2N-adapt-doberman-rescue",
+      "name": "ADAPT Doberman Rescue",
+      "information_only": true,
+      "website": "https://adaptdobermanrescue.com/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Doberman adoption information",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2N-friends-of-barc-feral-cat-trap-neuter-return-progr",
+      "name": "Friends of BARC - Feral Cat Trap, Neuter, Return",
+      "information_only": true,
+      "website": "https://friendsofbarc.org/programs/feral-cat-tnr",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Community cat trap loans subject to availability and surgery vouchers at selected clinics",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2N-great-dane-rescue-of-southeast-texas",
+      "name": "Great Dane Rescue of Southeast Texas",
+      "information_only": true,
+      "website": "https://saveadane.org/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Great Dane rescue information",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2N-hart-houston-animal-rescue-team",
+      "name": "HART - Houston Animal Rescue Team",
+      "information_only": true,
+      "website": "https://www.hartrescue.com/organization",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Adoption and foster information",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2N-houston-spca-cruelty-investigation",
+      "name": "Houston SPCA - Cruelty Investigation",
+      "information_only": true,
+      "website": "https://houstonspca.org/animal-cruelty-rescue-services/cruelty-investigation/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Greater Houston animal cruelty reporting information. Use the official reporting page rather than email or social media.",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2D-pearland-pet-health-center",
+      "name": "Pearland Pet Health Center",
+      "information_only": true,
+      "website": "https://pearlandpethealthcenter.com/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Veterinary clinic providing medical, surgical and dental care",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "P2D-winnie-veterinary-clinic",
+      "name": "Winnie Veterinary Clinic",
+      "information_only": true,
+      "website": "https://winnievet.com/",
+      "category_tags": [
+        "information_only"
+      ],
+      "species": [],
+      "type_label": "Information only",
+      "summary": "Veterinary clinic and surgical services",
+      "limitations": "Information only. Not a confirmed emergency, intake or availability route. Check the official website or call before relying on it.",
+      "last_checked": "2026-12-22",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "NEW-urgentvet-houston-area-NL1",
+      "name": "UrgentVet Clear Lake",
+      "org_type": "private_provider",
+      "website": "https://urgentvet.com/location/clear-lake-webster-tx/",
+      "category_tags": [
+        "urgent_care_vet"
+      ],
+      "species": [
+        "dog",
+        "cat"
+      ],
+      "last_checked": "2026-12-22",
+      "phones": [
+        {
+          "number": "806-810-8100",
+          "purpose": "clinic"
+        }
+      ],
+      "limitations": "For life-threatening emergencies, seek an emergency hospital. Call before travel to confirm availability.",
+      "city": "Webster",
+      "state": "TX",
+      "zip": "77598",
+      "street_address": "931 West Bay Area Boulevard",
+      "hours": "Mon–Fri 3–11 pm, Sat–Sun 10 am–8 pm. Holidays noon–8 pm.",
+      "is_24h": false,
+      "summary": "Walk-in urgent care for dogs and cats with non-life-threatening conditions.",
+      "type_label": "Urgent care veterinary clinic · Pet loss support",
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-22",
+      "emergency_expires": "2027-01-21",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "NEW-urgentvet-houston-area-NL2",
+      "name": "UrgentVet Cypress",
+      "org_type": "private_provider",
+      "website": "https://urgentvet.com/location/cypress-tx/",
+      "category_tags": [
+        "urgent_care_vet"
+      ],
+      "species": [
+        "dog",
+        "cat"
+      ],
+      "last_checked": "2026-12-22",
+      "phones": [
+        {
+          "number": "346-588-7800",
+          "purpose": "clinic"
+        }
+      ],
+      "limitations": "For life-threatening emergencies, seek an emergency hospital. Call before travel to confirm availability.",
+      "city": "Cypress",
+      "state": "TX",
+      "zip": "77429",
+      "street_address": "17515 Spring Cypress Road, Suite A",
+      "hours": "Mon–Fri 3–11 pm, Sat–Sun 10 am–8 pm. Holidays noon–8 pm.",
+      "is_24h": false,
+      "summary": "Walk-in urgent care for dogs and cats with non-life-threatening conditions.",
+      "type_label": "Urgent care veterinary clinic · Pet loss support",
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-22",
+      "emergency_expires": "2027-01-21",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "NEW-urgentvet-houston-area-NL3",
+      "name": "UrgentVet Katy",
+      "org_type": "private_provider",
+      "website": "https://urgentvet.com/location/katy-tx/",
+      "category_tags": [
+        "urgent_care_vet"
+      ],
+      "species": [
+        "dog",
+        "cat"
+      ],
+      "last_checked": "2026-12-22",
+      "phones": [
+        {
+          "number": "281-407-9000",
+          "purpose": "clinic"
+        }
+      ],
+      "limitations": "For life-threatening emergencies, seek an emergency hospital. Call before travel to confirm availability.",
+      "city": "Katy",
+      "state": "TX",
+      "zip": "77494",
+      "street_address": "6920 South Fry Road, Suite C",
+      "hours": "Mon–Fri 3–11 pm, Sat–Sun 10 am–8 pm. Holidays noon–8 pm.",
+      "is_24h": false,
+      "summary": "Walk-in urgent care for dogs and cats with non-life-threatening conditions.",
+      "type_label": "Urgent care veterinary clinic · Pet loss support",
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-22",
+      "emergency_expires": "2027-01-21",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "NEW-urgentvet-houston-area-NL4",
+      "name": "UrgentVet Kingwood",
+      "org_type": "private_provider",
+      "website": "https://urgentvet.com/location/kingwood-tx/",
+      "category_tags": [
+        "urgent_care_vet"
+      ],
+      "species": [
+        "dog",
+        "cat"
+      ],
+      "last_checked": "2026-12-22",
+      "phones": [
+        {
+          "number": "281-768-7878",
+          "purpose": "clinic"
+        }
+      ],
+      "limitations": "For life-threatening emergencies, seek an emergency hospital. Call before travel to confirm availability.",
+      "city": "Kingwood",
+      "state": "TX",
+      "zip": "77339",
+      "street_address": "30129 Rock Creek Drive, Suite 600",
+      "hours": "Mon–Fri 3–11 pm, Sat–Sun 10 am–8 pm. Holidays noon–8 pm.",
+      "is_24h": false,
+      "summary": "Walk-in urgent care for dogs and cats with non-life-threatening conditions.",
+      "type_label": "Urgent care veterinary clinic · Pet loss support",
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-22",
+      "emergency_expires": "2027-01-21",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
+    },
+    {
+      "id": "NEW-urgentvet-houston-area-NL5",
+      "name": "UrgentVet The Woodlands",
+      "org_type": "private_provider",
+      "website": "https://urgentvet.com/location/the-woodlands-tx/",
+      "category_tags": [
+        "urgent_care_vet"
+      ],
+      "species": [
+        "dog",
+        "cat"
+      ],
+      "last_checked": "2026-12-22",
+      "phones": [
+        {
+          "number": "832-804-5600",
+          "purpose": "clinic"
+        }
+      ],
+      "limitations": "For life-threatening emergencies, seek an emergency hospital. Call before travel to confirm availability.",
+      "city": "The Woodlands",
+      "state": "TX",
+      "zip": "77384",
+      "street_address": "3335 College Park Drive, Suite 250",
+      "hours": "Mon–Fri 3–11 pm, Sat–Sun 10 am–8 pm. Holidays noon–8 pm.",
+      "is_24h": false,
+      "summary": "Walk-in urgent care for dogs and cats with non-life-threatening conditions.",
+      "type_label": "Urgent care veterinary clinic · Pet loss support",
+      "emergency_gate": true,
+      "emergency_verified_on": "2026-12-22",
+      "emergency_expires": "2027-01-21",
+      "release": {
+        "status": "approved_public",
+        "independent_review": {
+          "reviewer": "ChatGPT independent field review",
+          "date": "2026-12-22",
+          "reviewer_type": "ai_assistant"
+        }
+      }
     }
   ]
 }
