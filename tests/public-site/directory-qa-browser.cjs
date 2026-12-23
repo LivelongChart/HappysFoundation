@@ -1,6 +1,6 @@
 /* T-077 browser checks on /animal-resources: no-JavaScript fallback, rendered cards after expiry, Houston-midnight rollover and tab resume, municipal and safety messages.
    node tests/public-site/directory-qa-browser.cjs <playwright path>   (local preview server on port 4173) */
-const assert = require('assert'), path = require('path'), { chromium } = require(path.resolve(process.argv[2] || 'playwright')), origin = 'http://127.0.0.1:4173', URL = origin + '/animal-resources.html';
+const assert = require('assert'), path = require('path'), { chromium } = require(path.resolve(process.argv[2])), origin = 'http://127.0.0.1:4173', URL = origin + '/animal-resources.html';
 let n = 0; const ok = m => { n++; console.log('ok ' + n + ' - ' + m); };
 const ready = p => p.waitForSelector('[data-engine-ready]', { timeout: 15000 });
 const setQ = async (p, q) => { await p.fill('[data-resource-search]', q); await p.waitForTimeout(150); };
@@ -57,6 +57,9 @@ const status = p => p.textContent('[data-resource-status]');
   await setQ(p, 'animal control South Houston'); assert.deepStrictEqual(await cardNames(p), []); assert(!(await p.$('[data-resource-empty] a[href*="enforcement-info"]')), 'South Houston is not Houston BARC');
   await setQ(p, 'animal control Houston County'); assert.deepStrictEqual(await cardNames(p), []); assert(!/BARC/.test(await rendered()));
   await setQ(p, 'animal control Houston'); assert.deepStrictEqual(await cardNames(p), ['BARC Animal Shelter & Adoptions']);
+  for (const q of ['animal control Spring', 'animal control Waller']) { for (const chip of [null, 'urgent']) { await setQ(p, ''); const c = chip && await p.$('[data-resource-filter="' + chip + '"]'); if (c) await c.click(); await setQ(p, q); assert.deepStrictEqual(await cardNames(p), [], q + ' ' + chip + ': no card'); assert(!/Spring Valley|Brookshire|Pattison|Pine Island/.test(await rendered()), q + ': no other place named as local'); if (c) await c.click(); } }
+  await setQ(p, 'animal control Sugar Land'); assert.deepStrictEqual(await cardNames(p), [], 'Sugar Land: the official link, not an information-only card'); assert(await p.$('[data-resource-empty] a[href="https://www.sugarlandtx.gov/1590/Sugar-Land-311"]'), 'Sugar Land 311 link');
+  await setQ(p, ''); await p.click('[data-resource-filter="information"]').catch(() => {}); const infoCards = await p.$$eval('[data-resource-list] [data-resource-entry]', e => e.length); assert(infoCards > 0, 'Information filter lists information-only pages'); assert(!/Omit 311|Do not suggest/i.test(await p.textContent('[data-resource-list]')), 'no editorial wording in rendered cards');
   await p.context().close();
   p = await open('2027-01-22T06:00:00Z');
   for (const q of ['wildlife', 'injured wildlife', 'wildlife rehab']) { await setQ(p, q); const names = await cardNames(p); assert(!names.some(x => /Friends of Texas Wildlife|Houston SPCA Wildlife Center/.test(x)), q + ': no expired wildlife card: ' + names); }

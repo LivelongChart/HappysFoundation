@@ -1,5 +1,6 @@
 /* Enhances the resource directory on /animal-resources with the search engine. The static HTML list stays as the no-JavaScript fallback.
-   No data leaves the browser: ZIP and any shared location live in memory only. Filters are mirrored into the URL so a search can be shared. */
+   What the visitor types, the ZIP code and any shared location live only in this page's memory: they are never written to the address bar, history, storage, cookies or any request, and a q or zip parameter in an old link is ignored and removed from the address bar on load.
+   Only the coarse choices made from the page's own lists (service, animal, county, city) are mirrored into the URL so a filtered view can be shared. */
 (function () {
   'use strict';
   var root = document.querySelector('[data-resource-engine]');
@@ -18,7 +19,7 @@
   var allowSynthetic = local && params.has('fixture');
   var known = {}; chips.forEach(function (b) { known[b.dataset.resourceFilter] = 1; }); Object.keys(E.CATEGORY_GROUPS).forEach(function (k) { known[k] = 1; });
   function csv(v) { return (v || '').split(',').filter(function (x) { return known[x] && x !== 'all'; }); }
-  var state = { query: params.get('q') || '', cats: csv(params.get('service')), species: params.get('animal') || 'all', county: params.get('county') || 'all', city: params.get('city') || 'all', jurisdiction: 'all', zip: E.normalizeZip(params.get('zip')), near: null, shown: PAGE };
+  var state = { query: '', cats: csv(params.get('service')), species: params.get('animal') || 'all', county: params.get('county') || 'all', city: params.get('city') || 'all', jurisdiction: 'all', zip: '', near: null, shown: PAGE };
   var built = null, ctl = {};
   function el(tag, attrs, text) { var n = document.createElement(tag); if (attrs) Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); }); if (text != null) n.textContent = text; return n; }
   function pl(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
@@ -54,8 +55,8 @@
     /* When a listing has several numbers that each name a department, every number is a visible button with its department name, so no one has to guess which line they are dialing. */
     var ph = r.phones || [], labeled = ph.length > 1 && ph.every(function (p) { return p.purpose && p.purpose !== 'general' && p.purpose.length <= 32; });
     (labeled ? ph.slice(0, 3) : ph.slice(0, 1)).forEach(function (p) { var lab = labeled ? String(p.purpose).replace(/_/g, ' ') : ''; acts.appendChild(el('a', { class: 'dr-btn', href: telHref(p.number), 'aria-label': 'Call ' + (lab ? lab + ' at ' : '') + fmtPhone(p.number) + ', ' + r.name }, 'Call ' + (lab ? lab + ' ' : '') + fmtPhone(p.number))); });
-    if (E.safeUrl(r.website)) { var w = el('a', { class: 'dr-btn', href: E.safeUrl(r.website), target: '_blank', rel: 'noopener', 'aria-label': 'Official website for ' + r.name + ' (opens in a new tab)' }, 'Website'); acts.appendChild(w); }
-    var dir = E.directionsUrl(r); if (dir) acts.appendChild(el('a', { class: 'dr-btn', href: dir, target: '_blank', rel: 'noopener', 'aria-label': 'Directions to ' + r.name + ' (opens in a new tab)' }, 'Directions'));
+    if (E.safeUrl(r.website)) { var w = el('a', { class: 'dr-btn', href: E.safeUrl(r.website), target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Official website for ' + r.name + ' (opens in a new tab)' }, 'Website'); acts.appendChild(w); }
+    var dir = E.directionsUrl(r); if (dir) acts.appendChild(el('a', { class: 'dr-btn', href: dir, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Directions to ' + r.name + ' (opens in a new tab)' }, 'Directions'));
     if (!(r.phones || []).length && r.email) acts.appendChild(el('a', { class: 'dr-btn', href: 'mailto:' + r.email, 'aria-label': 'Email ' + r.name }, 'Email'));
     a.appendChild(acts);
     var extra = el('dl'), has = false;
@@ -73,15 +74,14 @@
   }
   function syncUrl() {
     var p = new URLSearchParams();
-    if (state.query) p.set('q', state.query);
     if (state.cats.length) p.set('service', state.cats.join(','));
     if (state.species !== 'all') p.set('animal', state.species);
     if (state.county !== 'all') p.set('county', state.county);
     if (state.city !== 'all') p.set('city', state.city);
-    if (state.zip) p.set('zip', state.zip);
     if (allowSynthetic) { p.set('fixture', '1'); if (params.get('data')) p.set('data', params.get('data')); }
     var s = p.toString(); history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash);
   }
+  if (params.has('q') || params.has('zip')) syncUrl(); /* an old shared link may carry a search or ZIP: it is not used and is removed from the address bar */
   function render() {
     if (built.source && built.day !== E.houstonDay()) built = E.build(built.source, built.buildOpts); /* a new Houston day: verification windows are re-evaluated before anything is drawn */
     var out = E.search(built, { query: state.query, categories: state.cats, species: state.species, county: state.county, city: state.city, jurisdiction: state.jurisdiction, zip: state.zip, zipGeo: state.zipGeo, near: state.near });
@@ -150,7 +150,7 @@
       } else if (show) {
         var why = [out.species ? animalPl(out.species) : '', out.place ? 'in ' + out.place : ''].filter(Boolean).join(' ');
         emptyNode.appendChild(el('span', null, out.route === 'municipal' && !out.results.length && !out.alternatives.length && out.notes.indexOf('municipal-place-needed') < 0 ? 'We could not confirm which agency answers animal-control calls for ' + (out.place || 'that place') + '. Please confirm the city limits of the address and contact that city directly.' : out.results.length ? (out.alternatives.length ? 'Official routes for animal-control requests:' : '') : (why ? 'Our directory has no verified listing for ' + why + '. This does not mean no service exists. ' : 'Our directory has no verified listing that matches. This does not mean no service exists. ') + (out.nearby && out.nearby.results.length ? 'Verified listings outside ' + out.nearby.place + ' are listed with the results, labelled. ' : '') + (out.alternatives.length ? 'Loosen a filter, shorten the search, or use an official route. A city name or ZIP in your search is only a hint, so confirm which agency covers your address:' : out.farPlace ? '' : 'Loosen a filter or shorten the search.' + ((!out.species || out.species === 'dog' || out.species === 'cat') ? ' Our directory has no verified animal-control route for this place yet; that does not mean none exists, so check with the city or county.' : ''))));
-        var ul = el('ul'); out.alternatives.forEach(function (alt) { var li = el('li'); li.appendChild(el('a', { href: alt.href }, alt.label)); ul.appendChild(li); }); emptyNode.appendChild(ul);
+        var ul = el('ul'); out.alternatives.forEach(function (alt) { var li = el('li'); li.appendChild(el('a', { href: alt.href, rel: 'noopener noreferrer', referrerpolicy: 'no-referrer' }, alt.label)); ul.appendChild(li); }); emptyNode.appendChild(ul);
       }
     }
     if (ctl.urgent) ctl.urgent.hidden = !out.emergency;
@@ -164,7 +164,7 @@
   }
   function build() {
     var f = built.facets, row = el('div', { class: 'directory-extra' }), big = built.total >= 25;
-    var zip = el('input', { id: 'resource-zip', type: 'text', inputmode: 'numeric', autocomplete: 'postal-code', maxlength: '10', placeholder: 'ZIP' });
+    var zip = el('input', { id: 'resource-zip', type: 'text', inputmode: 'numeric', autocomplete: 'off', maxlength: '10', placeholder: 'ZIP' });
     zip.value = state.zip; zip.addEventListener('input', function () { state.zip = E.normalizeZip(zip.value); state.shown = PAGE; render(); });
     var zw = el('div', { class: 'directory-field' }); zw.appendChild(el('label', { for: 'resource-zip' }, 'ZIP code')); zw.appendChild(zip); row.appendChild(zw);
     if (big && f.counties.length > 1) row.appendChild(select('resource-county', 'County', 'Any county', f.counties, state.county, 'county'));
