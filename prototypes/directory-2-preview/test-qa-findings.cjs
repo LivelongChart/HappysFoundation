@@ -2,7 +2,7 @@
    Server: python3 scripts/serve-local.py --host 127.0.0.1 --port 4195   (from the repository root)
    node prototypes/directory-2-preview/test-qa-findings.cjs <playwright-core path>
    Offline: outside hosts are answered by local stubs. Every check exits non-zero on failure. */
-const assert = require('assert'), fs = require('fs'), path = require('path'), { chromium } = require(process.argv[2]);
+const assert = require('assert'), fs = require('fs'), path = require('path'), PWLIB = require(process.argv[2]), ENGINE = process.env.ENGINE || 'chromium', chromium = PWLIB[ENGINE];
 const ROOT = path.join(__dirname, '../..'), U = q => 'http://127.0.0.1:4195/prototypes/directory-2-preview/index.html' + (q || '');
 const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/resource-directory.json'), 'utf8')).records;
 const ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], digits = s => String(s).replace(/\D/g, '');
@@ -22,7 +22,7 @@ const SAFETY = /\bpc-(emergency|urgent|poison|reporting|wildlife)\b/;
 const live = p => p.evaluate(() => document.querySelector('.app > .sr-only[role=status]').textContent);
 let failed = 0; const grp = async (name, f) => { try { await f(); } catch (e) { failed++; console.log('FAIL group: ' + name + '\n   ' + String(e.message).split('\n')[0].slice(0, 300)); } };
 (async () => {
-  const b = await chromium.launch({ args: ARGS }); let p;
+  const b = await chromium.launch(ENGINE === 'chromium' ? { args: ARGS } : {}); let p; console.log('engine: ' + ENGINE);
 
   await grp('1. "Only listings that have a map location" must not hide emergency, p', async () => {
   for (const [q, loc] of [['poison control', ''], ['animal control', 'Katy'], ['dog emergency', '']]) {
@@ -103,6 +103,27 @@ let failed = 0; const grp = async (name, f) => { try { await f(); } catch (e) { 
   r6 = await tally('horse emergency', 'Rosenberg', true); assert(/^1 outside Rosenberg \(call first\); none listed in Rosenberg\.$/.test(r6.count) || /1 outside Rosenberg/.test(r6.count), 'Rosenberg: ' + r6.count); assert(NOLEAD(r6.count)); assert.strictEqual(r6.live, r6.count); assert.strictEqual(r6.cards.length, 1);
   for (const [q, l] of [['poison control', ''], ['animal control', 'Katy'], ['dog emergency', ''], ['animal control', 'Sugar Land']]) { const x = await tally(q, l, false); assert(NOLEAD(x.count) && x.live === x.count, 'filter off, no leading zero and one sentence for both channels: ' + x.count); }
   ok('tallies (visible count = live announcement): poison control "2 phone contacts available. Neither has a map pin."; Katy "1 phone contact available. It has no map pin."; dog emergency 6 on the map + 5 more contacts; Houston keeps both official links; Sugar Land announces its one official link with zero cards; Rosenberg keeps the outside result; none leads with zero');
+  });
+
+
+  await grp('7. empty states and official routes: municipal searches never get veterinary advice; medical ones keep it', async () => {
+    const panel = async (q, loc, mapped, view) => { const p = await open(b, '?view=list' + (mapped ? '&mapped=1' : '')); await search(p, q, loc); if (view) { await p.click('[data-viewbtn=map]'); await p.waitForFunction(() => document.querySelector('.app').dataset.mapmode); await p.waitForTimeout(300); }
+      const r = await p.evaluate(() => { const t = s => (document.querySelector(s) || {}).textContent || '', al = document.querySelector('[data-alternatives]'), em = document.querySelector('[data-empty]'), ov = document.querySelector('.mm-empty'); return { count: t('[data-hook=count]').trim(), live: document.querySelector('.app > .sr-only[role=status]').textContent.trim(), status: t('[data-hook=status]'), empty: em ? em.textContent : null, overlay: ov && !ov.hidden ? ov.textContent : null, altFirst: !!(al && em && (al.compareDocumentPosition(em) & Node.DOCUMENT_POSITION_FOLLOWING)), alts: al ? [...al.querySelectorAll('a')].map(a => a.href) : [], cards: document.querySelectorAll('[data-hook=list] .pc').length, list: t('[data-hook=list]') }; }); r.errs = p.errs; await p.context().close(); return r; };
+    const VET = /veterinary|hospital/i;
+    for (const mapped of [false, true]) {
+      let r = await panel('animal control', 'Sugar Land', mapped); assert.strictEqual(r.cards, 0); assert.strictEqual(r.alts.length, 1); assert(/^1 official link available below\. No directory listing matches this search\.$/.test(r.count) && r.live === r.count, 'Sugar Land count = live: ' + r.count); assert(r.altFirst, 'the official route comes before the empty note'); assert(/Use the official route below/.test(r.empty), r.empty);
+      [r.count, r.live, r.empty, r.status, r.list].forEach(s => assert(!VET.test(s.replace(/Official routes for animal-control requests[^]*$/, '')) || !VET.test(s), 'no veterinary advice for Sugar Land animal control (mapped=' + mapped + '): ' + s.slice(0, 160)));
+      assert(!VET.test(r.count + r.live + r.empty + r.status), 'Sugar Land channels free of veterinary advice');
+      r = await panel('animal control', 'Sugar Land', mapped, true); assert(/No directory listing matches\. The official link is in the list\./.test(r.overlay), 'map overlay: ' + r.overlay); assert(!VET.test(r.overlay));
+      for (const place of ['Waller', 'Spring']) { r = await panel('animal control', place, mapped); assert.strictEqual(r.cards, 0); assert(r.count === r.live && r.count === r.empty, place + ' three messages agree: ' + r.count); assert(new RegExp('has not confirmed which agency answers animal-control calls for ' + place).test(r.count) && !VET.test(r.count + r.status + r.empty), place + ' jurisdiction message, no veterinary advice'); assert(/has not confirmed which agency/.test(r.status)); r = await panel('animal control', place, mapped, true); assert(/No results match|No directory listing matches/.test(r.overlay), place + ' overlay: ' + r.overlay); assert(!VET.test(r.overlay)); }
+      r = await panel('animal control', '', mapped); assert(/Add the city name/.test(r.empty) && r.count === r.live && !VET.test(r.count + r.empty), 'no city: ' + r.empty); assert(r.altFirst);
+      r = await panel('animal control', 'Katy', mapped); assert.strictEqual(r.empty, null, 'Katy has a result, so no empty-state note'); assert(r.cards >= 1 && !VET.test(r.count + r.live + r.status), 'Katy: ' + r.count + ' | ' + r.status);
+      r = await panel('animal control', 'Houston', mapped); assert.strictEqual(r.empty, null); assert.strictEqual(r.alts.length, 2, 'both Houston links'); assert(/2 official links available below/.test(r.count) && r.live === r.count && !VET.test(r.count + r.live + r.status));
+      for (const [q, l] of [['poison control', ''], ['dog emergency', ''], ['horse emergency', 'Rosenberg']]) { r = await panel(q, l, mapped); assert.strictEqual(r.empty, null, q + ' has results: no empty-state note'); assert(r.cards >= 1 && r.count === r.live && !/^No /.test(r.count) && !/No directory listing matches/.test(r.count), q + ': ' + r.count); }
+      for (const [q, l] of [['rabbit emergency', 'Rosenberg'], ['ferret emergency', 'Spring']]) { r = await panel(q, l, mapped); assert.strictEqual(r.cards, 0); assert(r.count === r.live && r.count === r.empty && /call a veterinary hospital directly/.test(r.count), 'genuine medical search with nothing keeps veterinary advice and says it once in three places: ' + r.count); assert(/does not mean no service exists/.test(r.count)); }
+      r = await panel('zzzzqqq', '', mapped); assert.strictEqual(r.cards, 0); assert(!VET.test(r.count + r.live + r.empty) && /Loosen a filter or shorten the search/.test(r.empty), 'a search with no match is not given veterinary advice: ' + r.empty); assert(/official links? available below/.test(r.count) && r.live === r.count && r.alts.length >= 1, 'official routes are offered and announced'); assert.deepStrictEqual(r.errs, []);
+    }
+    ok('empty states and official routes (mapped-only off and on): Sugar Land shows the official route first with no veterinary advice (count, announcement, note, status, list, map overlay agree); Waller, Spring and "animal control" with no city give municipal guidance only; Katy and Houston keep their cards and links; poison, dog emergency and Rosenberg horse show results with no empty note; rabbit/ferret emergencies with nothing keep veterinary advice; an unmatched search gets no veterinary advice');
   });
 
   await b.close(); console.log('\n' + n + ' check groups passed, ' + failed + ' failed'); if (failed) process.exit(1);

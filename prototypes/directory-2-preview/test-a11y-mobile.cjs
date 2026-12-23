@@ -29,7 +29,7 @@ const SIZES = {};
 
 (async () => {
   const engines = [['chromium', await launch(chromium, 'chromium')], ['webkit', await launch(webkit, 'webkit')], ['firefox', await launch(firefox, 'firefox')]].filter(e => e[1]);
-  const cr = engines.find(e => e[0] === 'chromium')[1];
+  if (!engines.length) { console.error('FAIL: no browser engine could start'); process.exit(1); }
 
   // ---- 1. keyboard: every stop has a visible focus indicator, nothing traps focus, controls work from the keyboard
   for (const [name, b] of engines.filter(e => e[0] !== 'webkit')) await grp('1 keyboard ' + name, async () => {
