@@ -55,7 +55,7 @@ let failed = 0; const grp = async (name, f) => { try { await f(); } catch (e) { 
   await grp('3. local and outside-area counts are both stated and announced', async () => {
   p = await open(b, '?view=list'); await search(p, 'horse emergency', 'Rosenberg'); const loc0 = (await cards(p)).filter(c => !/outside/i.test(c.cls)).length; const ct = await p.textContent('[data-hook=count]'), lv = await live(p), body = await p.textContent('[data-hook=list]');
   const nOut = await p.evaluate(() => (__dir2.last.nearby && __dir2.last.nearby.results || []).length), nLoc = await p.evaluate(() => __dir2.last.results.length); assert(nOut >= 1 && nLoc === 0, 'fixture: no local, outside results: ' + nLoc + '/' + nOut);
-  assert(/\b0\b/.test(ct) && new RegExp(nOut + ' outside Rosenberg').test(ct), 'count text states 0 local and ' + nOut + ' outside: ' + ct); assert(new RegExp(nOut + ' outside Rosenberg').test(lv) && /no (local|verified)|\b0\b/.test(lv), 'live region announces both counts: ' + lv);
+  assert(new RegExp(nOut + ' outside Rosenberg').test(ct) && /none listed in Rosenberg/.test(ct) && !/^0|^No /.test(ct), 'count text states the outside result and that none is local, without leading with zero: ' + ct); assert(lv === ct, 'live region says what the count line says: ' + lv);
   await p.context().close();
   p = await open(b, '?view=list'); await search(p, 'urgent care', 'Katy'); const c2 = await p.textContent('[data-hook=count]'), loc2 = await p.evaluate(() => __dir2.last.results.length); assert(new RegExp('^' + loc2 + ' match').test(c2) || /match/.test(c2), 'ordinary count unchanged: ' + c2); await p.context().close();
   ok('counts: zero local and N outside Rosenberg are both shown in the count line and the live announcement');
@@ -89,6 +89,20 @@ let failed = 0; const grp = async (name, f) => { try { await f(); } catch (e) { 
   const stale = phonesIn(await gtext(p)); const keepOpen = await p.evaluate(() => !!document.querySelector('dialog[open]')); assert.strictEqual(stale.length, 0, 'expired contacts gone from the open guide: ' + stale.join()); assert(keepOpen, 'the guide stays open and usable (not closed under the person)');
   assert(/refreshed|updated/i.test(await gtext(p)), 'the guide says it was refreshed'); await p.context().close();
   ok('open emergency guide across expiry and tab resume (Dec 22->Jun 1, Jan 19->20, Jan 21->22; injured dog and poisoned cat): contacts equal a fresh page, a refresh notice is shown, dialog stays open, positive control changed in ' + changed + ' cases');
+  });
+
+  await grp('6. result tallies', async () => {
+  const tally = async (q, loc, mapped) => { const p = await open(b, '?view=list' + (mapped ? '&mapped=1' : '')); await search(p, q, loc); const r = { count: (await p.textContent('[data-hook=count]')).trim(), live: (await live(p)).trim(), cards: (await cards(p)), pins: await p.evaluate(() => __dir2.last.results.filter(x => __dir2.records.find(r => r.id === x.record.id).geo).length), alts: await p.$$eval('[data-alternatives] a', e => e.map(a => a.href)), vis: await p.isVisible('[data-hook=count]') }; await p.context().close(); return r; };
+  const NOLEAD = s => !/^(0|No |None)/.test(s);
+  let r6 = await tally('poison control', '', true); assert.strictEqual(r6.count, '2 phone contacts available. Neither has a map pin.'); assert.strictEqual(r6.live, r6.count, 'poison live'); assert(r6.vis); assert.strictEqual(r6.cards.length, 2);
+  r6 = await tally('animal control', 'Katy', true); assert.strictEqual(r6.count, '1 phone contact available. It has no map pin.'); assert.strictEqual(r6.live, r6.count, 'Katy live'); assert.strictEqual(r6.cards.length, 1);
+  r6 = await tally('dog emergency', '', true); assert(/^6 matches \(6 on the map\); 5 more (phone|emergency or phone) contacts without a map pin\.$/.test(r6.count), 'dog emergency: ' + r6.count); assert.strictEqual(r6.live, r6.count, 'dog live'); assert.strictEqual(r6.cards.length, 11);
+  r6 = await tally('animal control', 'Houston', true); assert(/2 official links available below/.test(r6.count) && NOLEAD(r6.count), 'Houston: ' + r6.count); assert.strictEqual(r6.live, r6.count); assert.strictEqual(r6.alts.length, 2, 'both Houston official alternatives stay');
+  const r6u = await tally('animal control', 'Houston', false); assert.deepStrictEqual(r6u.alts, r6.alts, 'alternatives identical with the filter off');
+  r6 = await tally('animal control', 'Sugar Land', true); assert.strictEqual(r6.cards.length, 0); assert.strictEqual(r6.alts.length, 1, 'one official link'); assert.strictEqual(r6.count, '1 official link available below. No directory listing matches this search.'); assert.strictEqual(r6.live, r6.count, 'Sugar Land announces the link'); assert(NOLEAD(r6.count));
+  r6 = await tally('horse emergency', 'Rosenberg', true); assert(/^1 outside Rosenberg \(call first\); none listed in Rosenberg\.$/.test(r6.count) || /1 outside Rosenberg/.test(r6.count), 'Rosenberg: ' + r6.count); assert(NOLEAD(r6.count)); assert.strictEqual(r6.live, r6.count); assert.strictEqual(r6.cards.length, 1);
+  for (const [q, l] of [['poison control', ''], ['animal control', 'Katy'], ['dog emergency', ''], ['animal control', 'Sugar Land']]) { const x = await tally(q, l, false); assert(NOLEAD(x.count) && x.live === x.count, 'filter off, no leading zero and one sentence for both channels: ' + x.count); }
+  ok('tallies (visible count = live announcement): poison control "2 phone contacts available. Neither has a map pin."; Katy "1 phone contact available. It has no map pin."; dog emergency 6 on the map + 5 more contacts; Houston keeps both official links; Sugar Land announces its one official link with zero cards; Rosenberg keeps the outside result; none leads with zero');
   });
 
   await b.close(); console.log('\n' + n + ' check groups passed, ' + failed + ' failed'); if (failed) process.exit(1);

@@ -163,6 +163,22 @@
       if (out.unconfirmed) out.unconfirmed = sift(out.unconfirmed, function (r) { return { item: { record: r }, unconf: true }; });
       return out;
     }
+    /* One sentence describes what is on screen. It is used for the visible count and for the screen-reader announcement, so both say the same thing. It leads with what is available, never with "0", and it separates map matches, contacts that have no map pin, outside-area results and official links. */
+    function describe(out, res, nb, hs, onMap) {
+      var place = out.nearby && out.nearby.place, alts = (out.alternatives || []).length, s = [], altTxt = alts ? pl(alts, 'official link') + ' available below' : '';
+      var phones = hs.length && hs.every(function (h) { var r = h.item.record || h.item; return r.phones && r.phones.length; }), label = phones ? 'phone contact' : 'emergency or phone contact';
+      if (!res.length && !nb.length && hs.length) {
+        s.push(pl(hs.length, label) + ' available.'); s.push(hs.length === 1 ? 'It has no map pin.' : hs.length === 2 ? 'Neither has a map pin.' : 'None has a map pin.'); if (altTxt) s.push(altTxt.charAt(0).toUpperCase() + altTxt.slice(1) + '.'); return s.join(' ');
+      }
+      var parts = [];
+      if (res.length) parts.push(pl(res.length, 'match') + (place ? ' in ' + place : '') + (onMap ? ' (' + onMap + ' on the map)' : ' (none on the map)'));
+      if (nb.length) parts.push(nb.length + ' outside ' + place + ' (call first)');
+      if (hs.length) parts.push(pl(hs.length, (res.length || nb.length ? 'more ' : '') + label) + ' without a map pin');
+      if (altTxt) parts.push(altTxt);
+      if (!res.length && place && nb.length) parts.push('none listed in ' + place);
+      if (!parts.length) return '';
+      var t = parts.join('; ') + '.'; if (!res.length && !nb.length && !hs.length) t += ' No directory listing matches this search.'; return t;
+    }
     function run(announce) {
       var out = last = compute(), res = out.results, mapped = [], nb = out.nearby && out.nearby.results || [], hs = out.hidden.safety;
       if (guide && guide.day !== built.day) guide.redo(); /* an open emergency guide is rebuilt when the verification windows moved */
@@ -182,12 +198,12 @@
       else if (nothing) { var em = el('div', { class: 'pc-note' }); em.appendChild(el('p', null, out.route === 'municipal' && !out.alternatives.length && out.notes.indexOf('municipal-place-needed') < 0 ? 'We could not confirm which agency answers animal-control calls for ' + (out.place || 'that place') + '. Please confirm the city limits of the address and contact that city directly.' : 'Our directory has no verified listing that matches. This does not mean no service exists. Loosen a filter, shorten the search, or call a veterinary hospital directly.')); list.appendChild(em); }
       if (out.alternatives && out.alternatives.length) { var ab = el('div', { class: 'pc-note', role: 'note', 'data-alternatives': '' }); ab.appendChild(el('p', null, out.route === 'municipal' ? 'Official routes for animal-control requests (confirm which agency covers the address):' : 'Official routes (your city or ZIP is only a hint, so confirm which agency covers your address):')); var ul = el('ul'); out.alternatives.forEach(function (alt) { var li = el('li'); li.appendChild(el('a', { href: alt.href, rel: 'noopener noreferrer', referrerpolicy: 'no-referrer' }, alt.label)); ul.appendChild(li); }); ab.appendChild(ul); list.appendChild(ab); }
       var nt = notes(out); status.textContent = nt.join(' '); status.hidden = !nt.length;
-      var onMap = mapped.length, tally = pl(res.length, 'match') + (out.nearby ? ' in ' + out.nearby.place : '') + (out.nearby ? ' \u00B7 ' + nb.length + ' outside ' + out.nearby.place + (nb.length ? ' (call first)' : '') : '') + (hs.length ? ' \u00B7 ' + pl(hs.length, 'emergency or phone contact') + ' without a map position' : ''); count.hidden = !filtered; count.textContent = filtered ? tally + (onMap ? ' \u00B7 ' + onMap + ' on the map' : ' \u00B7 none have a map pin') : '';
-      var mt = H('maptext'); if (mt) { mt.hidden = !filtered; mt.textContent = !filtered ? '' : onMap ? pl(onMap, 'result') + ' on the map. Helplines, information-only and unmapped listings are in the list.' : 'None of these results has a map position; all are in the list.'; }
-      var ovl = rootEl.querySelector('.mm-empty'); if (ovl) { ovl.hidden = !!mapped.length; ovl.querySelector('[data-empty-text]').textContent = res.length || nb.length || hs.length ? 'None of these results has a reviewed map position.' + ' Every result is still in the list.' : 'No results match.'; }
+      var onMap = mapped.length, tally = describe(out, res, nb, hs, onMap); count.hidden = !filtered; count.textContent = filtered ? tally : '';
+      var mt = H('maptext'); if (mt) { mt.hidden = !filtered; mt.textContent = !filtered ? '' : onMap ? pl(onMap, 'result') + ' on the map. Helplines, information-only and unmapped listings are in the list.' : 'No result for this search has a map pin. Contacts and official links are in the list.'; }
+      var ovl = rootEl.querySelector('.mm-empty'); if (ovl) { ovl.hidden = !!mapped.length; ovl.querySelector('[data-empty-text]').textContent = res.length || nb.length || hs.length ? 'None of these results has a reviewed map position.' + ' Every result is still in the list.' : (out.alternatives || []).length ? 'No directory listing matches. The official link is in the list.' : 'No results match.'; }
       if (dayChanged) { dayChanged = false; if (S.sel && rootEl.dataset.detail === 'open') { if (pinById[S.sel]) openDetail(S.sel); else { S.sel = null; rootEl.dataset.detail = 'closed'; detail.textContent = ''; if (map) map.sel = null; } } }
       lastMapped = mapped; if (map) { map.setPins(mapped); if (announce) map.fit(); if (S.sel && pinById[S.sel]) map.select(S.sel); }
-      if (S.sel) markSel(); syncControls(); if (announce) live.textContent = res.length || nb.length || hs.length ? 'Results: ' + tally + '.' : 'No verified listings match.';
+      if (S.sel) markSel(); syncControls(); if (announce) live.textContent = tally || 'No verified listing matches this search. Loosen a filter or call a veterinary hospital directly.';
       var rc = H('resultcount'); if (rc) rc.textContent = filtered ? tally : '';
     }
     function markSel() { list.querySelectorAll('.pc').forEach(function (c) { var on = c.dataset.id === S.sel; c.classList.toggle('is-sel', on); on ? c.setAttribute('aria-current', 'true') : c.removeAttribute('aria-current'); }); }
@@ -258,7 +274,7 @@
         var r = el('div', { class: 'em-row' }), again = el('button', { type: 'button', class: 'btn-ghost' }, 'Start again'); again.addEventListener('click', s1); r.appendChild(again); body.appendChild(r);
         guide = { day: built.day, redo: function () { results(args[0], args[1], null, args[2], true); } };
       }
-      s1(); if (!dlg.open) dlg.showModal();
+      if (!dlg.open) dlg.showModal(); s1(); /* open first, then focus the heading: focusing before showModal() is ignored and the browser would land on Close */
     }
 
     /* ---------- boot ---------- */
