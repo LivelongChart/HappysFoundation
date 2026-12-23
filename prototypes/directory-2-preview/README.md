@@ -1,9 +1,9 @@
 # Directory 2.0 preview (map-first, real basemap)
 
-Local only. Not published, not part of PR #16, not for merge or deployment. Run `python3 scripts/serve-local.py --host 127.0.0.1 --port 4195`, open `/prototypes/directory-2-preview/index.html`. Tests: `node prototypes/directory-2-preview/test.cjs <playwright-core path> [--live]`.
+Local only. Not published, not for merge or deployment. Branch `design/directory-2-map-phase` (from main with 141 published listings; PR #16 safety fixes kept). Run `python3 scripts/serve-local.py --host 127.0.0.1 --port 4195`, open `/prototypes/directory-2-preview/index.html`. Tests: `node prototypes/directory-2-preview/test.cjs <playwright-core path> [--live]` (11 groups) and `node prototypes/directory-2-preview/test-safety.cjs <playwright-core path>` (11 groups: sanitized details and guide, explicit activation, network privacy, retry, 720-combination marker/list/pagination sync, 141 listings, municipal routing, layouts, proposed CSP, WebKit).
 
 ## What is real here
-- **Basemap:** MapLibre GL JS 6.23.1 (BSD-3, vendored unmodified in `vendor/maplibre-gl/`, see `VERSION.txt`) with the free OpenFreeMap "positron" style (no key, no account). Loaded only when the map is first shown; list view makes no third-party request. Attribution is MapLibre's built-in control ("OpenFreeMap © OpenMapTiles Data from OpenStreetMap").
+- **Basemap:** MapLibre GL JS 6.23.1 (BSD-3, vendored unmodified in `vendor/maplibre-gl/`, see `VERSION.txt`) with the free OpenFreeMap "positron" style (no key, no account). The page opens as a list. The map view first shows a plain local background (no third-party request); OpenFreeMap is contacted only after the visitor presses "Load detailed basemap" (disclosure and attribution shown next to the button), and the visitor can switch back. Attribution is MapLibre's built-in control ("OpenFreeMap © OpenMapTiles Data from OpenStreetMap").
 - **Coordinates:** 21 street-level positions from geographic review batch 1 (`geo-batch1.json`), merged in memory at page load. `data/resource-directory.json` is untouched (0 coordinates). Six holds and BARC (an import-tool hold) have no position. There are no demonstration or placeholder pins and no synthetic fixture any more.
 - **Precision:** every position is labelled "Approximate street-level position, computed from the published address (US Census address-range interpolation). It is not a rooftop or entrance position." on pins, cards, detail and the panel note.
 - **Location field:** city and ZIP centres from a public-domain US Census Gazetteer table (`geo-reference.json`, built by `scripts/build-geo-reference.cjs`, provenance and hashes inside). Street addresses are not located; the field says so and falls back to the city in the text.
@@ -17,3 +17,10 @@ Ten listings then "Show 10 more"; no count text on unfiltered All; list/map swit
 
 ## Not done
 Not on production: needs a CSP change (`connect-src https://tiles.openfreemap.org`, the only change found necessary), privacy-policy wording, and a reviewed way to publish precision. No address geocoding. No screen-reader, contrast or real-device testing; no Firefox. Coordinates are AI-assisted, single-source and not independently human-verified.
+
+
+## Map phase changes (review findings)
+- Details, cards and the emergency guide are built only from the engine's search output (`shownRec`), never from the raw record list; the engine is built without preview mode; a page left open across Houston midnight rebuilds and closes any open detail whose contacts are no longer current.
+- The device location is read only on click, kept in memory, used only for distances in the list, never drawn on or used to centre the map and never followed by a map request.
+- Old demonstration-pin wording and the "not stored or sent anywhere" claim were replaced. Proposed CSP, privacy paragraph and licensing/attribution: `PROPOSAL-CSP-PRIVACY-ATTRIBUTION.md` (proposal only; nothing applied to `vercel.json` or `privacy.html`).
+- 141 listings stay in the list; the 96 information-only listings have no pin; the 19 approximate pins are preview data (street precision, `navigation: false`), no directions, coordinates not promoted.

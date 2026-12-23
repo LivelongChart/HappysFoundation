@@ -1,10 +1,10 @@
 /* Directory 2.0 map layer.
-   Adapter contract used by app.js: setPins([{id, lat, lon, label, group, precision}]), fit(pins?), select(id, pan), hover(id), setUser({lat, lon}|null),
+   Adapter contract used by app.js: setPins([{id, lat, lon, label, group, precision}]), fit(pins?), select(id, pan), hover(id),
    setPlace({lat, lon}|null), draw(), zoomBy(n); properties pad {t,r,b,l}, sel, onFit.
    Two implementations behind createMap():
    - GlMap: MapLibre GL JS (vendored, loaded on demand) with the OpenFreeMap "positron" style. Pins are accessible DOM buttons drawn over the canvas.
    - MiniMap: dependency-free fallback on a plain grid, used automatically when the library, WebGL or the basemap style cannot load. Pins keep working.
-   No tile or style request is made until the map is first shown. */
+   No tile or style request is made until the visitor explicitly asks for the detailed basemap (createMap with forceFallback false). The device location is never given to the map layer. */
 (function (root) {
   var STYLE = 'https://tiles.openfreemap.org/styles/positron', STYLE_TIMEOUT = 10000;
   function mx(lon, z) { return (lon + 180) / 360 * 256 * Math.pow(2, z); }
@@ -27,27 +27,27 @@
         me.layer.appendChild(b);
       });
       function dot(ll, cls, label) { if (!ll) return; var u = me.xy(ll.lat, ll.lon), d = document.createElement('span'); d.className = cls; d.style.left = u.x + 'px'; d.style.top = u.y + 'px'; d.setAttribute('role', 'img'); d.setAttribute('aria-label', label); me.layer.appendChild(d); }
-      dot(this.place, 'mm-place', 'Centre of the place you searched (approximate)'); dot(this.user, 'mm-user', 'Your location (this visit only)');
+      dot(this.place, 'mm-place', 'Centre of the place you searched (approximate)');
     },
     hover: function (id) { this.hov = id; this.layer.querySelectorAll('[data-pin]').forEach(function (b) { b.classList.toggle('mm-hov', b.dataset.pin === id); }); },
     setPins: function (p) { this.pins = p; if (this.sel && !p.some(function (x) { return x.id === this.sel; }, this)) this.sel = null; this.draw(); },
-    setUser: function (ll) { this.user = ll; this.draw(); }, setPlace: function (ll) { this.place = ll; this.draw(); },
+    setPlace: function (ll) { this.place = ll; this.draw(); },
     controls: function () { var self = this, ctl = document.createElement('div'); ctl.className = 'mm-ctl'; ctl.innerHTML = '<button type="button" data-z="1" aria-label="Zoom in">+</button><button type="button" data-z="-1" aria-label="Zoom out">−</button><button type="button" data-fit aria-label="Show all mapped results">⤢</button>'; this.host.appendChild(ctl); ctl.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-fit')) self.fit(); else self.zoomBy(+b.dataset.z); }); }
   };
-  function init(self, host, o, cls) { self.host = host; self.o = o || {}; self.pins = []; self.pad = { t: 0, r: 0, b: 0, l: 0 }; self.sel = null; self.hov = null; self.user = null; self.place = null; self.onSelect = self.o.onSelect || function () {}; self.onHover = self.o.onHover || function () {}; host.classList.add('mm', cls); host.setAttribute('role', 'region'); host.setAttribute('aria-label', 'Map of listings that have an approximate street-level position. The list holds every result; the map is optional.'); host.tabIndex = 0; }
+  function init(self, host, o, cls) { self.host = host; self.o = o || {}; self.pins = []; self.pad = { t: 0, r: 0, b: 0, l: 0 }; self.sel = null; self.hov = null; self.place = null; self.onSelect = self.o.onSelect || function () {}; self.onHover = self.o.onHover || function () {}; self.destroy = self.destroy || function () { if (self.ro) self.ro.disconnect(); }; host.classList.add('mm', cls); host.setAttribute('role', 'region'); host.setAttribute('aria-label', 'Map of listings that have an approximate street-level position. The list holds every result; the map is optional.'); host.tabIndex = 0; }
 
   /* ---------- fallback: plain grid ---------- */
   function MiniMap(host, o) {
     var self = this; init(this, host, o, 'mm-mini'); this.z = 9; this.c = { lat: 29.85, lon: -95.4 };
     this.cv = document.createElement('canvas'); this.cv.className = 'mm-cv'; this.cv.setAttribute('aria-hidden', 'true'); host.appendChild(this.cv);
     this.layer = document.createElement('div'); this.layer.className = 'mm-pins'; host.appendChild(this.layer); this.controls();
-    var att = document.createElement('p'); att.className = 'mm-att'; att.textContent = 'Plain background: the basemap is not available'; host.appendChild(att);
+    var att = document.createElement('p'); att.className = 'mm-att'; att.textContent = 'Plain background map'; host.appendChild(att);
     var drag = null; host.addEventListener('pointerdown', function (e) { if (e.target.closest('button')) return; drag = { x: e.clientX, y: e.clientY, cx: mx(self.c.lon, self.z), cy: my(self.c.lat, self.z) }; host.setPointerCapture(e.pointerId); host.classList.add('mm-drag'); });
     host.addEventListener('pointermove', function (e) { if (!drag) return; self.c = { lon: ilon(drag.cx - (e.clientX - drag.x), self.z), lat: ilat(drag.cy - (e.clientY - drag.y), self.z) }; self.draw(); });
     host.addEventListener('pointerup', function () { drag = null; host.classList.remove('mm-drag'); });
     host.addEventListener('wheel', function (e) { e.preventDefault(); self.zoomBy(e.deltaY < 0 ? 1 : -1); }, { passive: false });
     host.addEventListener('keydown', function (e) { if (e.target !== host) return; var k = e.key, s = 80, cx = mx(self.c.lon, self.z), cy = my(self.c.lat, self.z); if (k === '+' || k === '=') self.zoomBy(1); else if (k === '-') self.zoomBy(-1); else if (k === 'ArrowLeft') cx -= s; else if (k === 'ArrowRight') cx += s; else if (k === 'ArrowUp') cy -= s; else if (k === 'ArrowDown') cy += s; else return; e.preventDefault(); self.c = { lon: ilon(cx, self.z), lat: ilat(cy, self.z) }; self.draw(); });
-    if (root.ResizeObserver) new ResizeObserver(function () { self.draw(); }).observe(host);
+    if (root.ResizeObserver) { this.ro = new ResizeObserver(function () { self.draw(); }); this.ro.observe(host); }
   }
   Object.keys(Pins).forEach(function (k) { MiniMap.prototype[k] = Pins[k]; });
   MiniMap.prototype.size = function () { return { w: this.host.clientWidth || 600, h: this.host.clientHeight || 400 }; };
@@ -57,7 +57,7 @@
   MiniMap.prototype.zoomTo = function (pins) { if (this.z >= 12) { this.z = 12; this.centerOn(pins[0].lat, pins[0].lon); this.draw(); } else this.fit(pins); };
   MiniMap.prototype.centerOn = function (lat, lon) { var P = this.pad, px = mx(lon, this.z) - (P.l - P.r) / 2, py = my(lat, this.z) - (P.t - P.b) / 2; this.c = { lon: ilon(px, this.z), lat: ilat(py, this.z) }; };
   MiniMap.prototype.fit = function (pins) {
-    if (this.onFit) this.onFit(); pins = pins || this.pins; var pts = pins.slice(); if (this.place) pts.push(this.place); if (this.user) pts.push(this.user); if (!pts.length) { this.c = { lat: 29.85, lon: -95.4 }; this.z = 9; return this.draw(); }
+    if (this.onFit) this.onFit(); pins = pins || this.pins; var pts = pins.slice(); if (this.place) pts.push(this.place); if (!pts.length) { this.c = { lat: 29.85, lon: -95.4 }; this.z = 9; return this.draw(); }
     var a = 90, b = -90, c = 180, d = -180; pts.forEach(function (p) { a = Math.min(a, p.lat); b = Math.max(b, p.lat); c = Math.min(c, p.lon); d = Math.max(d, p.lon); }); var s = this.size(), z = 14, P = this.pad, uw = s.w - P.l - P.r, uh = s.h - P.t - P.b;
     for (; z > 6; z--) { if (mx(d, z) - mx(c, z) < uw - 100 && my(a, z) - my(b, z) < uh - 100) break; } this.z = Math.min(z, 12); this.centerOn((a + b) / 2, (c + d) / 2); this.draw();
   };
@@ -89,7 +89,7 @@
   GlMap.prototype.padding = function (extra) { var P = this.pad, e = extra || 0; return { top: P.t + e, right: P.r + e, bottom: P.b + e, left: P.l + e }; };
   GlMap.prototype.zoomTo = function (pins) { if (this.ml.getZoom() >= 12) { this.ml.easeTo({ center: [pins[0].lon, pins[0].lat], zoom: this.ml.getZoom() + 1, duration: reduced() ? 0 : 250, padding: this.padding() }); } else this.fit(pins); };
   GlMap.prototype.fit = function (pins) {
-    if (this.onFit) this.onFit(); pins = pins || this.pins; var pts = pins.map(function (p) { return [p.lon, p.lat]; }); if (this.place) pts.push([this.place.lon, this.place.lat]); if (this.user) pts.push([this.user.lon, this.user.lat]);
+    if (this.onFit) this.onFit(); pins = pins || this.pins; var pts = pins.map(function (p) { return [p.lon, p.lat]; }); if (this.place) pts.push([this.place.lon, this.place.lat]);
     if (!pts.length) { this.ml.jumpTo({ center: [-95.4, 29.85], zoom: 8, padding: this.padding() }); return this.draw(); }
     if (pts.length === 1) { this.ml.jumpTo({ center: pts[0], zoom: 12, padding: this.padding() }); return this.draw(); }
     var a = pts.reduce(function (b, p) { return [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])]; }, [180, 90, -180, -90]);
