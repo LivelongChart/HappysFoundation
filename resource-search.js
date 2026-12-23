@@ -83,6 +83,7 @@
     var s = p.toString(); history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash);
   }
   function render() {
+    if (built.source && built.day !== E.houstonDay()) built = E.build(built.source, built.buildOpts); /* a new Houston day: verification windows are re-evaluated before anything is drawn */
     var out = E.search(built, { query: state.query, categories: state.cats, species: state.species, county: state.county, city: state.city, jurisdiction: state.jurisdiction, zip: state.zip, zipGeo: state.zipGeo, near: state.near });
     list.textContent = '';
     var frag = document.createDocumentFragment();
@@ -125,26 +126,29 @@
     if (out.notes.indexOf('wildlife-direct-care') > -1) msg += ' Showing wildlife rehabilitation centers that take general wildlife. Call first; intake is not promised, and marine-only, bird-only and administrative contacts are not listed here.';
     if (out.route === 'marine-sea-turtle' || out.route === 'marine-marine-mammal') msg += ' Showing the stranding route for ' + (out.route === 'marine-sea-turtle' ? 'sea turtles' : 'dolphins and other marine mammals') + '. Call the reporting number shown, or use the linked page. This is a reporting line, not emergency dispatch, and no 24-hour staffing is promised. No city animal-control fallback is shown.';
     if (out.route === 'marine-unsupported') msg += ' This directory has no verified contact for seals, sea lions or manatees, so no hospitals are listed. Please contact the Texas Parks and Wildlife Department or NOAA Fisheries through their own websites.';
-    if (out.route === 'wild-bird') msg += ' Showing wildlife rehabilitators and guidance for wild birds. Call first; intake is not promised. For a pet bird, search for your pet bird instead.';
+    if (out.route === 'wild-bird') msg += ' Showing general wildlife contacts for wild birds. None of these listings confirms which bird species it accepts, and intake of seabirds such as pelicans and gulls is not promised. Call first and describe the bird before you bring it anywhere. For a pet bird, search for your pet bird instead.';
     if (out.route === 'bird-choice') msg += ' Choose wild bird or pet bird below.';
     if (out.notes.indexOf('unplaced-word') > -1) msg += ' We could not place a word in your search and no hospitals were added. Choose the animal in the Animal filter, or call a hospital directly.';
-    if (out.staleWithheld) msg += ' ' + out.staleWithheld + (out.staleWithheld === 1 ? ' contact is' : ' contacts are') + ' not shown as a recommended route because its availability was not verified recently. Search by name to see it.';
+    if (out.staleWithheld) msg += ' ' + out.staleWithheld + (out.staleWithheld === 1 ? ' contact is' : ' contacts are') + ' not shown as a recommended route because its availability was not verified recently. Search for the organization by name to see its website; its phone numbers and availability stay hidden until it is re-verified.';
     else if (out.notes.indexOf('no-exact-emergency') > -1) msg += ' No emergency listing matches every part of your search, and none were added automatically. Remove a filter, or call a hospital directly.';
     if (local && allowSynthetic) msg += ' Local preview: these records are pending independent review and are not released.';
-    if (out.notes.indexOf('emergency-zip') > -1) msg += ' Emergency hospitals are shown across the area, with any in ZIP ' + out.zip + ' first, because an emergency hospital may be in a nearby ZIP.';
+    if (out.notes.indexOf('emergency-zip') > -1) msg += ' Emergency hospitals are shown across the Greater Houston area, with any in ZIP ' + out.zip + ' first, because an emergency hospital may be in a nearby ZIP.' + (out.notes.indexOf('zip-proximity') > -1 ? '' : ' These results are regional and are not ordered by distance from ZIP ' + out.zip + ': a nearer hospital may be listed lower. Call first to confirm they can see your animal.');
+    if (out.notes.indexOf('municipal-confirm-limits') > -1) msg += ' Animal control is local: confirm that the animal is inside the city limits of ' + (out.place || 'the place you named') + ' before you call. Only that place\'s own agency is shown; nothing is taken from a postal city, a ZIP code or a nearby office.';
+    if (out.notes.indexOf('municipal-unconfirmed') > -1) msg += ' This directory has not confirmed which agency answers animal-control calls for ' + (out.place || 'that place') + ', so none is shown. Confirm the city limits of the address and contact that city directly.';
+    if (out.notes.indexOf('municipal-place-needed') > -1) msg += ' Animal control is local to each city. Add the city name to your search to see that city\'s own agency.';
     if (out.notes.indexOf('distance') > -1) msg += ' Sorted by straight-line distance from the location you shared, not travel time.';
     if (status) status.textContent = msg;
     if (ctl.clear) ctl.clear.hidden = !out.activeFilters;
     if (emptyNode) {
       emptyNode.textContent = '';
-      var show = out.results.length === 0 || out.outOfArea;
+      var show = out.results.length === 0 || out.outOfArea || (out.route === 'municipal' && out.alternatives.length > 0);
       emptyNode.hidden = !show;
       if (show && out.choice) {
         emptyNode.appendChild(el('span', null, 'Is this a wild bird or a pet bird? Wild birds and pet birds go to different places, so please choose:'));
         var cu = el('ul'); out.choice.forEach(function (c) { var li = el('li'), b = el('button', { type: 'button', class: 'dr-more-btn' }, c.label); b.addEventListener('click', function () { state.query = c.query; searchInput.value = c.query; state.shown = PAGE; render(); searchInput.focus(); }); li.appendChild(b); cu.appendChild(li); }); emptyNode.appendChild(cu);
       } else if (show) {
         var why = [out.species ? animalPl(out.species) : '', out.place ? 'in ' + out.place : ''].filter(Boolean).join(' ');
-        emptyNode.appendChild(el('span', null, out.results.length ? (out.alternatives.length ? 'Official routes for animal-control requests:' : '') : (why ? 'Our directory has no verified listing for ' + why + '. This does not mean no service exists. ' : 'Our directory has no verified listing that matches. This does not mean no service exists. ') + (out.nearby && out.nearby.results.length ? 'Verified listings outside ' + out.nearby.place + ' are listed with the results, labelled. ' : '') + (out.alternatives.length ? 'Loosen a filter, shorten the search, or use an official route. A city name or ZIP in your search is only a hint, so confirm which agency covers your address:' : out.farPlace ? '' : 'Loosen a filter or shorten the search.' + ((!out.species || out.species === 'dog' || out.species === 'cat') ? ' Our directory has no verified animal-control route for this place yet; that does not mean none exists, so check with the city or county.' : ''))));
+        emptyNode.appendChild(el('span', null, out.route === 'municipal' && !out.results.length && !out.alternatives.length && out.notes.indexOf('municipal-place-needed') < 0 ? 'We could not confirm which agency answers animal-control calls for ' + (out.place || 'that place') + '. Please confirm the city limits of the address and contact that city directly.' : out.results.length ? (out.alternatives.length ? 'Official routes for animal-control requests:' : '') : (why ? 'Our directory has no verified listing for ' + why + '. This does not mean no service exists. ' : 'Our directory has no verified listing that matches. This does not mean no service exists. ') + (out.nearby && out.nearby.results.length ? 'Verified listings outside ' + out.nearby.place + ' are listed with the results, labelled. ' : '') + (out.alternatives.length ? 'Loosen a filter, shorten the search, or use an official route. A city name or ZIP in your search is only a hint, so confirm which agency covers your address:' : out.farPlace ? '' : 'Loosen a filter or shorten the search.' + ((!out.species || out.species === 'dog' || out.species === 'cat') ? ' Our directory has no verified animal-control route for this place yet; that does not mean none exists, so check with the city or county.' : ''))));
         var ul = el('ul'); out.alternatives.forEach(function (alt) { var li = el('li'); li.appendChild(el('a', { href: alt.href }, alt.label)); ul.appendChild(li); }); emptyNode.appendChild(ul);
       }
     }
@@ -198,6 +202,9 @@
   chips.forEach(bind);
   searchInput.value = state.query;
   searchInput.addEventListener('input', function () { state.query = searchInput.value; state.shown = PAGE; render(); });
+  /* Re-draw when the tab is shown again or the Houston date changes, so an open page never keeps showing yesterday's verification decisions. */
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && built) render(); });
+  setInterval(function () { if (built && built.source && built.day !== E.houstonDay()) render(); }, 60000);
   var url = '/data/resource-directory.json';
   var dataParam = params.get('data'); if (allowSynthetic && dataParam && /^\/[A-Za-z0-9_\/.-]+\.json$/.test(dataParam) && dataParam.indexOf('..') < 0) url = dataParam;
   fetch(url, { credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error('data'); return r.json(); }).then(function (d) {
