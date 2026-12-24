@@ -1,0 +1,31 @@
+{
+ "meta": {
+  "what": "Reviewed street-level coordinate candidates from geographic review batch 1, for the local preview only. Not written to data/resource-directory.json and not released.",
+  "source": "US Census Geocoder (Public_AR_Current), TIGER address-range interpolation",
+  "precision": "street = approximate street-level position, not rooftop or entrance",
+  "reviewer": "ChatGPT (AI), reviewer_type ai_assistant, reviewed 2026-12-22. Not independent human verification.",
+  "release_authorized": "no",
+  "fixture": "Regression fixture for T-087: three real preview pins with a review date that must be rejected. Not data; never loaded outside tests.",
+  "reviewed_on": "22 Dec 2026"
+ },
+ "geo": {
+  "GH-bluepearl-pet-hospital-spring-L1": {
+   "lat": 30.07345801,
+   "lon": -95.43907618,
+   "precision": "street",
+   "method": "official_address_geocoded"
+  },
+  "GH-emergency-pet-care-of-texas-L1": {
+   "lat": 30.22080191,
+   "lon": -95.58209995,
+   "precision": "street",
+   "method": "official_address_geocoded"
+  },
+  "GH-gulf-coast-veterinary-specialists-gcvs-houston-L1": {
+   "lat": 29.7844179,
+   "lon": -95.48088398,
+   "precision": "street",
+   "method": "official_address_geocoded"
+  }
+ }
+}
