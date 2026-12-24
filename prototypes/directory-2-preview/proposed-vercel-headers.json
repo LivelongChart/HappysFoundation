@@ -1,5 +1,5 @@
 {
-  "_comment": "PROPOSAL ONLY, not applied. Replaces the second rule of vercel.json's headers array with two mutually exclusive rules: the map route gets connect-src for tiles.openfreemap.org and geolocation=(self); every other page keeps today's headers exactly. The route is a placeholder for the final map page path. The /team rule is unchanged and omitted here.",
+  "_comment": "Now applied in vercel.json on draft PR #18 only (not merged, not live); kept for reference. Replaces the second rule of vercel.json's headers array with two mutually exclusive rules: the map route gets connect-src for tiles.openfreemap.org and geolocation=(self); every other page keeps today's headers exactly. The route is a placeholder for the final map page path. The /team rule is unchanged and omitted here.",
   "headers": [
     {
       "source": "/((?!team(?:/|$)|prototypes/directory-2-preview(?:/|$)).*)",

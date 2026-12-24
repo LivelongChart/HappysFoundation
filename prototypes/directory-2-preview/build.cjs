@@ -1,7 +1,7 @@
-/* node prototypes/directory-2-preview/build.cjs -> index.html */
+/* node prototypes/directory-2-preview/build.cjs -> index.html (review layout with the prototype bar) and launch.html (the same page without prototype chrome; still noindex, still approximate-only) */
 const fs = require('fs'), path = require('path');
-const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Directory 2.0 preview · map first</title><link rel="stylesheet" href="preview.css"></head><body>
-<div class="proto-bar"><b>Directory 2.0 preview</b> <span class="hide-sm">local only, not published · </span><a href="?map=plain">Plain background only</a> <a href="../directory-2/index.html">Original prototypes</a></div>
+const page = launch => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${launch ? 'Animal resources map' : 'Directory 2.0 preview · map first'}</title><link rel="stylesheet" href="preview.css"></head><body${launch ? ' data-layout="launch"' : ''}>
+${launch ? '' : `<div class="proto-bar"><b>Directory 2.0 preview</b> <span class="hide-sm">local only, not published · </span><a href="?map=plain">Plain background only</a> <a href="../directory-2/index.html">Original prototypes</a></div>`}
 <noscript><p class="nojs"><strong>This map needs JavaScript,</strong> which is turned off or blocked in this browser. The animal resources directory works without it: <a href="../../animal-resources.html">open the animal resources directory</a>.</p></noscript>
 <div class="app" data-variant="b"><main class="stage">
 <div data-hook="map"></div>
@@ -20,4 +20,4 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 <aside class="detail" data-hook="detail" aria-label="Listing details"></aside></main>
 <dialog class="em" data-hook="emdialog" aria-labelledby="em-title"><div class="em-wrap"><div class="em-head"><strong>Emergency help</strong><button type="button" data-em-close>Close</button></div><div class="em-body" data-em-body></div></div></dialog></div>
 <script src="../../resource-engine.js"></script><script src="places.js"></script><script src="map.js"></script><script src="app.js"></script></body></html>`;
-fs.writeFileSync(path.join(__dirname, 'index.html'), html); console.log('built');
+fs.writeFileSync(path.join(__dirname, 'index.html'), page(false)); fs.writeFileSync(path.join(__dirname, 'launch.html'), page(true)); console.log('built');

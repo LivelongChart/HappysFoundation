@@ -93,3 +93,7 @@ body{background:#1d1c1a}.stage{position:relative;height:calc(100vh - 31px);min-h
 [data-hook=emergency],[data-hook=useloc],[data-viewbtn],[data-cat],.btn-call,.btn-more,.btn-primary,.searchbar button[type=submit],[data-basemap-load],[data-reset-mapped],[data-hook=sheetbtn]{min-height:44px}
 
 .nojs{margin:0;padding:12px 16px;background:#fff7e6;color:#3a2a10;border-bottom:2px solid #b35a00;font:16px/1.45 var(--sans)}.nojs a{color:#7a3b00;font-weight:700}
+
+/* clean launch layout: the same page without the prototype bar, so the stage fills the window */
+body[data-layout=launch] .stage{height:100vh}body[data-layout=launch] [data-view=list] .stage{height:auto;min-height:100vh}@media(max-width:899px){body[data-layout=launch] [data-view=list] .stage{min-height:0}}
+body[data-layout=launch] [data-sheet]:not([data-sheet=peek]) .geonote{display:block}

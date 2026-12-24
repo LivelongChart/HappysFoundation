@@ -9,6 +9,7 @@ name: Map preview Firefox
     paths:
       - 'prototypes/directory-2-preview/**'
       - 'resource-engine.js'
+      - 'vercel.json'
       - 'data/resource-directory.json'
       - '.github/workflows/map-preview-firefox.yml'
 
@@ -56,6 +57,9 @@ jobs:
           grep -q "^engine: firefox" "$diagnostics/final-inspection-firefox.log"
           ENGINE=firefox node prototypes/directory-2-preview/test-launch-readiness.cjs "$PW" 2>&1 | tee "$diagnostics/launch-readiness-firefox.log"
           grep -q "^engine: firefox" "$diagnostics/launch-readiness-firefox.log"
+          ENGINE=firefox node prototypes/directory-2-preview/test-t087.cjs "$PW" 2>&1 | tee "$diagnostics/t087-firefox.log"
+          grep -q "^engine: firefox" "$diagnostics/t087-firefox.log"
+          grep -q "expected 6 on firefox" "$diagnostics/t087-firefox.log"
 
       - name: Upload failure diagnostics
         if: failure()

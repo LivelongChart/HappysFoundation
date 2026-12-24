@@ -68,3 +68,9 @@ OPTIONAL: Firefox/Safari desktop manual pass; whole-page contrast audit; zoom an
 
 ## Test integrity note (T-079 follow-up)
 A browser engine that cannot launch now fails the single-engine map tests (exit 2) instead of printing SKIP. A run only counts if its engine line and full group count (7 on Chromium, 6 on WebKit and Firefox) are present. Automated results only; no pin has been checked by a person.
+
+
+## T-087 update
+- `vercel.json` now carries the route-scoped header rule (previously only proposed in `proposed-vercel-headers.json`). It is part of this branch, not live: merging it is a founder decision.
+- `launch.html` is the clean layout (no prototype chrome). `index.html` remains the review layout.
+- Still open: per-pin human verification, real devices and screen readers, the real Vercel response for the route headers, and branch protection requiring the WebKit check.

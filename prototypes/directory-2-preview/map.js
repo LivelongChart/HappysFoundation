@@ -103,7 +103,7 @@
   var libPromise = null;
   function loadLib() {
     if (libPromise) return libPromise; var base = new URL('vendor/maplibre-gl/', document.currentScript ? document.currentScript.src : root.__mapBase || document.baseURI).href;
-    libPromise = new Promise(function (res, rej) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = base + 'maplibre-gl.css'; l.onload = res; l.onerror = function () { rej(new Error('css')); }; document.head.appendChild(l); }).then(function () { return import(base + 'maplibre-gl.mjs'); }).then(function (ml) { ml.setWorkerUrl(base + 'maplibre-gl-worker.mjs'); return ml; });
+    libPromise = new Promise(function (res, rej) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = base + 'maplibre-gl.css'; l.onload = res; l.onerror = function () { rej(new Error('css')); }; document.head.appendChild(l); }).then(function () { return import(base + 'maplibre-gl.mjs'); }).then(function (ml) { ml.setWorkerUrl(base + 'maplibre-gl-worker.mjs'); return ml; }).catch(function (e) { libPromise = null; /* a failed load (offline, blocked) must not be remembered: the visitor's retry has to be able to work */ throw e; });
     return libPromise;
   }
   var SCRIPT_BASE = document.currentScript ? document.currentScript.src : null; if (SCRIPT_BASE) root.__mapBase = SCRIPT_BASE;
