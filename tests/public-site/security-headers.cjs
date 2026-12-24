@@ -20,7 +20,7 @@ function serve(root, withHeaders, port) {
       let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
       let f = path.join(root, p);
       if (!f.startsWith(root)) { rsp.writeHead(403); return rsp.end(); }
-      if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
+      if (fs.existsSync(f) && fs.statSync(f).isDirectory()) { const ix = path.join(f, 'index.html'); f = fs.existsSync(ix) || !fs.existsSync(f + '.html') ? ix : f + '.html'; } /* a folder without index.html (animal-resources/ holds only the map route) does not hide animal-resources.html, as with Vercel clean URLs */
       else if (!path.extname(f)) f += '.html';
       if (p === '/') f = path.join(root, 'index.html');
       if (!fs.existsSync(f)) { rsp.writeHead(404); return rsp.end('nf'); }
