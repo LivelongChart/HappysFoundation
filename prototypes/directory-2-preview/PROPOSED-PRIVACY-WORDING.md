@@ -2,10 +2,10 @@
 
 Status: proposal only. `privacy.html` is unchanged in the release candidate (it is byte-identical to `main`). Nothing below is published, and nothing here is legal advice or a claim of legal compliance. A person with the authority to approve privacy terms should review it, and ideally someone with legal training. The wording is written to match what the page demonstrably does today; if the behaviour changes, the wording must change with it.
 
-## What the map actually does (each line is covered by an automated test in the release candidate)
+## What the map actually does (each line is covered by an automated test in the release candidate). Correction recorded 2026-12-24: an earlier draft said location sorts results; the code does not sort by distance (Claude Cloud found the same inaccuracy in the earlier text; the founders' own approved corrected phrase in HQ decisions D-054 to D-060 governs if it differs)
 1. By default it draws pins on a plain background and contacts no other service. No cookies, no local or session storage.
 2. "Load detailed basemap" is a button. Only after it is pressed does the browser request map tiles from OpenFreeMap (`tiles.openfreemap.org`). OpenFreeMap can therefore see the visitor's IP address, the browser's usual request headers, and which map tiles (so, roughly which area and zoom) are requested. The site does not receive that, and does not send it anything about the visitor.
-3. "Use my location" is a button. It asks the browser for the device's position only after it is pressed. The position is used inside the page to sort and label results by distance. It is not sent to this site or any other service, not written to the address bar, not stored, and not used to move the map.
+3. "Use my location" is a button. It asks the browser for the device's position only after it is pressed. The position is used inside the page only to show an approximate straight-line distance to a mapped listing (it does not sort or filter the results). It is not sent to this site or any other service, not written to the address bar, not stored, and not used to move the map.
 4. The map shows only approximate street-level positions for a few listings. They come from an address lookup (US Census), not a site visit, and have not been checked by a person. They are not entrances and must not be used for navigation. At release as proposed, no positions are published at all (see below).
 
 ## Proposed text (to place in the directory section of the privacy page)
@@ -16,7 +16,7 @@ The animal resources map is optional. By default it shows listings on a plain ba
 
 If you choose "Load detailed basemap", your browser asks OpenFreeMap (openfreemap.org) for map tiles. OpenFreeMap can see your IP address and which area of the map you are viewing. Happy's Foundation does not receive that information.
 
-If you choose "Use my location", your device shares its position with this page only so that results can be sorted by distance. Your position is not sent to us or to anyone else, is not saved, and is not put in the web address.
+If you choose "Use my location", your device shares its position with this page only to show an approximate straight-line distance to a mapped listing. Your position is not sent to us or to anyone else, is not saved, and is not put in the web address.
 
 Map positions, where shown, are approximate and have not been checked by a person. Do not use them to find an entrance. In an emergency, call a veterinarian or emergency number directly. Every listing is also available in the list and in the animal resources directory without the map.
 
