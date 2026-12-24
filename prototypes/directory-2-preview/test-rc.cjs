@@ -17,7 +17,7 @@ const TILES = 'https://tiles.openfreemap.org/**', NEAR = 'Near me (this visit on
 /* synthetic device coordinate, deliberately far from every pin and from Houston (Lubbock, Texas): a leak or a recentring on it cannot be mistaken for something else */
 const USER = { latitude: 33.5779, longitude: -101.8552 }, coordRe = new RegExp('33\\.57|101\\.85|' + USER.latitude + '|' + USER.longitude);
 async function open(b, q, o) { o = o || {}; const ctx = await b.newContext(Object.assign({ viewport: { width: o.w || 1280, height: o.h || 860 }, reducedMotion: 'reduce' }, o.geo ? { geolocation: USER, permissions: ['geolocation'] } : {}, o.ctx || {})), p = await ctx.newPage(); p.errs = []; p.third = []; p.csp = []; p.logs = []; p.reqs = []; p.ctx = ctx;
-  p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { p.logs.push(m.text()); if (/Content Security Policy|violates the following|Refused to/i.test(m.text())) p.csp.push(m.text().slice(0, 200)); });
+  p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { p.logs.push(m.text()); if (/Content[ -]Security[ -]Policy|violates the following|Refused to/i.test(m.text())) p.csp.push(m.text().slice(0, 200)); });
   p.on('request', r => { const u = new URL(r.url()); p.reqs.push({ url: r.url(), body: r.postData() || '' }); if (u.host !== '127.0.0.1:' + PORT) p.third.push(u.host + u.pathname); });
   if (!o.realTiles) await ctx.route(TILES, r => r.fulfill({ status: 404, body: '' })); if (o.init) await ctx.addInitScript(typeof o.init === 'string' ? { content: o.init } : o.init); if (o.pre) await o.pre(ctx);
   await p.goto(U(q || '?view=list', o.file)); if (!o.noWait) { await p.waitForSelector('[data-ready]', { timeout: 15000 }); await p.waitForTimeout(250); } return p; }
