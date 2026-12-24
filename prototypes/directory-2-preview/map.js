@@ -58,8 +58,8 @@
   MiniMap.prototype.centerOn = function (lat, lon) { var P = this.pad, px = mx(lon, this.z) - (P.l - P.r) / 2, py = my(lat, this.z) - (P.t - P.b) / 2; this.c = { lon: ilon(px, this.z), lat: ilat(py, this.z) }; };
   MiniMap.prototype.fit = function (pins) {
     if (this.onFit) this.onFit(); pins = pins || this.pins; var pts = pins.slice(); if (this.place) pts.push(this.place); if (!pts.length) { this.c = { lat: 29.85, lon: -95.4 }; this.z = 9; return this.draw(); }
-    var a = 90, b = -90, c = 180, d = -180; pts.forEach(function (p) { a = Math.min(a, p.lat); b = Math.max(b, p.lat); c = Math.min(c, p.lon); d = Math.max(d, p.lon); }); var s = this.size(), z = 14, P = this.pad, uw = s.w - P.l - P.r, uh = s.h - P.t - P.b;
-    for (; z > 6; z--) { if (mx(d, z) - mx(c, z) < uw - 100 && my(a, z) - my(b, z) < uh - 100) break; } this.z = Math.min(z, 12); this.centerOn((a + b) / 2, (c + d) / 2); this.draw();
+    var a = 90, b = -90, c = 180, d = -180; pts.forEach(function (p) { a = Math.min(a, p.lat); b = Math.max(b, p.lat); c = Math.min(c, p.lon); d = Math.max(d, p.lon); }); var s = this.size(), z = 14, P = this.pad, uw = Math.max(60, s.w - P.l - P.r), uh = Math.max(60, s.h - P.t - P.b), m = Math.floor(Math.min(100, uw / 2, uh / 2)); /* the margin shrinks with the visible strip: on a 360x640 phone the strip above the results sheet is under 100px tall */
+    for (; z > 6; z--) { if (mx(d, z) - mx(c, z) < uw - m && my(a, z) - my(b, z) < uh - m) break; } this.z = Math.min(z, 12); this.centerOn((a + b) / 2, (c + d) / 2); this.draw();
   };
   MiniMap.prototype.select = function (id, pan) { if (pan && this.onFit) this.onFit(); this.sel = id; var p = this.pins.filter(function (x) { return x.id === id; })[0]; if (p && pan) { var s = this.size(), q = this.xy(p.lat, p.lon), P = this.pad; if (q.x < P.l + 40 || q.y < P.t + 40 || q.x > s.w - P.r - 40 || q.y > s.h - P.b - 40 || this.z < 10) { if (this.z < 10) this.z = 10; this.centerOn(p.lat, p.lon); } } this.draw(); };
   MiniMap.prototype.drawBase = function () {
@@ -93,7 +93,8 @@
     if (!pts.length) { this.ml.jumpTo({ center: [-95.4, 29.85], zoom: 8, padding: this.padding() }); return this.draw(); }
     if (pts.length === 1) { this.ml.jumpTo({ center: pts[0], zoom: 12, padding: this.padding() }); return this.draw(); }
     var a = pts.reduce(function (b, p) { return [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])]; }, [180, 90, -180, -90]);
-    this.ml.fitBounds([[a[0], a[1]], [a[2], a[3]]], { padding: this.padding(40), maxZoom: 12, duration: 0 }); this.draw();
+    var sz = this.size(), strip = Math.min(sz.w - this.pad.l - this.pad.r, sz.h - this.pad.t - this.pad.b); /* fixed 40px padding left no room on small phones, so fitBounds did nothing and clusters never opened */
+    this.ml.fitBounds([[a[0], a[1]], [a[2], a[3]]], { padding: this.padding(Math.max(0, Math.min(40, Math.floor(strip / 4)))), maxZoom: 12, duration: 0 }); this.draw();
   };
   GlMap.prototype.select = function (id, pan) { if (pan && this.onFit) this.onFit(); this.sel = id; var p = this.pins.filter(function (x) { return x.id === id; })[0]; if (p && pan) { var s = this.size(), q = this.xy(p.lat, p.lon), P = this.pad; if (q.x < P.l + 40 || q.y < P.t + 40 || q.x > s.w - P.r - 40 || q.y > s.h - P.b - 40 || this.ml.getZoom() < 10) this.ml.easeTo({ center: [p.lon, p.lat], zoom: Math.max(10, this.ml.getZoom()), duration: reduced() ? 0 : 300, padding: this.padding() }); } this.draw(); };
   GlMap.prototype.draw = function () { this.drawPins(); };

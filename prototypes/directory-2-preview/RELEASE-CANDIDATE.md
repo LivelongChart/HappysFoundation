@@ -1,5 +1,7 @@
 # Directory 2.0 map: release candidate (engineering) and QA record
 
+See `FOUNDER-APPROVAL-PACKAGE.md` for the consolidated founder package (requirements table, proposed route and privacy wording, merge sequence, deployment and rollback).
+
 Branch `design/directory-2-map-launch-t079`, draft PR #18 (stacked on draft PR #17). Not merged, not deployed to production. Run IDs, the commit SHA and the preview URL for a given revision are recorded on the PR and in the HQ handoff, because they change with every push.
 
 ## Two different kinds of readiness
@@ -15,6 +17,8 @@ Branch `design/directory-2-map-launch-t079`, draft PR #18 (stacked on draft PR #
 | Three user-visible strings said "reviewed map position" (reads as human review) | Reworded to "map position"; one consistent approximate / entrance-unverified wording; a test scans 14 page states |
 | A failed directory load left a blank page and a dead Emergency button; an empty dataset would read as "nothing matches" | Loading message, then a recovery panel (plain message, 911 / immediate-danger advice, link to the no-JavaScript directory, Try again); Emergency opens a safety dialog before data loads or after it fails; empty or malformed data counts as a failure |
 | (Earlier in this branch) failed MapLibre load cached so Retry could not work offline; tile host blocked under the old site-wide header; approximate note hidden on phones; silent fallback review date | Fixed in earlier commits |
+
+| Clusters could not be opened on phones of 375x667 or smaller (fixed 100 px / 40 px fit margin against a 55 to 108 px visible strip), plain map and detailed basemap | Margins shrink to the visible strip; `test-rc` group 7 opens every cluster by keyboard on 320x568, 360x640, 375x667, 390x844 (fails on the old `map.js`) |
 
 Reproduced as **not** defects (guard tests added): duplicate document/window listeners when switching basemap, and an inconsistent initial Map/List state.
 
