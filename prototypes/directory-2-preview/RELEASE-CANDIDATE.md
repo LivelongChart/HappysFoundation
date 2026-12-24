@@ -1,41 +1,37 @@
-# Directory 2.0 map: release candidate (engineering) and QA record
+# Directory 2.0 map: consolidated production release candidate (engineering record)
 
-See `FOUNDER-APPROVAL-PACKAGE.md` for the consolidated founder package (requirements table, proposed route and privacy wording, merge sequence, deployment and rollback).
+Branch `release/directory-2-map-rc` = PR #18 head `64a925c` (which already contains PR #17 head `b97a240`) plus the commits listed below. This is one change to merge, not two. The exact commit, the CI runs and the preview deployment for the final head are in the RC pull request and the HQ handoff (a commit cannot name its own SHA).
 
-Branch `design/directory-2-map-launch-t079`, draft PR #18 (stacked on draft PR #17). Not merged, not deployed to production. Run IDs, the commit SHA and the preview URL for a given revision are recorded on the PR and in the HQ handoff, because they change with every push.
+## Relationship of the three pull requests
+- #17 (map phase) is an ancestor of #18 (launch preparation). #18 is an ancestor of the RC branch. Merging the RC pull request (normal merge commit, no squash) delivers all of it.
+- If the RC is merged, #17 and #18 are closed as superseded and kept as audit history. Merging them as well would add nothing.
 
-## Two different kinds of readiness
-- **Engineering readiness** means the page behaves as designed, fails safely, leaks nothing, and the automated checks pass. This document and the tests speak to that.
-- **Geographic release readiness** means the 19 map positions have been independently checked by a person and authorized for release. **That has not happened.** The positions are approximate US Census address-range interpolations produced with AI assistance. They are not rooftop or entrance positions, not human-verified, `release_authorized` is `no`, and no listing in `data/resource-directory.json` has coordinates. Passing tests does not change this. Do not publish the map, promote pins or add coordinates for the held organizations until the geographic review is done and authorized.
+## What the production build contains
+- `/animal-resources` (existing directory, 141 listings) is byte-identical to `main`. `resource-engine.js` gains only geo validation; `tests/public-site/engine-parity.cjs` shows 987 of 987 searches identical to `main`.
+- New route `/animal-resources/map` = folder `animal-resources/map/` (13 files: page, app, map, places, css, place centroids, an **empty** `pins.json`, vendored MapLibre incl. same-origin worker). Page stays `noindex`, not linked, not in the sitemap.
+- `pins.json` ships `{"release_authorized":"no","pins":0}`. The app shows pins only if `release_authorized === "yes"` (exact string); anything else means no pins and the list works as usual. The 19 candidate pins stay in `prototypes/` and are never deployed.
+- `vercel.json`: one header rule added (map route only: CSP allowing only `tiles.openfreemap.org`, `geolocation=(self)`); the site-wide rule now excludes that route; ~100 other URLs' headers are byte-identical to `main`.
+- `.vercelignore`: adds `/prototypes/` and `/tests/` so prototypes, test fixtures, screenshots, candidate coordinates and internal docs are never served (direct requests return 404; tested on 22 paths).
 
-## Defects reproduced and fixed in this revision
-| Defect (reproduced first) | Fix |
-|---|---|
-| A device location stayed active after the visitor typed a different place (search form or emergency guide): results still said "straight-line from you" | Typing a place, or clearing the box, drops the device location; "Near me" survives a repeat search |
-| The emergency guide said no verified listing matched, then said outside-area listings were "shown in the list" while showing none (horse in Rosenberg: Waller Equine Hospital) | The guide shows verified outside-area listings in a labelled "Outside <place> (call first)" section for hospitals, urgent care and wildlife |
-| Map text said "2 results on the map" for pins that were all outside the searched city | The text says how many are outside the place and to call first |
-| Three user-visible strings said "reviewed map position" (reads as human review) | Reworded to "map position"; one consistent approximate / entrance-unverified wording; a test scans 14 page states |
-| A failed directory load left a blank page and a dead Emergency button; an empty dataset would read as "nothing matches" | Loading message, then a recovery panel (plain message, 911 / immediate-danger advice, link to the no-JavaScript directory, Try again); Emergency opens a safety dialog before data loads or after it fails; empty or malformed data counts as a failure |
-| (Earlier in this branch) failed MapLibre load cached so Retry could not work offline; tile host blocked under the old site-wide header; approximate note hidden on phones; silent fallback review date | Fixed in earlier commits |
+## Defects found and fixed in this round (each has a test that fails without the fix)
+1. Detailed-basemap tests counted a failed basemap as a pass and clusters were opened by a single unconditional loop (`test-rc.cjs` lines 94 to 98 in 64a925c). Replaced by `test-mobile.cjs` (see below); the old block is removed.
+2. **MapLibre's attribution box starts expanded (300x44 px) and sat on top of the clusters on 320x568 phones, so they could not be tapped.** It now collapses to its "i" button once the map loads (the full attribution stays in the results panel and on the "i" button). Mutant without this fix is detected.
+3. Production-route consolidation: the map folder is served from one route with all paths absolute; the page reads its data locations from `<body>` data attributes so the production `app.js`/`map.js`/`places.js`/`preview.css` are byte-identical to the tested prototype source (checked by `map-route-tree.cjs`).
+4. `tests/public-site/directory-release.cjs` compared against an old commit (`1e424713`); it now compares against `origin/main` (fails closed) with an allow-list for the map release files.
 
-| Clusters could not be opened on phones of 375x667 or smaller (fixed 100 px / 40 px fit margin against a 55 to 108 px visible strip), plain map and detailed basemap | Margins shrink to the visible strip; `test-rc` group 7 opens every cluster by keyboard on 320x568, 360x640, 375x667, 390x844 (fails on the old `map.js`) |
+## Mobile regression test (`test-mobile.cjs`): what it proves
+Sizes 320x568, 360x640, 375x667, 390x844, 1280x860; plain and detailed basemap; keyboard and touch (touch context, real taps): 20 cases, plus failure/recovery at 360x640 and 1280, plus negative controls: 26 cases per engine, 0 skipped.
+- Detailed cases fail unless the state reaches `detailed` (a failed basemap is not a pass); a negative control with tiles blocked must fail.
+- Clusters must exist at the start; every visible, uncovered cluster in the free map strip is opened by real input and must change the map (no duplicate pins, never more than 19). At least one revealed pin is opened with the same input and must show its own listing and `aria-pressed=true`.
+- At maximum zoom, each of the 19 expected pins exists exactly once, on screen, named with "approximate street location · entrance unverified", none clustered, none extra.
+- Warning, attribution (map "i" control on screen; panel text scrollable into view), Emergency button (on screen, uncovered, dialog shows 911, Escape closes) and results sheet visibility are checked in each case.
+- Failure and recovery: tile host refused gives state `failed` with message and retry, warning and Emergency stay, pins and clusters still work; retry after recovery gives `detailed` with attribution.
+- Defect-detection ("mutants" of `map.js`): the old fixed 100 px plain margin, the old fixed 40 px GL padding, and the expanded attribution box are each detected. Skipped is reported separately from passed and fails CI when WebGL is available.
 
-Reproduced as **not** defects (guard tests added): duplicate document/window listeners when switching basemap, and an inconsistent initial Map/List state.
+## Not shipped, and measured limits
+- A bounding-box recentre on cluster zoom was tried and reverted; it was not needed for the assertions above. On small phones the default half-height sheet leaves a map strip of only about 55 to 110 px; clusters are usable (tested) but crowded; collapsing the sheet gives more map. Some revealed pins can sit under the search card on 320 to 360 px phones until the strip is scrolled or the sheet collapsed. This is a documented usability limit, not asserted away.
+- Selecting a listing whose pin is inside a cluster leaves the cluster as the visible control (existing behaviour).
+- Pins at identical coordinates cannot be separated on the plain map (zoom cap); not reachable with real data (closest pair 995 m).
 
-Observation, not changed (shared engine, production behaviour): with "only listings that have a map location" on, a search can show one more phone helpline than without it (ASPCA Poison Control for "dog poisoned" in Houston). The filter never shows fewer contacts.
-
-## What the tests cover (automated evidence only)
-`test-rc.cjs` (8 groups): stale device location, guide outside-area listings, outside-pin wording and terminology, loading/recovery states (blocked, HTTP 500, invalid JSON, empty, malformed, slow, retry, partial failures), unavailable WebGL and geolocation timeout/unavailable/denied/missing, device coordinates absent from URLs, requests, console, storage, markup and map centre, no outside request before basemap consent, listener accumulation and initial state, and the safety matrix (map filter never hides a contact; rabbit, ferret and tortoise infer nothing; unrecognised place and ZIP-only animal control name no agency; Katy only Katy; Sugar Land only its official link; 141 listings, 96 information-only without positions).
-Plus `test-t087.cjs` (review dates, route-scoped headers, location, real tiles, launch layout, invariants), `test-launch-readiness.cjs`, and all earlier suites. Engines: Chromium, WebKit, Firefox in CI.
-
-## Not tested, and why
-- **The protected Vercel deployment.** It cannot be opened without the owner's credentials. `check-deployed.cjs` tests a deployment against `vercel.json` and the privacy promises; run it with the owner's automation bypass in `VERCEL_BYPASS`. Without it the script reports BLOCKED and tests nothing.
-- Real iPhone/Android, screen-reader speech, human review of any pin.
-- Real tile loading on any browser without WebGL (the test says so when it cannot run).
-
-## Rollback
-Nothing here is in production, so the first rollback is to leave PR #17/#18 unmerged or close them and delete the branches.
-If it has been merged and deployed: (1) in Vercel, promote the previous production deployment back (instant rollback; no data changes are involved); (2) `git revert -m 1 <merge commit>` on `main` and deploy, which removes the preview folder and the `/prototypes/directory-2-preview` header rule from `vercel.json`; (3) confirm `/`, `/animal-resources` and `/privacy` send the same headers as before (`check-deployed.cjs` lists them) and that `data/resource-directory.json` still has 141 records without coordinates. The 19 pins live only in `geo-batch1.json` inside the preview folder, so reverting leaves no coordinates behind.
-
-## Decisions that belong to the founder
-Merge and deployment of #17/#18 (including the `vercel.json` header rule, which is production configuration); the public route and removing the "local only, not published" label; privacy wording for tiles and location; making the WebKit check required; geographic verification and authorization of the pins; emergency data renewal before 2027-01-19 (separate track).
+## Honest limits of the evidence
+Header and ignore-file behaviour are emulated locally (`git` ignore matching, `vercel.json` rules); the real proof is `check-deployed.cjs` on a deployment and ChatGPT's independent check. Vercel previews are deployment-protected, so I verified deployment metadata only. No real devices, no screen readers, Firefox only in CI. Under heavy machine load a few timing-sensitive tests (including an existing "hung style falls back within 10 s" test, which I reproduced intermittently on the unchanged `64a925c` code) failed once and passed on rerun; I did not find the mechanism. Treat that test as timing-sensitive.

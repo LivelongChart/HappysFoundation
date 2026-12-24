@@ -58,6 +58,11 @@ jobs:
             [ "$t" = qa-findings ] || grep -q "^engine: webkit" "$diagnostics/$t-webkit.log"
             [ "$t" != rc ] || grep -q "WebGL available" "$diagnostics/$t-webkit.log"
           done
+          for t in route mobile; do
+            REQUIRE_REAL_TILES=1 ENGINE=webkit node "prototypes/directory-2-preview/test-$t.cjs" "$PW" 2>&1 | tee "$diagnostics/$t-webkit.log"
+            grep -q "^engine: webkit" "$diagnostics/$t-webkit.log"
+            grep -q "none skipped; WebGL available" "$diagnostics/$t-webkit.log" # nothing skipped: a skipped case is not a pass
+          done
           node prototypes/directory-2-preview/test.cjs "$PW" 2>&1 | tee "$diagnostics/map-preview-webkit.log"
           node prototypes/directory-2-preview/test-safety.cjs "$PW" 2>&1 | tee "$diagnostics/map-preview-safety-webkit.log"
           if grep -h '^SKIP webkit' "$diagnostics"/*.log; then echo 'A suite skipped WebKit; failing so a missing engine is not reported as a pass.' >&2; exit 1; fi

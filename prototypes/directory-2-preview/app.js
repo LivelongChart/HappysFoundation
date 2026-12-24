@@ -291,7 +291,7 @@
     /* ---------- boot ---------- */
     function getJson(u) { return fetch(u, { credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
     /* ---------- loading and recovery: the page is never blank or dead, and Emergency always answers ---------- */
-    var STATIC_DIR = '../../animal-resources.html', dataReady = false, closeWired = false;
+    /* Where things live. The preview folder uses the relative defaults; the production page (/animal-resources/map) sets absolute paths on <body>, so this file is the same bytes in both places. */ var BODY = document.body.dataset, STATIC_DIR = BODY.staticDir || '../../animal-resources.html', DATA_URL = BODY.dataUrl || '../../data/resource-directory.json', PINS_URL = BODY.pinsUrl || 'geo-batch1.json', REF_URL = BODY.refUrl || 'geo-reference.json', PINS_AUTH = BODY.pins === 'authorized', dataReady = false, closeWired = false;
     function safetyLine() { return 'If an animal is in immediate danger, call a veterinary emergency hospital directly. If a person is in danger, call 911. This page is not emergency dispatch.'; }
     function recoveryNode(failed) {
       var d = el('div', { class: 'pc-note recover', role: failed ? 'alert' : 'status', 'data-recovery': failed ? 'failed' : 'loading' });
@@ -316,12 +316,13 @@
       if (!H('searchform').__failWired) { H('searchform').__failWired = true; H('searchform').addEventListener('submit', function (e) { if (!dataReady) { e.preventDefault(); list.textContent = ''; list.appendChild(recoveryNode(true)); } }); }
     }
     function sheetOpen() { rootEl.dataset.view = 'list'; rootEl.dataset.sheet = 'full'; rootEl.dataset.detail = 'closed'; }
-    function boot() { return Promise.all([getJson('../../data/resource-directory.json'), getJson('geo-batch1.json').catch(function () { return null; }), G.load('geo-reference.json')]).then(onData, showFailure).then(null, showFailure); }
+    function boot() { return Promise.all([getJson(DATA_URL), getJson(PINS_URL).catch(function () { return null; }), G.load(REF_URL)]).then(onData, showFailure).then(null, showFailure); }
     list.appendChild(recoveryNode(false)); sheetOpen(); boot();
     function onData(trio) {
       if (!trio[0] || !Array.isArray(trio[0].records) || !trio[0].records.length) throw new Error('directory data is empty or malformed'); /* an empty directory must read as a failure, never as "nothing matches" */
       dataReady = true; rootEl.querySelectorAll('[data-hook="emergency"]').forEach(function (b) { b.removeEventListener('click', earlyEm); }); delete rootEl.dataset.failed;
       var d = trio[0], gb = trio[1], mapped0 = 0, dateBad = false; refMeta = trio[2];
+      /* On the production page a position is drawn only if the pin file itself says release_authorized is "yes". Anything else (the default "no", a missing or misspelt flag, a candidate batch dropped in by mistake) draws no pin, and the list is unaffected. */ if (PINS_AUTH && !(gb && gb.meta && gb.meta.release_authorized === 'yes')) gb = null;
       /* Reviewed coordinates are merged in memory for this preview only. The published directory file is not changed. Information-only records never receive one. */
       /* The batch review date must be a real calendar date that is not in the future. A missing, malformed or future date means no pin is drawn at all; the list is unaffected. There is no fallback date. */ var bd = gb && gb.meta && gb.meta.reviewed_on, dateOk = typeof bd === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(bd) && E.isRealDate(bd) && bd <= E.houstonDay(); if (gb && gb.geo && !dateOk) { gb = null; dateBad = true; }
       if (gb && gb.geo) { geoMeta = gb.meta; d.records.forEach(function (r) { var g = gb.geo[r.id]; if (g && !r.information_only && validGeo(g)) { r.geo = { lat: g.lat, lon: g.lon, precision: 'street', source: 'address_geocoded', reviewed_on: bd, navigation: false }; PREC[r.id] = 'street'; mapped0++; } }); }

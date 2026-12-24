@@ -66,6 +66,11 @@ jobs:
           grep -q "8 check groups passed, 0 failed, expected 8 on firefox" "$diagnostics/rc-firefox.log"
           grep -q "WebGL available" "$diagnostics/rc-firefox.log" # the WebGL-dependent checks must have actually run
           grep -h "WebGL in this firefox run\|NOT TESTED" "$diagnostics/rc-firefox.log" "$diagnostics/t087-firefox.log" || true
+          for t in route mobile; do
+            HEADED=1 xvfb-run -a env REQUIRE_REAL_TILES=1 ENGINE=firefox node "prototypes/directory-2-preview/test-$t.cjs" "$PW" 2>&1 | tee "$diagnostics/$t-firefox.log"
+            grep -q "^engine: firefox" "$diagnostics/$t-firefox.log"
+            grep -q "none skipped; WebGL available" "$diagnostics/$t-firefox.log" # nothing skipped: a skipped case is not a pass
+          done
 
       - name: Upload failure diagnostics
         if: failure()

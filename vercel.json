@@ -32,7 +32,7 @@
       ]
     },
     {
-      "source": "/((?!team(?:/|$)|prototypes/directory-2-preview(?:/|$)).*)",
+      "source": "/((?!team(?:/|$)|animal-resources/map(?:/|$)).*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
@@ -57,7 +57,7 @@
       ]
     },
     {
-      "source": "/prototypes/directory-2-preview(/.*)?",
+      "source": "/animal-resources/map(/.*)?",
       "headers": [
         {
           "key": "Content-Security-Policy",

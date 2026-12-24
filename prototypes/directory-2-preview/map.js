@@ -76,6 +76,9 @@
     this.layer = document.createElement('div'); this.layer.className = 'mm-pins'; host.appendChild(this.layer); this.controls();
     this.ml = new ml.Map({ container: this.box, style: o.style || STYLE, center: [-95.4, 29.85], zoom: 8, minZoom: 5, maxZoom: 17, attributionControl: { compact: true }, dragRotate: false, touchPitch: false, fadeDuration: reduced() ? 0 : 150 });
     host.removeAttribute('tabindex'); host.style.cursor = 'auto';
+    /* MapLibre's compact attribution starts expanded (a 300x44px box). On a small phone it sat in the middle of the visible map strip and covered the clusters, so they could not be tapped. Collapse it once the map has loaded; the "i" button stays, and the full attribution text is always shown in the results panel. */
+    var armed = true, collapse = function () { var a = self.box.querySelector('.maplibregl-ctrl-attrib'); if (a) { a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } }; /* until the first load only: MapLibre fills in the attribution, and re-opens the box, as each tile source reports in */
+    ['styledata', 'sourcedata'].forEach(function (ev) { self.ml.on(ev, function () { if (armed) collapse(); }); }); this.ml.once('load', function () { collapse(); armed = false; });
     this.ml.touchZoomRotate.disableRotation(); this.ml.keyboard.enable();
     ['move', 'resize', 'zoom'].forEach(function (ev) { self.ml.on(ev, function () { self.draw(); }); });
     this.ml.on('error', function (e) { if (!self.loaded) { self.failed = true; if (self.o.onFail) self.o.onFail(e); } else if (self.o.onNotice && e && (e.sourceId || e.tile)) self.o.onNotice('Some map tiles could not be loaded. Locations and the list are unaffected.'); });

@@ -1,5 +1,12 @@
 # Shared project status
 
+## Directory 2.0 map: consolidated release candidate (not merged, not deployed)
+
+- Branch `release/directory-2-map-rc` (from PR #18 head `64a925c`, which contains PR #17) is the single change to merge, at `/animal-resources/map`, with no pins published (empty `pins.json` guarded by `release_authorized`). Details: `prototypes/directory-2-preview/RELEASE-CANDIDATE.md`; founder decisions: `FOUNDER-APPROVAL-PACKAGE.md`; privacy wording (proposal only): `PROPOSED-PRIVACY-WORDING.md`.
+- Implemented and tested: production route and excluded prototypes/tests/candidate files (`tests/public-site/map-route-tree.cjs`), engine parity with `main` (987/987), rollback rehearsal in an isolated clone (`rollback-rehearsal.cjs`), mobile regression test on 320/360/375/390/desktop by keyboard and touch (`test-mobile.cjs`, 26 cases per engine, 0 skipped), attribution box no longer covers clusters on 320 px phones.
+- Not done: merge, deployment, pin promotion, human verification, real-device and screen-reader tests, independent geographic verification. Geographic readiness: HOLD. Production: NO-GO until the founder decides.
+- Next step: ChatGPT independent review of the RC head and the protected preview.
+
 ## Approved release baseline
 
 - The approved production release is `82261e3` (PR #5). Vercel reported

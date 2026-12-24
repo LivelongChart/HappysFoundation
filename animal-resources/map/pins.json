@@ -1,0 +1,8 @@
+{
+  "meta": {
+    "what": "No map positions are released. This file is intentionally empty. The page draws a pin only if release_authorized below is \"yes\", so the candidate pins can never appear by accident. Candidate positions are kept out of the website folder for independent review only.",
+    "release_authorized": "no",
+    "pins": 0
+  },
+  "geo": {}
+}
