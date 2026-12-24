@@ -53,7 +53,7 @@ jobs:
           node prototypes/directory-2-preview/test-a11y-mobile.cjs "$PW" 2>&1 | tee "$diagnostics/a11y-mobile.log"
           grep -q 'engines run: .*webkit' "$diagnostics/a11y-mobile.log" || { echo 'WebKit did not run; failing so this is not reported as a pass.' >&2; exit 1; }
           # each test exits non-zero if its engine cannot launch or if any expected group did not run
-          for t in qa-findings final-inspection launch-readiness t087; do
+          for t in qa-findings final-inspection launch-readiness t087 rc; do
             REQUIRE_REAL_TILES=1 ENGINE=webkit node "prototypes/directory-2-preview/test-$t.cjs" "$PW" 2>&1 | tee "$diagnostics/$t-webkit.log"
             [ "$t" = qa-findings ] || grep -q "^engine: webkit" "$diagnostics/$t-webkit.log"
           done

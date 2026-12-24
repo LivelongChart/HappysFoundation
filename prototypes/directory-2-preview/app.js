@@ -78,12 +78,12 @@
     function apply(act) { if (act.q != null) { S.q = act.q; search.value = act.q; } if (act.cat) { if (S.cats.indexOf(act.cat) < 0) S.cats.push(act.cat); } if (act.loc) { setLoc(act.loc); } S.shown = PAGE; S.sel = null; run(true); }
 
     function setLoc(text) {
-      S.loc = text; locIn.value = text; var t = text.trim(), p = null, msg = ''; S.zip = ''; S.place = null;
+      S.loc = text; locIn.value = text; var t = text.trim(), p = null, msg = ''; S.zip = ''; S.place = null; if (t) S.user = null; /* a place the visitor typed replaces the device location: distances from the old position must not linger */
       if (t) { var z = t.match(/\b(\d{5})\b/), pp = G.place(t);
         if (pp && pp.kind === 'zip') { S.zip = pp.zip; if (pp.ll) { p = pp; msg = 'ZIP ' + pp.zip + ': the map centres on the middle of the ZIP area (approximate). The ZIP rule for listings is unchanged.'; } else msg = 'ZIP ' + pp.zip + ' is not in the reference table, so the map is not re-centred. The ZIP rule for listings still applies.'; }
         else if (pp && pp.kind === 'city') { p = pp; msg = 'Using ' + G.name(pp.name) + ' as a search hint; the map centres on the middle of the city. Confirm which agency covers your address.'; }
         else if (pp && pp.kind === 'address') { if (pp.name) { p = { kind: 'city', name: pp.name, ll: pp.ll }; msg = 'Street addresses are not located by this directory. Using the city, ' + G.name(pp.name) + ', as a search hint only.'; } else msg = 'Street addresses are not located by this directory. Enter a city or ZIP.'; if (z) S.zip = z[1]; }
-        else msg = 'We do not recognise that place. Try a Greater Houston city or ZIP.'; }
+        else msg = refMeta ? 'We do not recognise that place. Try a Greater Houston city or ZIP.' : 'The place lookup could not be loaded, so this city or ZIP was not used to centre the map. Searching still works.'; }
       S.place = p; if (map) map.setPlace(p && p.ll ? { lat: p.ll[0], lon: p.ll[1] } : null); H('locmsg') && (H('locmsg').textContent = msg);
     }
     /* Device location is optional and stays in this tab. One helper for both entry points. It tells three situations apart so the message is true:
@@ -143,7 +143,7 @@
       var det = el('details', { class: 'pc-det' }); det.appendChild(el('summary', null, 'More details')); var dl = el('dl');
       function row(t, d) { if (!d) return; dl.appendChild(el('dt', null, t)); dl.appendChild(el('dd', null, d)); }
       row('Limits', r.limitations); row('Area', r.service_area); row('Animals', r.information_only ? 'Not stated (information only)' : (r.species || []).map(cap).join(', ')); row('Last checked', r.last_checked && fmt(r.last_checked)); var rv = r.release && r.release.independent_review; row('Independent review', rv && (rv.reviewer + ', ' + fmt(rv.date)));
-      if (pin) row('Map position', PREC_TEXT); else row('Map position', r.information_only ? 'Information-only listing: no map pin.' : 'No reviewed map position yet: listed here, not pinned.');
+      if (pin) row('Map position', PREC_TEXT); else row('Map position', r.information_only ? 'Information-only listing: no map pin.' : 'No map position yet: listed here, not pinned.');
       if (S.user && pin) row('Distance', '≈ ' + miles(S.user, pin).toFixed(1) + ' mi straight-line from you (approximate)'); det.appendChild(dl); c.appendChild(act); c.appendChild(det);
       c.addEventListener('click', function (e) { if (e.target.closest('a,button,summary,details')) return; select(r.id, 'list'); }); c.addEventListener('pointerenter', function () { if (map) map.hover(r.id); }); c.addEventListener('pointerleave', function () { if (map) map.hover(null); });
       return c;
@@ -205,9 +205,9 @@
       else if (nothing) { var em = el('div', { class: 'pc-note', 'data-empty': '' }); em.appendChild(el('p', null, 'No directory listing matches this search. ' + adviceFor(out))); emptyNode = em; }
       if (out.alternatives && out.alternatives.length) { var ab = el('div', { class: 'pc-note', role: 'note', 'data-alternatives': '' }); ab.appendChild(el('p', null, out.route === 'municipal' ? 'Official routes for animal-control requests (confirm which agency covers the address):' : 'Official routes (your city or ZIP is only a hint, so confirm which agency covers your address):')); var ul = el('ul'); out.alternatives.forEach(function (alt) { var li = el('li'); li.appendChild(el('a', { href: alt.href, rel: 'noopener noreferrer', referrerpolicy: 'no-referrer' }, alt.label)); ul.appendChild(li); }); ab.appendChild(ul); if (emptyNode && out.route === 'municipal') list.appendChild(ab); list.appendChild(emptyNode || document.createDocumentFragment()); if (!(emptyNode && out.route === 'municipal')) list.appendChild(ab); emptyNode = null; } else if (emptyNode) { list.appendChild(emptyNode); emptyNode = null; }
       var nt = notes(out); status.textContent = nt.join(' '); status.hidden = !nt.length;
-      var onMap = mapped.length, tally = describe(out, res, nb, hs, onMap); count.hidden = !filtered; count.textContent = filtered ? tally : '';
-      var mt = H('maptext'); if (mt) { mt.hidden = !filtered; mt.textContent = !filtered ? '' : onMap ? pl(onMap, 'result') + ' on the map. Helplines, information-only and unmapped listings are in the list.' : 'No result for this search has a map pin. Contacts and official links are in the list.'; }
-      var ovl = rootEl.querySelector('.mm-empty'); if (ovl) { ovl.hidden = !!mapped.length; ovl.querySelector('[data-empty-text]').textContent = res.length || nb.length || hs.length ? 'None of these results has a reviewed map position.' + ' Every result is still in the list.' : (out.alternatives || []).length ? 'No directory listing matches. The official link is in the list.' : 'No results match.'; }
+      var onMap = mapped.length, nbMapped = nb.filter(function (x) { return pinById[x.record.id]; }).length, onMapLocal = onMap - nbMapped, tally = describe(out, res, nb, hs, onMapLocal); count.hidden = !filtered; count.textContent = filtered ? tally : '';
+      var mt = H('maptext'); if (mt) { mt.hidden = !filtered; mt.textContent = !filtered ? '' : onMap ? (nbMapped ? (onMapLocal ? pl(onMapLocal, 'result') + ' in ' + out.nearby.place + ' and ' + nbMapped + ' outside ' + out.nearby.place + ' (call first)' : pl(nbMapped, 'result') + ' outside ' + out.nearby.place + ' (call first)') : pl(onMap, 'result')) + ' on the map. Helplines, information-only and unmapped listings are in the list.' : 'No result for this search has a map pin. Contacts and official links are in the list.'; }
+      var ovl = rootEl.querySelector('.mm-empty'); if (ovl) { ovl.hidden = !!mapped.length; ovl.querySelector('[data-empty-text]').textContent = res.length || nb.length || hs.length ? 'None of these results has a map position.' + ' Every result is still in the list.' : (out.alternatives || []).length ? 'No directory listing matches. The official link is in the list.' : 'No results match.'; }
       if (dayChanged) { dayChanged = false; if (S.sel && rootEl.dataset.detail === 'open') { if (pinById[S.sel]) openDetail(S.sel); else { S.sel = null; rootEl.dataset.detail = 'closed'; detail.textContent = ''; if (map) map.sel = null; } } }
       lastMapped = mapped; if (map) { map.setPins(mapped); if (announce) map.fit(); if (S.sel && pinById[S.sel]) map.select(S.sel); }
       if (S.sel) markSel(); syncControls(); if (announce) live.textContent = tally;
@@ -259,9 +259,12 @@
       function s2() { head(st.what === 'wild' ? 'Which kind of animal?' : 'Which animal?'); if (st.what === 'wild') { choose([['injured wildlife', 'Wild mammal, reptile or other'], ['injured wild bird', 'Wild bird'], ['injured sea turtle', 'Sea turtle'], ['stranded dolphin', 'Dolphin or whale']], function (k) { st.animal = k; s3(); }); } else choose(ANIMALS, function (k) { st.animal = k; s3(); }); back(s1); }
       function back(f) { var b = el('button', { type: 'button', class: 'btn-ghost' }, '← Back'); b.addEventListener('click', f); body.appendChild(b); }
       function s3() { head('Where are you? (optional)'); var inp = el('input', { type: 'text', id: 'em-loc', placeholder: 'City or ZIP, e.g. Katy or 77494', autocomplete: 'off', 'aria-label': 'City or ZIP' }); var w = el('div', { class: 'em-loc' }); w.appendChild(inp); body.appendChild(w); var row = el('div', { class: 'em-row' }); var go = el('button', { type: 'button', class: 'btn-primary' }, 'Show emergency options'); var me = el('button', { type: 'button', class: 'btn-ghost' }, 'Use my location'); var sk = el('button', { type: 'button', class: 'btn-ghost' }, 'Skip: show the whole area'); row.appendChild(go); row.appendChild(me); row.appendChild(sk); body.appendChild(row); var msg = el('p', { class: 'em-msg', role: 'status' }); body.appendChild(msg); back(st.what === 'report' ? s1 : s2);
-        go.addEventListener('click', function () { var p = G.place(inp.value); results(inp.value.trim(), p && p.kind === 'city' ? p : p && p.kind === 'zip' ? p : p && p.kind === 'address' && p.name ? { kind: 'city', name: p.name } : null, msg); }); sk.addEventListener('click', function () { results('', null); }); inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go.click(); });
+        go.addEventListener('click', function () { var p = G.place(inp.value); if (inp.value.trim() && S.user) { S.user = null; if (locIn.value === 'Near me (this visit only)') { locIn.value = ''; var lm0 = H('locmsg'); if (lm0) lm0.textContent = ''; } } results(inp.value.trim(), p && p.kind === 'city' ? p : p && p.kind === 'zip' ? p : p && p.kind === 'address' && p.name ? { kind: 'city', name: p.name } : null, msg); }); sk.addEventListener('click', function () { results('', null); }); inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go.click(); });
         me.addEventListener('click', function () { askLocation(msg, function (p) { S.user = { lat: p.coords.latitude, lon: p.coords.longitude }; results('', null, null, true); }, 'Location was not shared. Enter a city or ZIP, or skip.'); }); }
-      function section(title, sub, items, cls) { var s = el('section', { class: 'em-sec ' + (cls || '') }); s.appendChild(el('h3', null, title)); if (sub) s.appendChild(el('p', { class: 'em-sub' }, sub)); if (!items.length) s.appendChild(el('p', { class: 'em-none' }, 'No verified listing in this directory matches. This does not mean none exists: call a veterinary hospital directly.')); items.forEach(function (x) { s.appendChild(card(x, { compact: true, noMap: true })); }); body.appendChild(s); }
+      function section(title, sub, items, cls, outside) { var s = el('section', { class: 'em-sec ' + (cls || '') }); s.appendChild(el('h3', null, title)); if (sub) s.appendChild(el('p', { class: 'em-sub' }, sub)); if (!items.length) s.appendChild(el('p', { class: 'em-none' }, outside ? 'No verified listing in ' + outside + ' matches; verified listings outside ' + outside + ' are below. Call first to confirm they can help from where you are.' : 'No verified listing in this directory matches. This does not mean none exists: call a veterinary hospital directly.')); items.forEach(function (x) { s.appendChild(card(x, outside ? { compact: true, noMap: true, outside: outside } : { compact: true, noMap: true })); }); body.appendChild(s); }
+      /* verified listings outside the named place are part of the answer, and the guide must show them (they were only counted before) */
+      function outsideOf(o, keep) { var n = o && o.nearby; return n && n.results ? n.results.filter(keep || function () { return true; }) : []; }
+      function outsideSection(o, keep, cls) { var items = outsideOf(o, keep); if (items.length) section('Outside ' + o.nearby.place + ' (call first)', 'Verified listings outside ' + o.nearby.place + '. Call first to confirm they can help from where you are.', items, cls, o.nearby.place); }
       function q(text, place, zip) { var o = { query: (text + (place && place.kind === 'city' ? ' ' + place.name : '')).trim() }; if (zip) o.zip = zip; return E.search(current(), o); }
       var HOSP = { hospital_24_7: 1, emergency_hospital: 1, on_call_emergency: 1, emergency_limited_hours: 1 };
       function results(text, place, msg, near, refreshed) {
@@ -273,10 +276,11 @@
         if (st.what === 'pet' || st.what === 'poison') {
           var emq = q(a + ' emergency', place, zip), hosp = emq.results.filter(function (x) { return HOSP[E.serviceKind(x.record)]; });
           if (st.what === 'poison') { var po = q('poison control', null, ''); section('Poison helplines', 'Telephone advice. These are not hospitals and cannot treat your animal. Have the product name ready.', po.results.filter(function (x) { return E.serviceKind(x.record) === 'helpline'; }), 'em-poison'); }
-          section('Emergency hospitals', 'Veterinary hospitals that publish emergency care. Hospitals marked limited hours are not open around the clock.', hosp, 'em-hosp');
-          var ur = q('urgent care ' + a, place, zip).results.filter(function (x) { return E.serviceKind(x.record) === 'urgent_care'; }); section('Urgent care: not an emergency hospital', 'For problems that are urgent but not life-threatening. These clinics are not 24-hour emergency hospitals and may turn away critical cases.', ur, 'em-urg');
-          var mm = emq.notes.indexOf('no-exact-emergency') > -1 || emq.nearby; if (mm) body.appendChild(el('p', { class: 'em-sub' }, notes(emq).join(' ')));
-        } else if (st.what === 'wild') { var w = q(a, place, zip); section('Wildlife and reporting help', 'Call first: rehabilitators decide on intake. A reporting line is not emergency dispatch.', w.results, 'em-wild'); if (w.choice) body.appendChild(el('p', { class: 'em-sub' }, 'Pet bird or wild bird? Go back and choose Pet bird or Wild bird.')); body.appendChild(el('p', { class: 'em-sub' }, notes(w).join(' ')));
+          var hospOut = outsideOf(emq, function (x) { return HOSP[E.serviceKind(x.record)]; }); section('Emergency hospitals', 'Veterinary hospitals that publish emergency care. Hospitals marked limited hours are not open around the clock.', hosp, 'em-hosp', hospOut.length && emq.nearby ? emq.nearby.place : '');
+          if (hospOut.length) outsideSection(emq, function (x) { return HOSP[E.serviceKind(x.record)]; }, 'em-out');
+          var urq = q('urgent care ' + a, place, zip), isUrg = function (x) { return E.serviceKind(x.record) === 'urgent_care'; }, ur = urq.results.filter(isUrg), urOut = outsideOf(urq, isUrg); section('Urgent care: not an emergency hospital', 'For problems that are urgent but not life-threatening. These clinics are not 24-hour emergency hospitals and may turn away critical cases.', ur, 'em-urg', urOut.length && urq.nearby ? urq.nearby.place : ''); if (urOut.length) outsideSection(urq, isUrg, 'em-urg-out');
+          var mm = emq.notes.indexOf('no-exact-emergency') > -1 || emq.nearby; if (mm) body.appendChild(el('p', { class: 'em-sub' }, notes(emq).join(' ').replace('shown in the list, labelled', 'shown above, labelled')));
+        } else if (st.what === 'wild') { var w = q(a, place, zip); section('Wildlife and reporting help', 'Call first: rehabilitators decide on intake. A reporting line is not emergency dispatch.', w.results, 'em-wild', outsideOf(w).length && w.nearby ? w.nearby.place : ''); outsideSection(w, null, 'em-wild-out'); if (w.choice) body.appendChild(el('p', { class: 'em-sub' }, 'Pet bird or wild bird? Go back and choose Pet bird or Wild bird.')); body.appendChild(el('p', { class: 'em-sub' }, notes(w).join(' ').replace('shown in the list, labelled', 'shown above, labelled')));
         } else { var rp = q('report animal cruelty', place, zip); section('Reporting services', 'These are reporting routes, not emergency dispatch. Response is decided by the agency.', rp.results.filter(function (x) { return E.serviceKind(x.record) === 'reporting_contact' || /animal_control|cruelty|rabies|shelter/.test((x.record.category_tags || []).join()); }), 'em-rep'); if (rp.alternatives && rp.alternatives.length) { var u = el('ul', { class: 'em-alt' }); rp.alternatives.forEach(function (alt) { var li = el('li'); li.appendChild(el('a', { href: alt.href, rel: 'noopener noreferrer', referrerpolicy: 'no-referrer' }, alt.label)); u.appendChild(li); }); body.appendChild(u); } }
         var r = el('div', { class: 'em-row' }), again = el('button', { type: 'button', class: 'btn-ghost' }, 'Start again'); again.addEventListener('click', s1); r.appendChild(again); body.appendChild(r);
         guide = { day: built.day, redo: function () { results(args[0], args[1], null, args[2], true); } };
@@ -286,27 +290,60 @@
 
     /* ---------- boot ---------- */
     function getJson(u) { return fetch(u, { credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
-    Promise.all([getJson('../../data/resource-directory.json'), getJson('geo-batch1.json').catch(function () { return null; }), G.load('geo-reference.json')]).then(function (trio) {
+    /* ---------- loading and recovery: the page is never blank or dead, and Emergency always answers ---------- */
+    var STATIC_DIR = '../../animal-resources.html', dataReady = false, closeWired = false;
+    function safetyLine() { return 'If an animal is in immediate danger, call a veterinary emergency hospital directly. If a person is in danger, call 911. This page is not emergency dispatch.'; }
+    function recoveryNode(failed) {
+      var d = el('div', { class: 'pc-note recover', role: failed ? 'alert' : 'status', 'data-recovery': failed ? 'failed' : 'loading' });
+      d.appendChild(el('p', null, failed ? 'The directory data could not be loaded, so search and the map are not available on this page.' : 'Loading the directory\u2026'));
+      d.appendChild(el('p', null, safetyLine()));
+      var p2 = el('p'); p2.appendChild(el('a', { href: STATIC_DIR }, 'Open the animal resources directory')); p2.appendChild(document.createTextNode(' (it works without this map and without JavaScript).')); d.appendChild(p2);
+      if (failed) { var rb = el('button', { type: 'button', class: 'btn-primary', 'data-retry-load': '' }, 'Try again'); rb.addEventListener('click', function () { list.textContent = ''; list.appendChild(recoveryNode(false)); boot(); }); d.appendChild(rb); }
+      return d;
+    }
+    function emergencyFallback() {
+      var dlg = H('emdialog'); if (!dlg) return; var bodyEl = dlg.querySelector('[data-em-body]'); bodyEl.textContent = '';
+      var h = el('h3', { tabindex: '-1', class: 'em-h' }, 'Emergency help'); bodyEl.appendChild(h);
+      bodyEl.appendChild(el('p', { class: 'em-safe' }, safetyLine()));
+      bodyEl.appendChild(el('p', { class: 'em-sub' }, dataReady ? '' : 'The directory data is not available right now, so no listings can be shown in this guide.'));
+      var p2 = el('p'); p2.appendChild(el('a', { href: STATIC_DIR }, 'Open the animal resources directory')); p2.appendChild(document.createTextNode(' for emergency hospitals and phone numbers. It works without this map.')); bodyEl.appendChild(p2);
+      if (!closeWired) { closeWired = true; dlg.querySelector('[data-em-close]').addEventListener('click', function () { dlg.close(); }); }
+      if (!dlg.open) dlg.showModal(); h.focus();
+    }
+    var earlyEm = function () { emergencyFallback(); }; rootEl.querySelectorAll('[data-hook="emergency"]').forEach(function (b) { b.addEventListener('click', earlyEm); });
+    function showFailure() {
+      rootEl.dataset.failed = ''; list.textContent = ''; list.appendChild(recoveryNode(true)); live.textContent = 'The directory data could not be loaded.'; sheetOpen();
+      if (!H('searchform').__failWired) { H('searchform').__failWired = true; H('searchform').addEventListener('submit', function (e) { if (!dataReady) { e.preventDefault(); list.textContent = ''; list.appendChild(recoveryNode(true)); } }); }
+    }
+    function sheetOpen() { rootEl.dataset.view = 'list'; rootEl.dataset.sheet = 'full'; rootEl.dataset.detail = 'closed'; }
+    function boot() { return Promise.all([getJson('../../data/resource-directory.json'), getJson('geo-batch1.json').catch(function () { return null; }), G.load('geo-reference.json')]).then(onData, showFailure).then(null, showFailure); }
+    list.appendChild(recoveryNode(false)); sheetOpen(); boot();
+    function onData(trio) {
+      if (!trio[0] || !Array.isArray(trio[0].records) || !trio[0].records.length) throw new Error('directory data is empty or malformed'); /* an empty directory must read as a failure, never as "nothing matches" */
+      dataReady = true; rootEl.querySelectorAll('[data-hook="emergency"]').forEach(function (b) { b.removeEventListener('click', earlyEm); }); delete rootEl.dataset.failed;
       var d = trio[0], gb = trio[1], mapped0 = 0, dateBad = false; refMeta = trio[2];
       /* Reviewed coordinates are merged in memory for this preview only. The published directory file is not changed. Information-only records never receive one. */
       /* The batch review date must be a real calendar date that is not in the future. A missing, malformed or future date means no pin is drawn at all; the list is unaffected. There is no fallback date. */ var bd = gb && gb.meta && gb.meta.reviewed_on, dateOk = typeof bd === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(bd) && E.isRealDate(bd) && bd <= E.houstonDay(); if (gb && gb.geo && !dateOk) { gb = null; dateBad = true; }
       if (gb && gb.geo) { geoMeta = gb.meta; d.records.forEach(function (r) { var g = gb.geo[r.id]; if (g && !r.information_only && validGeo(g)) { r.geo = { lat: g.lat, lon: g.lon, precision: 'street', source: 'address_geocoded', reviewed_on: bd, navigation: false }; PREC[r.id] = 'street'; mapped0++; } }); }
       records = d.records; built = E.build(records, {}); var mh = H('map');
-      var gn = H('geonote'); if (gn) gn.textContent = mapped0 ? 'Map pins: approximate street locations, entrance unverified (US Census) for ' + mapped0 + ' of ' + records.length + ' listings, not rooftop or entrance positions. Every listing is in the list.' + (document.body.dataset.layout === 'launch' ? ' Positions come from an address lookup, not a site visit, and have not been checked by a person.' : ' Preview data, not published.') : (dateBad ? 'Map positions were not loaded because the review date of the position data is missing, invalid or in the future. Every listing is in the list.' : 'No reviewed map positions are loaded, so every listing is in the list.');
+      var gn = H('geonote'); if (gn) gn.textContent = mapped0 ? 'Map pins: approximate street locations, entrance unverified (US Census) for ' + mapped0 + ' of ' + records.length + ' listings, not rooftop or entrance positions. Every listing is in the list.' + (document.body.dataset.layout === 'launch' ? ' Positions come from an address lookup, not a site visit, and have not been checked by a person.' : ' Preview data, not published.') : (dateBad ? 'Map positions were not loaded because the review date of the position data is missing, invalid or in the future. Every listing is in the list.' : 'No map positions are loaded, so every listing is in the list.');
       buildChips(); buildAdv(); search.value = S.q; if (S.loc) setLoc(S.loc); locIn.value = S.loc;
       suggest(search, sugItems, function (it) { apply(it.act); }, V + '-ac-q'); suggest(locIn, locItems, function (it) { apply(it.act); }, V + '-ac-l');
-      H('searchform').addEventListener('submit', function (e) { e.preventDefault(); S.q = search.value; setLoc(locIn.value === 'Near me (this visit only)' ? '' : locIn.value); if (locIn.value === 'Near me (this visit only)') { setLoc(''); locIn.value = ''; } S.shown = PAGE; S.sel = null; run(true); });
+      H('searchform').addEventListener('submit', function (e) { e.preventDefault(); S.q = search.value; var NEAR = 'Near me (this visit only)', v = locIn.value, lm = H('locmsg');
+        if (v === NEAR && S.user) { var kept = lm.textContent; setLoc(''); locIn.value = NEAR; lm.textContent = kept; } /* still using the device location the visitor chose */
+        else { if (v === NEAR || !v.trim()) S.user = null; setLoc(v === NEAR ? '' : v); }
+        S.shown = PAGE; S.sel = null; run(true); });
       H('usemap') && 0; H('useloc').addEventListener('click', useLocation);
       advBtn.addEventListener('click', function () { var o = adv.hidden; adv.hidden = !o; advBtn.setAttribute('aria-expanded', String(o)); });
       var eb = rootEl.querySelectorAll('[data-hook="emergency"]'); eb.forEach(function (b) { b.addEventListener('click', emergencyGuide); });
-      var ed = H('emdialog'); if (ed) { ed.querySelector('[data-em-close]').addEventListener('click', function () { ed.close(); }); ed.addEventListener('close', function () { guide = null; }); }
+      var ed = H('emdialog'); if (ed) { if (!closeWired) { closeWired = true; ed.querySelector('[data-em-close]').addEventListener('click', function () { ed.close(); }); } ed.addEventListener('close', function () { guide = null; }); }
       rootEl.querySelectorAll('[data-viewbtn]').forEach(function (b) { b.addEventListener('click', function () { setView(b.dataset.viewbtn); }); });
       var sh = H('sheetbtn'); if (sh) sh.addEventListener('click', function () { var s = rootEl.dataset.sheet === 'full' ? 'peek' : rootEl.dataset.sheet === 'half' ? 'full' : 'half'; rootEl.dataset.sheet = s; sh.setAttribute('aria-expanded', String(s !== 'peek')); });
       rootEl.dataset.view = S.view; rootEl.dataset.sheet = 'half'; rootEl.dataset.detail = 'closed'; setView(S.view); document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && rootEl.dataset.detail === 'open' && !document.querySelector('dialog[open]')) { e.preventDefault(); closeDetail(); } }); run(true); if (map && S.view !== 'list') map.fit(); sc = rootEl.querySelector('.searchcard');
       document.addEventListener('visibilitychange', function () { if (!document.hidden && built.day !== E.houstonDay()) run(false); }); setInterval(function () { if (built.day !== E.houstonDay()) run(false); }, 60000);
             root.__padMap = padMap; function topPos() { rootEl.style.setProperty('--ptop', Math.round(sc.getBoundingClientRect().bottom - rootEl.querySelector('.stage').getBoundingClientRect().top + 12) + 'px'); } topPos(); if (root.ResizeObserver) new ResizeObserver(topPos).observe(sc); padMap(); if (map && S.view !== 'list') map.fit(); window.addEventListener('resize', padMap); rootEl.setAttribute('data-ready', '');
       root.__dir2 = { get map() { return map; }, get last() { return last; }, get shown() { return shownRec; }, S: S, run: run, select: select, records: records, setLoc: setLoc, emergency: emergencyGuide };
-    });
+    }
   }
   document.querySelectorAll('[data-variant]').forEach(init);
 })(window);
