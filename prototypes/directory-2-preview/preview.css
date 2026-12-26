@@ -1,6 +1,6 @@
 :root{--ink:#292826;--muted:#5f5a52;--paper:#fffaf0;--cream:#f3ead7;--line:rgba(41,40,38,.18);--accent:#c46632;--accent-d:#8f4416;--olive:#596047;--em:#b3361f;--em-bg:#fbe9e4;--ur:#8a5a00;--ur-bg:#fdf1d6;--po:#5b3d8a;--po-bg:#efe9f8;--wi:#3e5a2e;--wi-bg:#e8f0df;--info-bg:#eeece6;--r:14px;--display:"Fahkwang","Fahkwang Fallback",Arial,sans-serif;--serif:"Caudex","Caudex Fallback",Georgia,serif;--sans:"DM Sans","DM Sans Fallback",Arial,sans-serif}
 *{box-sizing:border-box}html,body{margin:0}body{font:15px/1.5 var(--sans);color:var(--ink);background:#fff}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sr-only{position:absolute;top:0;left:0;margin:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--accent-d)}
 :focus-visible{outline:3px solid #1b5fd1;outline-offset:2px}
 .proto-bar{background:#292826;color:#fff;font-size:12px;padding:6px 14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}.proto-bar a{color:#ffd9b8;display:inline-block;padding:5px 2px;min-height:24px;box-sizing:border-box}.proto-bar b{letter-spacing:.06em;text-transform:uppercase}
@@ -97,3 +97,65 @@ body{background:#1d1c1a}.stage{position:relative;height:calc(100vh - 31px);min-h
 /* clean launch layout: the same page without the prototype bar, so the stage fills the window */
 body[data-layout=launch] .stage{height:100vh}body[data-layout=launch] [data-view=list] .stage{height:auto;min-height:100vh}@media(max-width:899px){body[data-layout=launch] [data-view=list] .stage{min-height:0}}
 body[data-layout=launch] [data-sheet]:not([data-sheet=peek]) .geonote{display:block}
+
+/* zero-position state: the location button explains instead of asking */
+.btn-loc.is-off{opacity:.65;border-style:dashed}
+.privfoot{font-size:12.5px;color:var(--muted);margin:10px 2px 0}
+
+/* ===== small screens: selected positions stay in the unobstructed part of the map ===== */
+/* Phones in portrait: while a listing's details are open the search card steps aside (Emergency stays), and the details card is shorter, so the free strip is the whole space between Emergency and the details. */
+@media(max-width:899px){.app[data-view=map][data-detail=open] .searchcard{display:none}.detail{max-height:46%}}
+/* Narrow desktops: the details card sits below the search card instead of over its Search button. */
+@media(min-width:900px) and (max-width:1239px){.detail{top:var(--ptop,190px);max-height:calc(100% - var(--ptop,190px) - 16px)}}
+/* Short screens (landscape phones, and desktops zoomed in): one search row, no forced 520/600px stage height. */
+@media(max-height:520px) and (min-width:560px){
+ .stage,body[data-layout=launch] .stage{min-height:0}
+ .app:not([data-view=list]) .searchbar{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto auto;gap:6px;align-items:end}
+ .app:not([data-view=list]) .searchbar>*{grid-area:auto!important}
+ .app:not([data-view=list]) .locmsg:empty{display:none}
+ .app:not([data-view=list]) .searchcard{padding:6px 8px}.app:not([data-view=list]) .sc-head{display:none}
+}
+/* Short landscape screens (up to 1239px wide): list and details share a left column, so the map keeps the rest of the width. */
+@media(max-height:520px) and (min-width:560px) and (max-width:1239px){
+ .app:not([data-view=list]) .panel{left:8px;right:auto;top:var(--ptop,120px);bottom:8px;width:min(340px,46vw);border-radius:16px;height:auto!important}
+ .app:not([data-view=list]) .sheet-h{display:none}
+ .app:not([data-view=list]) .detail{left:8px;right:auto;top:var(--ptop,120px);bottom:8px;width:min(340px,46vw);max-height:none}
+ .app[data-view=map][data-detail=open] .searchcard{display:block}
+ .stage .mm-ctl{top:auto;bottom:44px;right:10px}
+}
+@media(max-width:899px) and (max-height:520px) and (min-width:560px){
+ .app:not([data-view=list]) .topcluster{flex-direction:row;align-items:flex-start}.app:not([data-view=list]) .searchcard{flex:1 1 auto}
+ .app[data-view=map] .maplibregl-ctrl-bottom-right,.app[data-view=map] .maplibregl-ctrl-bottom-left{bottom:0!important}
+}
+/* The basemap consent and attribution live at the top of the scrolling part of the sheet (not in the fixed header), so the List/Map switch and the approximate-position note never scroll away and the consent and attribution text are always reachable by scrolling the sheet. */
+.panel-body .basemap{margin:0 0 10px}
+
+/* fold-away search card (phones in map view): the toggle sits beside Emergency, never over the fields */
+.tc-actions{display:contents}.cardtoggle{display:none}
+@media(max-width:899px){
+ .tc-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ .app[data-view=map] .cardtoggle{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#fff;font-weight:700;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+ .app[data-view=map][data-card=min] .searchcard{display:none}
+}
+@media(max-height:520px) and (min-width:560px){.cardtoggle{display:none!important}.app[data-card=min] .searchcard{display:block!important}}
+.tc-actions{pointer-events:none}.tc-actions>*{pointer-events:auto}
+
+/* map controls, the plain-map label and the attribution never sit under the search card, the results sheet or the details card */
+@media(max-width:899px){
+ .stage .mm-ctl{flex-direction:row;gap:6px}
+ .app[data-view=map] .mm-att{left:8px;right:auto;bottom:calc(46% + 12px)}.app[data-view=map][data-sheet=peek] .mm-att{bottom:104px}.app[data-view=map][data-sheet=full] .mm-att{display:none}
+ .app[data-view=map] .maplibregl-ctrl-bottom-right{right:auto;left:0}
+}
+@media(min-width:900px){.app[data-detail=open] .stage .mm-ctl{right:412px}.app[data-detail=open] .mm-att{right:412px}.app[data-view=map][data-detail=open] .maplibregl-ctrl-bottom-right{right:404px}}
+@media(max-height:520px) and (min-width:560px) and (max-width:1239px){.app[data-detail=open] .stage .mm-ctl{right:10px}.app[data-detail=open] .mm-att{right:8px}.app[data-view=map][data-detail=open] .maplibregl-ctrl-bottom-right{right:0}}
+@media(max-width:899px) and (max-height:520px) and (min-width:560px){
+ .stage .mm-ctl{flex-direction:column}
+ .app[data-view=map] .mm-att{left:auto;right:8px;bottom:6px}
+ .app[data-view=map] .maplibregl-ctrl-bottom-right{left:auto;right:0}
+}
+
+/* a pin file that declares itself synthetic (made-up test positions) is framed and dashed everywhere, so nobody can mistake it for real data */
+body[data-synthetic] .stage{outline:5px dashed #9b2fd0;outline-offset:-5px}body[data-synthetic] .mm-pin{border-style:dashed}
+
+/* very small portrait phones: the safety note shares the sheet header with the List/Map switch, which left only ~46 px for results and the attribution at 320x568; a slightly smaller note and tighter header give the scrolling part room (the note stays visible in full) */
+@media(max-width:380px) and (max-height:700px){.app:not([data-view=list]) .panel-head{padding:2px 12px 4px}.app:not([data-view=list]) .geonote,.app:not([data-view=list]) .maptext{font-size:11px;line-height:1.28}.app:not([data-view=list]) .sheet-h{height:18px;margin-bottom:-4px}}

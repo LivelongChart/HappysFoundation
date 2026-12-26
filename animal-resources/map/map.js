@@ -12,7 +12,7 @@
   function ilon(x, z) { return x / (256 * Math.pow(2, z)) * 360 - 180; }
   function ilat(y, z) { var n = Math.PI - 2 * Math.PI * y / (256 * Math.pow(2, z)); return 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n))); }
   var GLYPH = { emergency: 'E', urgent: 'U', poison: 'P', wildlife: 'W', reporting: 'R', other: '' };
-  var PREC = { street: 'approximate street location · entrance unverified' };
+  var PREC = { street: 'approximate street location · entrance unverified', synthetic: 'SYNTHETIC test position, not a real location · approximate · entrance unverified' };
   function reduced() { return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches); }
   /* Shared marker layer: clustering on screen distance, selection, hover, user and searched-place dots. Needs xy(lat, lon), size(), level(), atMax(), zoomTo(pins). */
   var Pins = {
@@ -23,7 +23,8 @@
       out.forEach(function (o) {
         var b = document.createElement('button'); b.type = 'button'; b.style.left = o.x + 'px'; b.style.top = o.y + 'px';
         if (o.one) { var p = o.one; b.className = 'mm-pin mm-' + p.group + (p.id === me.sel ? ' mm-sel' : '') + (p.id === me.hov ? ' mm-hov' : ''); b.dataset.pin = p.id; b.textContent = GLYPH[p.group] || ''; b.setAttribute('aria-label', p.label + ' (' + (PREC[p.precision] || 'location') + ')'); b.setAttribute('aria-pressed', String(p.id === me.sel)); b.addEventListener('click', function (e) { e.stopPropagation(); me.sel = p.id; me.draw(); me.onSelect(p.id, 'map'); }); b.addEventListener('pointerenter', function () { me.onHover(p.id); }); b.addEventListener('pointerleave', function () { me.onHover(null); }); }
-        else { b.className = 'mm-cluster'; b.textContent = o.many.length; b.setAttribute('aria-label', o.many.length + ' listings here, zoom in'); b.addEventListener('click', function (e) { e.stopPropagation(); me.zoomTo(o.many); }); }
+        else { b.className = 'mm-cluster'; b.textContent = o.many.length; b.setAttribute('aria-label', o.many.length + ' listings here, zoom in'); b.addEventListener('click', function (e) { e.stopPropagation(); var n = o.many.length; me.zoomTo(o.many); if (me.o.onCluster) me.o.onCluster(n, me); }); }
+        if (o.one) { b.dataset.k = 'p' + o.one.id; b._ll = { lat: o.one.lat, lon: o.one.lon }; } else { var sl = 0, sn = 0; o.many.forEach(function (q) { sl += q.lat; sn += q.lon; }); b._ll = { lat: sl / o.many.length, lon: sn / o.many.length }; b.dataset.k = 'c' + o.many.length + ':' + b._ll.lat.toFixed(4) + ',' + b._ll.lon.toFixed(4); }
         me.layer.appendChild(b);
       });
       function dot(ll, cls, label) { if (!ll) return; var u = me.xy(ll.lat, ll.lon), d = document.createElement('span'); d.className = cls; d.style.left = u.x + 'px'; d.style.top = u.y + 'px'; d.setAttribute('role', 'img'); d.setAttribute('aria-label', label); me.layer.appendChild(d); }
@@ -34,7 +35,10 @@
     setPlace: function (ll) { this.place = ll; this.draw(); },
     controls: function () { var self = this, ctl = document.createElement('div'); ctl.className = 'mm-ctl'; ctl.innerHTML = '<button type="button" data-z="1" aria-label="Zoom in">+</button><button type="button" data-z="-1" aria-label="Zoom out">−</button><button type="button" data-fit aria-label="Show all mapped results">⤢</button>'; this.host.appendChild(ctl); ctl.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-fit')) self.fit(); else self.zoomBy(+b.dataset.z); }); }
   };
-  function init(self, host, o, cls) { self.host = host; self.o = o || {}; self.pins = []; self.pad = { t: 0, r: 0, b: 0, l: 0 }; self.sel = null; self.hov = null; self.place = null; self.onSelect = self.o.onSelect || function () {}; self.onHover = self.o.onHover || function () {}; self.destroy = self.destroy || function () { if (self.ro) self.ro.disconnect(); }; host.classList.add('mm', cls); host.setAttribute('role', 'region'); host.setAttribute('aria-label', 'Map of listings that have an approximate street-level position. The list holds every result; the map is optional.'); host.tabIndex = 0; }
+  function init(self, host, o, cls) { self.host = host; self.o = o || {}; self.pins = []; self.pad = { t: 0, r: 0, b: 0, l: 0 }; self.sel = null; self.hov = null; self.place = null; self.onSelect = self.o.onSelect || function () {}; self.onHover = self.o.onHover || function () {}; self.destroy = self.destroy || function () { if (self.ro) self.ro.disconnect(); }; host.classList.add('mm', cls); host.setAttribute('role', 'region'); host.setAttribute('aria-label', 'Map of listings that have an approximate street-level position. The list holds every result; the map is optional.'); host.tabIndex = 0;
+    /* keyboard focus must never land on a pin or group hidden under the search card, results sheet or controls: bring it into the free part of the map, then give focus back to the rebuilt button */
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Tab') self._tabAt = Date.now(); }, true);
+    host.addEventListener('focusin', function (e) { var b = e.target && e.target.closest ? e.target.closest('button[data-k]') : null; if (!b || !b._ll || self._moving) return; if (!self._tabAt || Date.now() - self._tabAt > 400) return; /* only focus that arrived by the Tab key: not a press, not focus handed back after the map redraws */ /* only keyboard focus: a mouse or touch press must not rebuild the button under the finger */ var s = self.size(), P = self.pad, x = parseFloat(b.style.left), y = parseFloat(b.style.top); if (x >= P.l + 20 && x <= s.w - P.r - 20 && y >= P.t + 20 && y <= s.h - P.b - 20) return; var k = b.dataset.k; self._moving = true; try { if (self.ml) self.ml.jumpTo({ center: [b._ll.lon, b._ll.lat], padding: self.padding() }); else self.centerOn(b._ll.lat, b._ll.lon); self.draw(); var nb = self.layer.querySelector('[data-k="' + k.replace(/"/g, '') + '"]'); if (nb) nb.focus({ preventScroll: true }); } finally { self._moving = false; } }); }
 
   /* ---------- fallback: plain grid ---------- */
   function MiniMap(host, o) {
@@ -47,7 +51,7 @@
     host.addEventListener('pointerup', function () { drag = null; host.classList.remove('mm-drag'); });
     host.addEventListener('wheel', function (e) { e.preventDefault(); self.zoomBy(e.deltaY < 0 ? 1 : -1); }, { passive: false });
     host.addEventListener('keydown', function (e) { if (e.target !== host) return; var k = e.key, s = 80, cx = mx(self.c.lon, self.z), cy = my(self.c.lat, self.z); if (k === '+' || k === '=') self.zoomBy(1); else if (k === '-') self.zoomBy(-1); else if (k === 'ArrowLeft') cx -= s; else if (k === 'ArrowRight') cx += s; else if (k === 'ArrowUp') cy -= s; else if (k === 'ArrowDown') cy += s; else return; e.preventDefault(); self.c = { lon: ilon(cx, self.z), lat: ilat(cy, self.z) }; self.draw(); });
-    if (root.ResizeObserver) { this.ro = new ResizeObserver(function () { self.draw(); }); this.ro.observe(host); }
+    if (root.ResizeObserver) { var q = 0; this.ro = new ResizeObserver(function () { if (q) return; q = root.requestAnimationFrame(function () { q = 0; self.draw(); }); }); this.ro.observe(host); }
   }
   Object.keys(Pins).forEach(function (k) { MiniMap.prototype[k] = Pins[k]; });
   MiniMap.prototype.size = function () { return { w: this.host.clientWidth || 600, h: this.host.clientHeight || 400 }; };

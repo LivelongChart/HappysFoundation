@@ -29,17 +29,23 @@ Real-world steps: (a) fastest: in Vercel promote the previous production deploym
 - Per-pin geographic verification and `release_authorized` (ChatGPT/human track).
 - Screen reader pass (VoiceOver/TalkBack/NVDA) on the map and emergency dialog; real iPhone and Android devices incl. location prompts.
 - Real Vercel response headers for the final commit (protected preview: use `check-deployed.cjs` with your bypass, or ChatGPT's authorised access).
-- Legal/privacy review of wording (`PROPOSED-PRIVACY-WORDING.md`, not applied).
+- Legal/privacy review of the implemented wording (`PROPOSED-PRIVACY-WORDING.md`, section 7a here).
 
 ## 7. Decisions for you (all together)
 1. Merge the RC and when (and close #17/#18 as superseded).
 2. Accept the production configuration: route `/animal-resources/map`, the one added `vercel.json` header rule, the `.vercelignore` additions. (Existing, not changed by me: `vercel.json` and `.vercelignore` are themselves deployable files on `main`.)
-3. Approve the privacy wording naming OpenFreeMap.
+3. Publish the D-058 privacy wording with the map (your separate yes; attorney Q22a).
 4. Basemap provider and any spending.
 5. Who verifies the 19 pins and whether any is authorized (enabling needs a pins file with `"release_authorized":"yes"` plus updating the guard test, with written authorization).
 6. Whether to remove `noindex`, link the map, and add it to the sitemap (default: no).
 7. Whether WebKit becomes a required status check.
 8. Renew emergency data before 2027-01-19 (separate track).
+
+## 7a. Continuation round: what to know and what to flag for the attorney
+- Privacy page now carries the approved D-058 text on this branch (not live). Please have the attorney (Q22a) look at these points I could not settle: (1) "contacts no outside service" is true of this page's code, but the site itself is hosted by a provider that necessarily sees page requests; (2) browsers may use their maker's location service to work out a position when "Use my location" is pressed, which the approved text does not mention (not observable in my tests); (3) the privacy page itself still loads Google Fonts site-wide (pre-existing); (4) I did not review OpenFreeMap's current terms.
+- Location without pins is now correct: no pins, no request to the browser, the button explains itself.
+- Human tests need two protected sites (see `GABE-TEST-ENVIRONMENT.md`): the release candidate (no pins) and a synthetic, clearly labelled populated map on a never-merged test branch. Giving Gabe access, and deleting the test branch afterwards, are yours to do.
+- Still not done by anyone: Zain's check of the 19 pins, real-device and screen-reader tests, emergency rechecks (Jan 11 to 13, your approval Jan 15).
 
 ## 8. Independent review instructions for ChatGPT
 Review the RC pull request head only. (1) `git diff origin/main` must touch only the files named in `RELEASE-CANDIDATE.md`. (2) Run `node tests/public-site/map-route-tree.cjs`, `engine-parity.cjs`, `rollback-rehearsal.cjs`, and `test-mobile.cjs` / `test-route.cjs` on each engine; confirm "0 skipped" and WebGL available. (3) Mutants: restore the old margin or the expanded attribution in `map.js` and confirm `test-mobile.cjs` fails. (4) On the protected preview for that exact SHA, run `check-deployed.cjs` with authorised access; confirm map-route headers, 404 for excluded paths, empty `pins.json`, `/animal-resources` headers equal to production. (5) Judge the documented limits (small-phone map strip, hung-style timing test).
