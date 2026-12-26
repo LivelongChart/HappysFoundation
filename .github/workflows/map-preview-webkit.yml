@@ -1,0 +1,77 @@
+name: Map preview WebKit
+
+# Isolated WebKit run of the Directory 2.0 map-preview checks, alongside the Chromium run in "Public site regression" and the Firefox run in "Map preview Firefox".
+# A WebKit engine that is missing, or a check group that does not run, fails this job: it can never be reported as a pass.
+# Uses the same locked Playwright package, no new dependency, read-only permissions, no secrets. Whether this check is REQUIRED for merging is a repository branch-protection setting, which this file cannot change.
+'on':
+  pull_request:
+    branches: [main]
+    paths:
+      - 'prototypes/directory-2-preview/**'
+      - 'resource-engine.js'
+      - 'vercel.json'
+      - 'data/resource-directory.json'
+      - '.github/workflows/map-preview-webkit.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: map-preview-webkit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  webkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the launch-readiness test compares directory files with origin/main and now fails closed without it
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Install locked Playwright with WebKit and Chromium
+        run: |
+          npm ci --prefix tests/public-site --ignore-scripts --no-audit --no-fund
+          node tests/public-site/node_modules/playwright/cli.js install --with-deps webkit chromium
+
+      - name: Run the map preview checks in WebKit
+        shell: bash
+        run: |
+          set -eo pipefail
+          diagnostics="$RUNNER_TEMP/webkit-diagnostics"; mkdir -p "$diagnostics"
+          python3 -u scripts/serve-local.py --host 127.0.0.1 --port 4195 > "$diagnostics/server.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do curl --noproxy '*' --fail --silent --max-time 1 http://127.0.0.1:4195/ > /dev/null && break; sleep 1; done
+          PW="$PWD/tests/public-site/node_modules/playwright"
+          node prototypes/directory-2-preview/test-a11y-mobile.cjs "$PW" 2>&1 | tee "$diagnostics/a11y-mobile.log"
+          grep -q 'engines run: .*webkit' "$diagnostics/a11y-mobile.log" || { echo 'WebKit did not run; failing so this is not reported as a pass.' >&2; exit 1; }
+          # each test exits non-zero if its engine cannot launch or if any expected group did not run
+          for t in qa-findings final-inspection launch-readiness t087 rc; do
+            REQUIRE_REAL_TILES=1 ENGINE=webkit node "prototypes/directory-2-preview/test-$t.cjs" "$PW" 2>&1 | tee "$diagnostics/$t-webkit.log"
+            [ "$t" = qa-findings ] || grep -q "^engine: webkit" "$diagnostics/$t-webkit.log"
+            [ "$t" != rc ] || grep -q "WebGL available" "$diagnostics/$t-webkit.log"
+          done
+          for t in route mobile location small-screen; do
+            REQUIRE_REAL_TILES=1 ENGINE=webkit node "prototypes/directory-2-preview/test-$t.cjs" "$PW" 2>&1 | tee "$diagnostics/$t-webkit.log"
+            grep -q "^engine: webkit" "$diagnostics/$t-webkit.log"
+            grep -q "none skipped; WebGL available" "$diagnostics/$t-webkit.log" # nothing skipped: a skipped case is not a pass
+          done
+          node prototypes/directory-2-preview/test.cjs "$PW" 2>&1 | tee "$diagnostics/map-preview-webkit.log"
+          node prototypes/directory-2-preview/test-safety.cjs "$PW" 2>&1 | tee "$diagnostics/map-preview-safety-webkit.log"
+          if grep -h '^SKIP webkit' "$diagnostics"/*.log; then echo 'A suite skipped WebKit; failing so a missing engine is not reported as a pass.' >&2; exit 1; fi
+
+      - name: Upload failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: webkit-failure
+          path: ${{ runner.temp }}/webkit-diagnostics/*.log
+          if-no-files-found: ignore
+          retention-days: 7

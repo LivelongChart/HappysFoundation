@@ -50,3 +50,9 @@ team/*.md
 /*.md
 /scripts/
 /.github/
+
+# Directory 2.0 map: only the animal-resources/map/ folder (its index.html is the page) is the website. The prototype
+# folder (review pages, candidate coordinates, fixtures, screenshots, tests, notes) is development material and
+# must never be deployed. tests/public-site/map-route-tree.cjs checks that this stays true.
+/prototypes/
+/tests/
