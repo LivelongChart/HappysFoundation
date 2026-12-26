@@ -17,7 +17,7 @@
   /* Shared marker layer: clustering on screen distance, selection, hover, user and searched-place dots. Needs xy(lat, lon), size(), level(), atMax(), zoomTo(pins). */
   var Pins = {
     drawPins: function () {
-      var s = this.size(), me = this, R = 30, cells = {}, out = []; this.layer.textContent = '';
+      var s = this.size(), me = this, R = 30, cells = {}, out = [], af = document.activeElement, keep = af && af.dataset && af.dataset.k && this.layer.contains(af) ? af.dataset.k : null; this.layer.textContent = ''; /* a redraw rebuilds every button: hand keyboard focus to the rebuilt one so it is not lost mid-use */
       this.pins.forEach(function (p) { var q = me.xy(p.lat, p.lon); if (q.x < -30 || q.y < -30 || q.x > s.w + 30 || q.y > s.h + 30) return; var k = Math.floor(q.x / R) + ',' + Math.floor(q.y / R); if (p.id === me.sel || p.id === me.hov) { out.push({ one: p, x: q.x, y: q.y }); return; } (cells[k] = cells[k] || []).push({ p: p, x: q.x, y: q.y }); });
       Object.keys(cells).forEach(function (k) { var a = cells[k]; if (a.length === 1 || me.atMax()) a.forEach(function (i) { out.push({ one: i.p, x: i.x, y: i.y }); }); else { var cx = 0, cy = 0; a.forEach(function (i) { cx += i.x; cy += i.y; }); out.push({ many: a.map(function (i) { return i.p; }), x: cx / a.length, y: cy / a.length }); } });
       out.forEach(function (o) {
@@ -29,6 +29,7 @@
       });
       function dot(ll, cls, label) { if (!ll) return; var u = me.xy(ll.lat, ll.lon), d = document.createElement('span'); d.className = cls; d.style.left = u.x + 'px'; d.style.top = u.y + 'px'; d.setAttribute('role', 'img'); d.setAttribute('aria-label', label); me.layer.appendChild(d); }
       dot(this.place, 'mm-place', 'Centre of the place you searched (approximate)');
+      if (keep) { var kb = this.layer.querySelector('[data-k="' + keep.replace(/"/g, '') + '"]'); if (kb && document.activeElement !== kb) kb.focus({ preventScroll: true }); }
     },
     hover: function (id) { this.hov = id; this.layer.querySelectorAll('[data-pin]').forEach(function (b) { b.classList.toggle('mm-hov', b.dataset.pin === id); }); },
     setPins: function (p) { this.pins = p; if (this.sel && !p.some(function (x) { return x.id === this.sel; }, this)) this.sel = null; this.draw(); },
